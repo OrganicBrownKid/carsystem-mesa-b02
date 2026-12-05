@@ -100,29 +100,11 @@ async function cerrar(db, id, usuario, resultado, motivo) {
 }
 
 async function seguimiento(db, id, usuario) {
-  const c = await obtener(db, id);
-  if (!['respondida_auto', 'respondida_asesor'].includes(c.estado)) throw new ErrorHttp(409, 'Solo se hace seguimiento a cotizaciones respondidas y abiertas');
-  if (!c.acepta_seguimiento) throw new ErrorHttp(403, 'El cliente no autorizo el seguimiento');
-  if (c.baja) throw new ErrorHttp(403, 'El cliente se dio de baja del seguimiento');
-  const { n } = await db.get('SELECT COUNT(*) n FROM seguimientos WHERE cotizacion_id = ?', [id]);
-  if (n >= 2) throw new ErrorHttp(409, 'Maximo dos mensajes de seguimiento por cotizacion');
-  const { total } = await db.get('SELECT COUNT(*) total FROM seguimientos');
-  const version = total % 2 === 0 ? 'A' : 'B'; // alternancia para comparar A/B
-  const baja = `${cfg.publicUrl}/baja.html?c=${c.codigo}`;
-  const cuerpo = version === 'A'
-    ? `Hola ${c.nombre},\n\nTe recordamos tu cotizacion ${c.codigo} de ${detalleRef(c)}. Si tienes dudas, respondenos este correo y con gusto te ayudamos.\n\nPara no recibir mas mensajes: ${baja}\n\nCarsystem`
-    : `Hola ${c.nombre},\n\nTu cotizacion ${c.codigo} de ${detalleRef(c)} vence el ${fecha(c.vigencia_hasta)}. Confirma tu compra respondiendo este correo y asegura el precio.\n\nPara no recibir mas mensajes: ${baja}\n\nCarsystem`;
-  await db.run('INSERT INTO seguimientos (cotizacion_id, version, enviado_en, enviado_por) VALUES (?,?,?,?)', [id, version, ahora(), usuario]);
-  await auditar(db, usuario, 'seguimiento', 'cotizacion', id, { version });
-  const envio = await mail.enviar(db, { cotizacionId: id, para: c.email, asunto: `Recordatorio de tu cotizacion ${c.codigo}`, cuerpo });
-  return { ok: true, version, correo: envio.estado };
+  return require('./seguimiento').enviar(db, id, usuario);
 }
 
-async function baja(db, codigo) {
-  const r = await db.run('UPDATE cotizaciones SET baja = 1 WHERE codigo = ?', [codigo]);
-  if (!r.cambios) throw new ErrorHttp(404, 'Cotizacion no encontrada');
-  await auditar(db, 'cliente', 'baja_seguimiento', 'cotizacion', codigo, null);
-  return { ok: true };
+async function baja(db, datos) {
+  return require('./seguimiento').baja(db, typeof datos === 'string' ? { codigo: datos } : datos);
 }
 
 module.exports = { catalogo, filtros, crear, estadoPublico, listar, obtener, responder, cerrar, seguimiento, baja };
