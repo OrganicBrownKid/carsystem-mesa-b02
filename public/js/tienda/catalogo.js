@@ -22,7 +22,7 @@
     el('p', { class: 'suave' }, `${r.marca} · ${r.linea} · ${r.anio}`),
     r.disponible ? el('span', { class: 'insignia i-exito' }, r.existencias_bajas ? 'Disponible: últimas unidades' : 'Disponible')
       : el('span', { class: 'insignia i-error' }, 'Agotado: un asesor le cotiza'),
-    el('div', { class: 'acciones' }, el('a', { class: 'btn btn-sec', href: `/tienda/cotizar.html?ref=${r.id}` }, 'Cotizar')));
+    el('div', { class: 'acciones fila' }, el('a', { class: 'btn btn-sec', href: `/tienda/cotizar.html?ref=${r.id}` }, 'Cotizar'), Carrito.boton(r)));
 
   let seq = 0;
   async function buscar() {

@@ -13,6 +13,7 @@ window.PANEL = (() => {
     cartera: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 3v9h9', contenidos: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',
     admin: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12l2-1-2-4-2 1-2-1-1-2H10L9 7 7 8 5 7l-2 4 2 1v2l-2 1 2 4 2-1 2 1 1 2h4l1-2 2-1 2 1 2-4-2-1z',
     menu: 'M4 6h16M4 12h16M4 18h16', plegar: 'M4 4h16v16H4zM9 4v16', campana: 'M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4',
+    chats: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
     vacio: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',
   };
   const icono = (n) => {
@@ -23,7 +24,7 @@ window.PANEL = (() => {
     const p = document.createElementNS(NS, 'path'); p.setAttribute('d', ICONOS[n] || ICONOS.vacio); s.append(p); return s;
   };
 
-  const MENU_ASESOR = [['inicio', 'Inicio'], ['bandeja', 'Bandeja'], ['cotizaciones', 'Cotizaciones'], ['seguimiento', 'Seguimiento'], ['clientes', 'Clientes'], ['inventario', 'Inventario']];
+  const MENU_ASESOR = [['inicio', 'Inicio'], ['bandeja', 'Bandeja'], ['cotizaciones', 'Cotizaciones'], ['chats', 'Chats'], ['seguimiento', 'Seguimiento'], ['clientes', 'Clientes'], ['inventario', 'Inventario']];
   const MENU_GERENCIA = [['tablero', 'Tablero'], ['precios', 'Precios y reglas'], ['ajustes', 'Inventario (ajustes)'], ['campanas', 'Campañas'], ['cartera', 'Cartera RFM'], ['contenidos', 'Contenidos e IA'], ['admin', 'Administración']];
   const vistas = {}; // id -> { titulo, gerencia, fn(cont, ctx) }
   const estado = { sesion: null, motivos: [], contadores: {}, ruta: 'inicio' };
@@ -66,6 +67,7 @@ window.PANEL = (() => {
       estado.cotizaciones = l;
       estado.contadores = { bandeja: l.filter((c) => c.estado === 'pendiente_asesor').length, cotizaciones: l.length };
     } catch (e) { if (e.estado === 401) mostrarLogin(); }
+    try { estado.contadores.chats = (await api('/api/chats')).filter((x) => x.sin_responder).length; } catch { estado.contadores.chats = 0; }
   };
   async function entrar(sesion) {
     if (sesion.rol === 'cliente') { location.replace('/'); return; }

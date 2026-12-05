@@ -20,7 +20,7 @@
       const b = el('button', { class: 'btn btn-sec', type: 'button', onclick: async () => { b.disabled = true; try { await detalle(c.codigo, vaciar(caja)); } catch (e) { caja.append(CS.mensaje('error', e.message)); } b.remove(); } }, 'Ver línea de tiempo');
       return el('article', { class: 'tarjeta' },
         el('div', { class: 'fila' }, el('strong', {}, c.codigo), T.insigniaEstado(c.estado)),
-        el('p', {}, `${c.referencia || ''} · ${c.marca || ''} ${c.linea || ''} ${c.anio || ''} · ${c.cantidad} un.`),
+        (c.lineas && c.lineas.length > 1) ? el('ul', { class: 'lista-lineas' }, c.lineas.map((l) => el('li', {}, `${l.cantidad} x ${l.referencia} (${l.marca} ${l.linea} ${l.anio})`))) : el('p', {}, `${c.referencia || ''} · ${c.marca || ''} ${c.linea || ''} ${c.anio || ''} · ${c.cantidad} un.`),
         el('p', { class: 'suave' }, `${fecha(c.creada_en)}${c.total != null ? ` · ${cop(c.total)}` : ''}${c.vigencia_hasta && c.total != null ? ` · vigente hasta el ${dia(c.vigencia_hasta)}` : ''}`), b, caja);
     }));
   })().catch((e) => vaciar(zona).append(CS.mensaje('error', e.message)));

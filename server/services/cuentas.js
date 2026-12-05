@@ -108,8 +108,16 @@ function vista(c) {
 }
 const SELECT = 'SELECT c.*, r.nombre referencia, r.marca, r.linea, r.anio FROM cotizaciones c JOIN referencias r ON r.id = c.referencia_id';
 
+// Lineas de la cotizacion (varias referencias); el precio solo se muestra cuando ya fue respondida.
+async function lineasVista(db, c) {
+  const respondida = c.estado !== 'pendiente_asesor';
+  return (await require('./cotizaciones').lineasDe(db, c)).map((l) => ({ referencia: l.nombre, marca: l.marca, linea: l.linea, anio: l.anio, cantidad: l.cantidad,
+    precio_unitario: respondida ? l.precio_unitario : null, subtotal: respondida ? l.subtotal : null }));
+}
+
 async function misCotizaciones(db, cliente) {
-  return (await db.all(`${SELECT} WHERE c.cliente_id = ? ORDER BY c.creada_en DESC LIMIT 200`, [cliente.id])).map(vista);
+  const filas = await db.all(`${SELECT} WHERE c.cliente_id = ? ORDER BY c.creada_en DESC LIMIT 200`, [cliente.id]);
+  return Promise.all(filas.map(async (c) => ({ ...vista(c), lineas: await lineasVista(db, c) })));
 }
 async function detalle(db, cliente, codigo) {
   const c = await db.get(`${SELECT} WHERE c.codigo = ? AND c.cliente_id = ?`, [codigo, cliente.id]);
@@ -117,7 +125,7 @@ async function detalle(db, cliente, codigo) {
   const linea = [{ evento: 'solicitada', fecha: c.creada_en }];
   if (c.respondida_en) linea.push({ evento: 'respondida', fecha: c.respondida_en, origen: c.respuesta_auto ? 'automatica' : 'asesor' });
   if (c.cerrada_en) linea.push({ evento: 'cerrada', fecha: c.cerrada_en, resultado: c.cierre_resultado });
-  return { ...vista(c), linea_de_tiempo: linea };
+  return { ...vista(c), lineas: await lineasVista(db, c), linea_de_tiempo: linea };
 }
 
 // ---- Consentimientos ----
