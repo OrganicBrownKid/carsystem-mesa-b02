@@ -51,7 +51,7 @@ module.exports = {
   reportToken: e.REPORT_TOKEN || '',
   vigenciaDias: Number(e.VIGENCIA_DIAS) || 3,
   seed: { asesor: e.SEED_ASESOR_PASSWORD || '', gerencia: e.SEED_GERENCIA_PASSWORD || '', adminUsuario: (e.SEED_ADMIN_USUARIO || '').trim().toLowerCase(), admin: e.SEED_ADMIN_PASSWORD || '' },
-  ai: { mode: aiMode, key: e.GEMINI_API_KEY || '', model: e.GEMINI_MODEL || 'gemini-2.5-flash' },
+  ai: { mode: aiMode, key: e.GEMINI_API_KEY || '', model: e.GEMINI_MODEL || 'gemini-3.5-flash-lite' },
   mail: {
     mode: mailMode,
     user: e.GMAIL_USER || '',
