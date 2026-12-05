@@ -37,7 +37,7 @@
 .cs .resultados a:hover,.cs .menu a:hover,.cs .menu button:hover{background:var(--superficie-2)}
 .cs .menu-caja{position:relative}
 .cs .menu{top:44px;right:0}
-.cs .contenido{width:100%;max-width:1200px;margin:0 auto;padding:32px 24px 48px}
+.cs .contenido{width:100%;max-width:2200px;margin:0 auto;padding:32px clamp(16px,2vw,40px) 48px}
 .cs .encabezado{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:8px}
 .cs .encabezado h1{margin:0}
 .cs .seccion{margin-top:32px}
