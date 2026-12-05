@@ -17,7 +17,15 @@
       const u = (n) => (n == null ? 'n/d' : `${n} ${i.unidad}`);
       g.append(el('div', { class: 'kpi' }, el('div', { class: 'kpi-cab' }, el('span', { class: 'ref' }, i.nombre), ins), el('div', { class: 'valor' }, i.valor == null ? '—' : `${i.valor} ${i.unidad}`), el('div', { class: 'ref' }, `Base ${u(i.linea_base)} · Meta ${u(i.meta)}`)));
     }
-    cont.append(g, el('h2', { class: 'seccion' }, 'Conversión por segmento'), tabla(['Segmento', 'Cotizaciones', 'Cerradas', 'Ganadas', 'Conversión %'], t.por_segmento.map((s) => [TIPOS[s.segmento], s.cotizaciones, s.cerradas, s.ganadas, s.conversion ?? '—']), [1, 2, 3, 4]),
+    // Embudo: cotizaciones → cerradas → ganadas (suma de los segmentos). Una sola serie y un solo color; el detalle queda en la tabla de abajo.
+    const tot = t.por_segmento.reduce((a, x) => ({ cot: a.cot + x.cotizaciones, cer: a.cer + x.cerradas, gan: a.gan + x.ganadas }), { cot: 0, cer: 0, gan: 0 });
+    const etapa = (nombre, n) => {
+      const pct = tot.cot ? Math.round((n / tot.cot) * 100) : 0; const barra = el('span', { class: 'embudo-barra' });
+      barra.style.setProperty('--ancho', `${tot.cot ? (n / tot.cot) * 100 : 0}%`); // CSSOM: permitido por la CSP (sin atributo style)
+      return el('li', { class: 'embudo-fila', title: `${nombre}: ${n} (${pct} % de las cotizaciones)` }, el('span', { class: 'embudo-nombre' }, nombre), el('span', { class: 'embudo-pista' }, barra, el('span', { class: 'embudo-valor' }, n)));
+    };
+    cont.append(g, el('h2', { class: 'seccion' }, 'Embudo de cotizaciones'), el('div', { class: 'tarjeta' }, el('ul', { class: 'embudo', 'aria-label': 'Embudo de cotizaciones' }, etapa('Cotizaciones', tot.cot), etapa('Cerradas', tot.cer), etapa('Ganadas', tot.gan))),
+      el('h2', { class: 'seccion' }, 'Conversión por segmento'), tabla(['Segmento', 'Cotizaciones', 'Cerradas', 'Ganadas', 'Conversión %'], t.por_segmento.map((s) => [TIPOS[s.segmento], s.cotizaciones, s.cerradas, s.ganadas, s.conversion ?? '—']), [1, 2, 3, 4]),
       el('h2', { class: 'seccion' }, 'ROAS por campaña'), tabla(['Campaña', 'Costo', 'Cotizaciones', 'Ventas', 'Ingresos', 'ROAS'], t.por_campana.map((c) => [c.campana, cop(c.costo), c.cotizaciones, c.ventas, cop(c.ingresos), c.roas ?? '—']), [1, 2, 3, 4, 5]));
   } };
 

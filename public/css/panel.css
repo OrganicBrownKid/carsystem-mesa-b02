@@ -58,7 +58,7 @@ body.cs.panel{
 .cs.panel .chip[aria-pressed=true]{background:var(--p-marca);border-color:var(--p-marca);color:#fff}
 .cs.panel .chip-punto::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,var(--texto-suave))}
 .cs.panel .chip[aria-pressed=true].chip-punto::before{background:#fff}
-.cs.panel .pestanas{gap:24px;margin:20px 0 16px}
+.cs.panel .pestanas{gap:24px;margin:0 0 16px}
 .cs.panel .pestana{padding:10px 0;color:var(--texto-suave);margin-bottom:-1px}
 .cs.panel .pestana:hover{color:var(--p-marca)}
 .cs.panel .pestana[aria-selected=true]{color:var(--p-marca);font-weight:600}
@@ -108,7 +108,7 @@ body.cs.panel{
 .cs .aviso-lat{display:flex;gap:10px;align-items:flex-start;background:var(--p-acento-suave);border-radius:var(--r-tarjeta);padding:12px;font-size:13px;line-height:1.45;color:var(--texto)}
 .cs .aviso-lat svg{color:var(--p-acento-texto);margin-top:1px}
 .cs .aviso-lat strong{display:block;color:var(--p-marca)}
-.cs .aviso-lat a{display:inline-block;margin-top:4px;font-weight:600;color:var(--p-acento-texto);text-decoration:none}
+.cs .aviso-lat a{display:block;margin-top:4px;font-weight:600;color:var(--p-acento-texto);text-decoration:none}
 .cs .aviso-lat a:hover{text-decoration:underline}
 .cs .yo{display:flex;align-items:center;gap:10px;padding:0 4px;min-width:0}
 .cs .yo .quien{display:flex;flex-direction:column;min-width:0;line-height:1.3}
@@ -159,7 +159,8 @@ body.cs.panel{
 
 /* ---------- 7. Contenido ---------- */
 .cs .contenido{width:100%;max-width:1200px;margin:0 auto;padding:32px 32px 56px;outline:0}
-.cs .encabezado{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.cs .encabezado{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.cs .encabezado + .barra{margin-top:0}
 .cs .encabezado h1{margin:0}
 .cs .encabezado p.suave{margin:6px 0 0;max-width:720px}
 .cs .encabezado > .btn{flex:none}
@@ -177,7 +178,7 @@ body.cs.panel{
 .cs.panel .tarjeta:hover{border-color:var(--borde)}
 .cs.panel .tarjeta-grande{padding:24px}
 .cs.panel a.tarjeta:hover{border-color:var(--p-marca)}
-.cs .tabla-scroll + .tarjeta,.cs .tarjeta + .tarjeta,.cs .tabla-scroll + .acciones{margin-top:16px}
+.cs .contenido > :not(h2):not(.encabezado) + .tarjeta,.cs .contenido > .tabla-scroll + .acciones{margin-top:16px}
 .cs .tarjeta > h3 + .suave{margin:0 0 4px}
 
 /* Accesos del Inicio */
@@ -207,10 +208,12 @@ body.cs.panel{
 .cs.panel td a{font-weight:600;text-decoration:none}
 .cs.panel td a:not(.btn):hover{text-decoration:underline}
 .cs.panel td input,.cs.panel td select{min-height:36px;padding:6px 10px}
-.cs.panel td input[type=text],.cs.panel td input[type=date]{min-width:140px}
-.cs.panel td select{min-width:130px}
+.cs.panel td:has(> input,> select){padding-left:8px;padding-right:8px}
+.cs.panel td input[type=text]{min-width:110px}
+.cs.panel td input[type=date]{min-width:136px}
+.cs.panel td select{min-width:150px}
 .cs.panel td textarea{min-width:240px;min-height:60px;padding:8px 10px}
-.cs.panel td .campo-num{width:120px;min-width:100px}
+.cs.panel td .campo-num{width:100px;min-width:90px}
 .cs.panel td .btn{min-height:36px;padding:0 14px;white-space:nowrap}
 .cs.panel td .acciones{margin:0;flex-wrap:nowrap}
 .cs code.json{display:inline-block;max-width:320px;font:12px/1.45 var(--p-mono);color:var(--texto);background:var(--superficie);border:1px solid var(--borde);border-radius:6px;padding:3px 7px;white-space:pre-wrap;word-break:break-word}
@@ -226,7 +229,10 @@ body.cs.panel{
 .cs .fila-lista[aria-pressed=true]{border-color:var(--p-marca);background:color-mix(in srgb,var(--p-acento-suave) 55%,#fff)}
 .cs .fila-lista[aria-pressed=true]::before{content:"";position:absolute;left:-1px;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--p-acento)}
 .cs .fila-lista strong{font-weight:600;color:var(--p-marca)}
-.cs .fila-lista .sub{display:block;color:var(--texto-suave);font-size:13px;margin:3px 0 8px}
+.cs .fila-lista .sub{display:block;color:var(--texto-suave);font-size:13px;margin:2px 0 10px}
+.cs .fila-cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cs .fila-cab .hace{font-size:12px;color:var(--texto-suave);white-space:nowrap}
+.cs .fila-titulo{display:block;margin-top:2px;font-weight:500;color:var(--texto)}
 .cs .fila-lista .insignia{margin-right:6px}
 .cs .detalle{position:sticky;top:88px}
 .cs .detalle .fila{justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:nowrap}
@@ -266,8 +272,22 @@ body.cs.panel{
 .cs .acciones{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
 .cs .antes-despues{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 20px;margin:12px 0;padding:14px 16px;background:var(--superficie);border-radius:var(--r-campo)}
 
+/* Embudo del tablero: una serie, un color, barras de 20 px con el extremo redondeado y el valor en la punta */
+.cs .embudo{list-style:none;margin:0;padding:4px 0;display:flex;flex-direction:column;gap:14px}
+.cs .embudo-fila{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;gap:16px}
+.cs .embudo-nombre{font-size:14px;color:var(--texto-suave)}
+.cs .embudo-pista{display:flex;align-items:center;gap:10px;min-width:0}
+.cs .embudo-barra{height:20px;width:calc(var(--ancho,0%) * .88);border-radius:0 4px 4px 0;background:var(--p-marca)}
+.cs .embudo-valor{font-size:14px;font-weight:600;color:var(--texto)}
+.cs .embudo-fila:hover .embudo-barra{background:var(--p-marca-hover)}
+
+/* Simulador de precio */
+.cs .simulacion:not(:empty){margin-top:16px;padding:16px;background:var(--superficie);border:1px solid var(--borde);border-radius:var(--r-campo)}
+.cs .sim-precio{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px;font-size:16px;color:var(--p-marca)}
+.cs .simulacion ul{margin:8px 0 0;padding-left:20px;color:var(--texto-suave)}
+
 /* Formularios en rejilla */
-.cs .form-rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 16px;align-items:end}
+.cs .form-rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 16px;align-items:end}
 .cs .form-rejilla .completo{grid-column:1/-1}
 .cs .campo-caja{min-width:0}
 
@@ -321,7 +341,7 @@ body.cs.panel{
   .cs .plegado .lateral{width:280px}
   .cs .plegado .lateral .marca{padding:0 20px;justify-content:flex-start}
   .cs .plegado .nav-lat{padding:12px}
-  .cs .plegado .lateral .texto,.cs .plegado .lateral .marca-texto,.cs .plegado .lateral .aviso-lat,.cs .plegado .lateral .yo .quien{display:revert}
+  .cs .plegado .lateral .texto{display:inline}
   .cs .plegado .lateral .marca-texto,.cs .plegado .lateral .yo .quien,.cs .plegado .lateral .aviso-lat{display:flex}
   .cs .plegado .grupo{font-size:11px;padding:16px 12px 6px;margin:8px 0 0;height:auto}
   .cs .plegado .item{justify-content:flex-start;padding:0 12px}
@@ -345,6 +365,7 @@ body.cs.panel{
   .cs .datos{grid-template-columns:1fr;gap:2px}
   .cs .datos dd{margin-bottom:8px}
   .cs .chat-msg{max-width:92%}
+  .cs .embudo-fila{grid-template-columns:96px minmax(0,1fr);gap:10px}
   .cs .login-caja{padding:24px}
   .cs.panel .tarjeta-grande{padding:20px}
 }

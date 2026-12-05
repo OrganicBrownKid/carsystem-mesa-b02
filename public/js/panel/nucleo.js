@@ -121,7 +121,7 @@ window.PANEL = (() => {
   }
   function migas(id) {
     const v = vistas[id]; const g = v && v.gerencia;
-    vaciar($('migas')).append(g ? [el('span', {}, 'Gerencia'), el('span', { class: 'sep', 'aria-hidden': 'true' }, '›')] : null, el('b', { 'aria-current': 'page' }, v ? v.titulo : ''));
+    vaciar($('migas')).append(...(g ? [el('span', {}, 'Gerencia'), el('span', { class: 'sep', 'aria-hidden': 'true' }, '›')] : []), el('b', { 'aria-current': 'page' }, v ? v.titulo : '')); // append nativo: sin null
   }
 
   // ---- menú lateral: plegado en escritorio, cajón con ☰ en celular ----

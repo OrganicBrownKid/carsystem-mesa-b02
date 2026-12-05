@@ -116,7 +116,7 @@
 
   // ---------- Precios y reglas: reglas, parámetros y simulador (después de la tabla de precios) ----------
   extender('precios', async (cont) => {
-    cont.querySelectorAll('.vacio').forEach((n) => n.remove());
+    cont.querySelectorAll('.vacio').forEach((n) => { const h = n.previousElementSibling; if (h && h.tagName === 'H2') h.remove(); n.remove(); }); // quita el marcador «aparecerá aquí» y su título
     const msg = el('div'); cont.append(msg);
     const reglas = await api('/api/reglas-precio');
     const fila = (r) => {
