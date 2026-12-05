@@ -133,3 +133,17 @@ test('alerta de ROAS por correo cuando cae bajo el umbral', async () => {
   assert.ok(await db.get("SELECT 1 x FROM correos WHERE asunto LIKE '%TST-ROAS%'"));
   assert.equal((await api('/api/campanas/resumen', { cookie: ase })).estado, 403);
 });
+
+test('procesar seguimiento vencido: con token o gerencia, respeta autorizacion y tope de 2', async () => {
+  const p = await api('/api/admin/configuracion', { metodo: 'PUT', cookie: ger, cuerpo: { plazo_seguimiento_min: 1 } });
+  assert.equal(p.estado, 200);
+  const ok = await nueva({ email: 'auto1@example.com' }); const sin = await nueva({ email: 'auto2@example.com', acepta_seguimiento: false });
+  await db.run("UPDATE cotizaciones SET respondida_en='2000-01-01T00:00:00.000Z' WHERE id IN (?,?)", [ok.id, sin.id]);
+  assert.equal((await api('/api/seguimiento/procesar', { metodo: 'POST' })).estado, 401);
+  assert.equal((await api('/api/seguimiento/procesar', { metodo: 'POST', cookie: ase })).estado, 403);
+  const r = await api('/api/seguimiento/procesar', { metodo: 'POST', headers: { 'X-Report-Token': 'tok-reporte' } });
+  assert.equal(r.estado, 200); assert.ok(r.j.enviados >= 1);
+  assert.equal((await db.get('SELECT COUNT(*) n FROM seguimientos WHERE cotizacion_id=?', [ok.id])).n, 1);
+  assert.equal((await db.get('SELECT COUNT(*) n FROM seguimientos WHERE cotizacion_id=?', [sin.id])).n, 0);
+  assert.equal((await api('/api/seguimiento/procesar', { headers: { Authorization: 'Bearer tok-reporte' } })).estado, 200);
+});

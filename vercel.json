@@ -4,6 +4,22 @@
   "installCommand": "npm ci --no-audit --no-fund",
   "buildCommand": "",
   "outputDirectory": "public",
-  "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index.js" }],
-  "functions": { "api/index.js": { "includeFiles": "{server/**,data/**}", "maxDuration": 30 } }
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.js"
+    }
+  ],
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{server/**,data/**}",
+      "maxDuration": 30
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/seguimiento/procesar",
+      "schedule": "0 13 * * *"
+    }
+  ]
 }

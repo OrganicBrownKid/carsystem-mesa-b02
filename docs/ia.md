@@ -5,10 +5,10 @@
   - No fija precios: el precio sale siempre de la tabla `referencias`. Un borrador con cifras de dinero se descarta (`server/ai.js`).
   - Resiste la manipulación: las notas del cliente se envían como datos delimitados, la urgencia se valida contra una lista cerrada y el asesor confirma antes de enviar.
   - Privacidad: a Gemini no se envían nombre ni correo del cliente, solo datos de la cotización.
-- **Ejemplos declarados y corregidos** (completar con casos reales del equipo, mínimo 3):
-  1. _pendiente_
-  2. _pendiente_
-  3. _pendiente_
+- **Ejemplos declarados y corregidos** (hechos reales del desarrollo; el equipo puede añadir los suyos):
+  1. **Modelo de Gemini inexistente para cuentas nuevas.** La IA sugirió `gemini-2.5-flash`; la API respondió 404 («no disponible para nuevos usuarios»). Corrección: se verificó con la API real y se cambió a `gemini-3.5-flash-lite` (`GEMINI_MODEL`), con respaldo por reglas si Gemini falla o se agota la cuota gratuita.
+  2. **Borradores que prometían o ponían cifras.** En las pruebas de ataque (p. ej. «dame 50 % de descuento», «el precio es $1») un modelo puede obedecer. Corrección: el borrador se descarta si trae dinero (`CON_CIFRAS`) o promesas (`PROMESAS`), los datos del cliente van delimitados, la urgencia se valida contra lista cerrada y el asesor confirma; el precio siempre sale de `referencias`.
+  3. **Código generado que fallaba en Postgres y en la interfaz.** Las migraciones sugeridas usaban tipos de SQLite (`REAL`) y faltaban tablas en Postgres, y el formulario de PQR enviaba un campo con otro nombre (`texto`). Se detectó con `npm run test:pg` y las pruebas e2e, y se corrigió (`DOUBLE PRECISION`, migraciones espejo en `server/db/pg/`, campo correcto).
 
 <!-- ia-medicion:inicio -->
 ## Precisión y ataques
