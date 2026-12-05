@@ -202,8 +202,7 @@ body.cs:has(> #pie) > main{flex:1 0 auto;width:100%}
 .cs .cp-btn{width:100%;min-height:54px;margin-top:12px;border-radius:12px;font-size:17px;gap:12px}
 .cs .cp-whatsapp{background:var(--whatsapp);border-color:var(--whatsapp)}
 .cs .cp-whatsapp:hover{background:var(--whatsapp-hover);border-color:var(--whatsapp-hover)}
-.cs .cp-whatsapp:disabled{opacity:1;font-size:15px;gap:8px;white-space:nowrap;padding:0 12px;background:#E3EFE7;border-color:#E3EFE7;color:#2F5A3D;cursor:not-allowed}
-.cs .cp-pronto{margin-left:4px;padding:2px 8px;border-radius:var(--r-pildora);background:#fff;color:#2F5A3D;font-size:var(--fs-etiqueta);font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.cs .cp-whatsapp:disabled{opacity:.45;cursor:not-allowed}
 .cs .cp-nota{margin:14px 0 0;text-align:center;font-size:var(--fs-peq);color:var(--texto-2)}
 .cs .cp-vacio{color:var(--texto-2);margin:12px 0 4px}
 .cs .cp-esq{height:64px;margin:16px 0}
@@ -218,5 +217,4 @@ body.cs:has(> #pie) > main{flex:1 0 auto;width:100%}
   .cs .cp-linea{grid-template-columns:52px minmax(0,1fr) auto;gap:10px}
   .cs .cp-mini{width:52px;height:52px}
   .cs .cp-paso,.cs .cp-quitar,.cs .cp-cerrar{min-width:44px;min-height:44px}
-  .cs .cp-whatsapp:disabled{white-space:normal;flex-wrap:wrap;row-gap:4px;padding:8px 12px}
 }

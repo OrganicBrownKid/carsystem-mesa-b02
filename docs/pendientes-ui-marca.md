@@ -16,7 +16,7 @@ Comparación lado a lado: `docs/referencia/capturas/comparacion-referencia-vs-ac
 
 ## Resumen flotante del carrito
 
-- **Número de WhatsApp.** Falta el número de Carsystem. Se pone en la constante `WHATSAPP` de `public/js/tienda/carrito-previa.js`, en formato internacional sin «+» (p. ej. `573001234567`). Mientras esté vacía, el botón verde se ve desactivado con «Próximamente».
+- **Número de WhatsApp.** Falta el número de Carsystem. Se pone en la constante `WHATSAPP` de `public/js/tienda/carrito-previa.js`, en formato internacional sin «+» (p. ej. `573001234567`). Mientras esté vacía, el botón verde se ve deshabilitado.
 - **IVA.** El resumen suma un IVA del 19 % sobre el total del servidor, siguiendo el diseño del equipo («antes de IVA»). **Para la rama de precios:** confirmar que los precios son antes de IVA y, mejor, que `/api/carrito/cotizar` devuelva `iva` y `total_con_iva`, para que el resumen y la cotización enviada no muestren cifras distintas. Hoy «Mi cotización» muestra el total sin IVA.
 - **«Confirmar compra».** El botón del diseño dice «Confirmar cotización», porque no hay compra en línea; lleva a «Mi cotización».
 
