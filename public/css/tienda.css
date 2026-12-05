@@ -163,3 +163,57 @@ body.cs:has(> #pie) > main{flex:1 0 auto;width:100%}
 .cs #ficha .cw-mas-signo{font-size:18px}
 .cs main > p:first-child > a{font-weight:600;text-decoration:none}
 .cs main > p:first-child > a:hover{text-decoration:underline}
+
+/* ---- Resumen flotante del carrito (carrito-previa.js) ---- */
+.cs .cab .cab-der{position:relative}
+.cs .cp{position:absolute;top:calc(100% + 12px);right:0;z-index:45;width:400px;max-height:calc(100vh - 120px);display:flex;flex-direction:column;background:#fff;border:1px solid var(--linea);border-radius:var(--r-grande);box-shadow:var(--sombra-3)}
+.cs .cp::before{content:"";position:absolute;top:-7px;right:var(--cp-flecha,150px);width:12px;height:12px;background:#fff;border-left:1px solid var(--linea);border-top:1px solid var(--linea);transform:rotate(45deg)}
+.cs .cp-cab{display:flex;align-items:center;justify-content:space-between;padding:18px 10px 6px 24px}
+.cs .cp-titulo{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;margin:0}
+.cs .cp-titulo svg{color:var(--turquesa)}
+.cs .cp-titulo:focus{outline:none}
+.cs .cp-cerrar{min-width:40px;padding:0;font-size:22px;color:var(--texto-2)}
+.cs .cp-cuerpo{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0 24px 20px}
+.cs .cp-cuerpo > *{flex:none}
+.cs .cp-lista{list-style:none;margin:0 -8px 0 0;padding:0 8px 0 0;overflow-y:auto;flex:1 1 auto;min-height:92px}
+.cs .cp-cuerpo > .cp-lista{flex:1 1 auto}
+.cs .cp-linea{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:14px;align-items:start;padding:14px 0;border-bottom:1px solid #EDEFF3}
+.cs .cp-mini{width:60px;height:60px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#E4EAF3,#D3DCEA);color:var(--azul);align-self:center}
+.cs .cp-mini svg{opacity:.55}
+.cs .cp-mini img{width:100%;height:100%;object-fit:cover}
+.cs .cp-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cs .cp-nombre{color:var(--azul);font-weight:800;font-size:15px;line-height:1.3}
+.cs .cp-meta{font-size:var(--fs-peq);color:var(--texto-2)}
+.cs .cp-info .insignia{align-self:flex-start}
+.cs .cp-cant{display:inline-flex;align-items:center;align-self:flex-start;gap:2px;margin-top:6px;border:1px solid var(--linea);border-radius:10px;padding:2px}
+.cs .cp-paso{width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--azul);font:800 18px/1 var(--fuente);cursor:pointer}
+.cs .cp-paso:hover{background:var(--fondo-pagina)}
+.cs .cp-n{min-width:24px;text-align:center;font-weight:800;color:var(--azul)}
+.cs .cp-der{display:flex;flex-direction:column;align-items:flex-end;gap:10px;padding-top:2px}
+.cs .cp-precio{font-weight:800;color:var(--azul);font-size:15px;white-space:nowrap}
+.cs .cp-quitar{width:36px;height:36px;border:0;border-radius:8px;background:none;color:var(--texto-3);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.cs .cp-quitar:hover{background:var(--peligro-suave);color:var(--peligro)}
+.cs .cp-totales{margin:0;padding:14px 0 4px}
+.cs .cp-totales > div{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;color:var(--texto-2);font-size:15px}
+.cs .cp-totales dt,.cs .cp-totales dd{margin:0}
+.cs .cp-totales .cp-total{margin-top:10px;padding-top:14px;border-top:1px dashed var(--linea)}
+.cs .cp-total dt{font-size:24px;font-weight:800;color:var(--azul)}
+.cs .cp-total dd{font-size:26px;font-weight:800;color:var(--naranja-cifra);letter-spacing:-.01em}
+.cs .cp-btn{width:100%;min-height:54px;margin-top:12px;border-radius:12px;font-size:17px;gap:12px}
+.cs .cp-whatsapp{background:var(--whatsapp);border-color:var(--whatsapp)}
+.cs .cp-whatsapp:hover{background:var(--whatsapp-hover);border-color:var(--whatsapp-hover)}
+.cs .cp-nota{margin:14px 0 0;text-align:center;font-size:var(--fs-peq);color:var(--texto-2)}
+.cs .cp-vacio{color:var(--texto-2);margin:12px 0 4px}
+.cs .cp-esq{height:64px;margin:16px 0}
+.cs .cp .error{margin:12px 0 0}
+@media (max-width:640px){
+  .cs .cp{position:fixed;left:8px;right:8px;bottom:8px;width:auto;max-height:none}
+  .cs .cab .cp{top:var(--cp-top,120px)}
+  .cs .cp::before{display:none}
+  body.cs.cp-abierta .cw{display:none}
+  .cs .cp-cab{padding:14px 6px 4px 16px}
+  .cs .cp-cuerpo{padding:0 16px 16px}
+  .cs .cp-linea{grid-template-columns:52px minmax(0,1fr) auto;gap:10px}
+  .cs .cp-mini{width:52px;height:52px}
+  .cs .cp-paso,.cs .cp-quitar,.cs .cp-cerrar{min-width:44px;min-height:44px}
+}

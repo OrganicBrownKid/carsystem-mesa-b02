@@ -14,6 +14,8 @@
   --verde-agua:#E9F7F4;      /* navegación activa */
   --naranja:#EE7B30;         /* un solo acento por vista: insignia del carrito (texto azul encima, 4.87:1) */
   --naranja-texto:#A84A12;
+  --naranja-cifra:#D2611A;    /* cifra clave grande (≥24 px, 800): 3.84:1 sobre blanco */
+  --whatsapp:#15803D;--whatsapp-hover:#116432; /* botón de WhatsApp: verde oscurecido para texto blanco (5.02:1) */
   --naranja-suave:#FFF4EC;
   --circuito:#CFE3E4;        /* ilustración decorativa */
 

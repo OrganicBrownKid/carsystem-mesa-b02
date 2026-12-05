@@ -30,6 +30,8 @@ La paleta sale de la referencia (valores muestreados con PIL) y del logo. Repart
 | `--verde-agua` | `#E9F7F4` | Navegación activa (cabecera y menú lateral) |
 | `--naranja` | `#EE7B30` | Un solo acento por vista: la insignia del carrito y el punto de avisos |
 | `--naranja-texto` / `--naranja-suave` | `#A84A12` / `#FFF4EC` | Texto naranja sobre claro y fondo de avisos |
+| `--naranja-cifra` | `#D2611A` | Total del resumen del carrito (cifra grande, 3.84:1) |
+| `--whatsapp` / `--whatsapp-hover` | `#15803D` / `#116432` | Botón «Enviar cotización por WhatsApp» (5.02:1 con blanco; el verde del diseño `#22A55A` da 3.18:1) |
 | `--fondo-pagina` | `#F3F5F9` | Fondo general |
 | `--blanco` | `#FFFFFF` | Tarjetas, cabecera, campos |
 | `--tinta` | `#1F2432` | Texto principal |
@@ -93,8 +95,8 @@ La bajada usa 18 px en `--texto-2`, con la parte importante en `<strong>` azul 8
 
 - **Estilo:** íconos de línea en retícula de 24 px, trazo de 1.75 px (2 a 2.25 px en checks y carrito), extremos y uniones redondeados, sin relleno. No se usan emojis.
 - **Color:** azul en reposo y turquesa cuando confirman algo.
-- **Dónde están:** en `ICONOS` de `public/js/tienda/base.js`, con `T.icono(nombre, tamaño, trazo)`. Se arman con `DOMParser`, sin `innerHTML`.
-- **Disponibles:** `busca`, `carrito`, `check`, `alerta`, `pieza`, `reloj`, `visto`, y uno por categoría: `frenos`, `motor`, `suspension`, `electrico`, `refrigeracion`, `filtros`.
+- **Dónde están:** en `ICONOS` de `public/js/tienda/base.js`, con `T.icono(nombre, tamaño, trazo)`. Se arman con `DOMParser`, sin `innerHTML`. `T.categoria(r)`, `T.fotoDe(r)` y `T.miniatura(r, clase)` dan la categoría, la foto y la miniatura de un repuesto (las usan la tarjeta y el resumen del carrito).
+- **Disponibles:** `busca`, `carrito`, `check`, `alerta`, `pieza`, `reloj`, `visto`, `escudo`, `papelera`, `chat`, y uno por categoría: `frenos`, `motor`, `suspension`, `electrico`, `refrigeracion`, `filtros`.
 - **Circuito:** `public/img/circuito.svg` es decorativo. Va arriba a la derecha de la portada como fondo de `body.cs.inicio` y se oculta por debajo de 1000 px.
 
 ## 6. Componentes (clases reales)
@@ -149,6 +151,30 @@ Clases del carrito (rama `claude/carrito-chat`, lógica en `public/js/tienda/car
 | Widget flotante | `.cw`, `.cw-burbuja`, `.cw-panel`, `.cw-tabs`, `.cw-msg`… | Hereda los tokens: azul para la burbuja y los mensajes del cliente, `--hundido` para los demás |
 
 Las reglas de marca que pisan a `carrito.css` están en `tienda.css` con mayor especificidad (`.cs .tarjeta .btn-carrito`, `.cs .cab .cab-n`, `.cs .cab .cab-der`), así `carrito.css` puede seguir cambiando sin romper el aspecto.
+
+### Resumen flotante del carrito
+
+Se abre al pulsar el carrito de la cabecera; sale de `public/js/tienda/carrito-previa.js`. Combina el diseño del equipo («Resumen del carrito») con la lógica del carrito:
+
+```
+section#cp-panel.cp[role=dialog]                 debajo del ícono, con flecha; en celular ocupa el ancho
+  .cp-cab > h2.cp-titulo (ícono carrito turquesa) + .cp-cerrar
+  .cp-cuerpo
+    ul.cp-lista > li.cp-linea                    solo la lista tiene scroll
+      .cp-mini                                   foto o ícono de la categoría, 60 px, radio 10
+      .cp-info > .cp-nombre, .cp-meta (código · marca), .cp-cant (− n +, píldora con borde)
+      .cp-der > .cp-precio, .cp-quitar (papelera)
+    dl.cp-totales                                Subtotal, IVA (19 %), .cp-total en --naranja-cifra
+    a.btn.cp-btn                                 «Confirmar cotización», escudo, lleva a Mi cotización
+    a.btn.cp-btn.cp-whatsapp                     solo si hay número en WHATSAPP (verde --whatsapp)
+    p.cp-nota                                    «Precios en COP, antes de IVA…»
+```
+
+- **Precios:** los calcula el servidor (`POST /api/carrito/cotizar`, cliente particular). Se piden al abrir y, con una pausa de 350 ms, al cambiar cantidades.
+- **Cierre:** con Escape (el foco vuelve al ícono), clic fuera o `×`. El foco entra al título al abrir.
+- **Celular:** mientras el resumen está abierto se oculta la burbuja del widget (`body.cp-abierta .cw`).
+- **El total en naranja es el único acento naranja del panel.** `--naranja-cifra` (`#D2611A`, 3.84:1) solo se usa en cifras de 24 px o más en 800.
+- **El botón «Confirmar compra» del diseño dice «Confirmar cotización»:** la tienda no vende en línea, envía una solicitud de cotización.
 
 ### Insignias y etiquetas
 
