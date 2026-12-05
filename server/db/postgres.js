@@ -61,10 +61,16 @@ async function migrar(motor, dir = path.join(__dirname, 'pg')) {
   for (const [nombre, ruta] of lista) {
     if (aplicadas.has(nombre)) continue;
     try {
+      let hecha = false;
       await motor.transaccion(async (m) => {
+        // Candado por transaccion: varias instancias serverless pueden arrancar a la vez; solo una aplica cada migracion.
+        await m.query('SELECT pg_advisory_xact_lock(7770001)', []);
+        if ((await m.query('SELECT 1 FROM migraciones WHERE nombre = $1', [nombre])).rows.length) return;
         await m.exec(fs.readFileSync(ruta, 'utf8'));
         await m.query('INSERT INTO migraciones (nombre, aplicada_en) VALUES ($1, $2)', [nombre, new Date().toISOString()]);
+        hecha = true;
       });
+      if (!hecha) continue;
     } catch (e) { throw new Error(`Migracion ${nombre}: ${e.message}`); }
     nuevas.push(nombre);
   }
@@ -104,7 +110,7 @@ function motorPg(url) {
   };
 }
 
-// Abre la base. Las migraciones NO se aplican solas en la nube: se corre scripts/migrar-pg.js (opcion migrar:true para hacerlo aqui).
+// Abre la base. Con opciones.migrar aplica las migraciones pendientes (idempotente y con candado); tambien: scripts/migrar-pg.js.
 async function abrir(url, opciones = {}) {
   const motor = motorPg(url);
   if (opciones.migrar) await migrar(motor);
