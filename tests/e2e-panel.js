@@ -83,7 +83,7 @@ async function recorrido(browser) {
 }
 
 (async () => {
-  const srv = spawn('node', ['--disable-warning=ExperimentalWarning', 'server/index.js'], { cwd: raiz, env: { ...process.env, PORT, DB_FILE: path.join(salida, 'e2e.db'), SEED_ASESOR_PASSWORD: A, SEED_GERENCIA_PASSWORD: G }, stdio: 'ignore' });
+  const srv = spawn('node', ['--disable-warning=ExperimentalWarning', 'server/index.js'], { cwd: raiz, env: { ...process.env, OTP_ENABLED: 'false', ANTIBOT_ENABLED: 'false', PORT, DB_FILE: path.join(salida, 'e2e.db'), SEED_ASESOR_PASSWORD: A, SEED_GERENCIA_PASSWORD: G }, stdio: 'ignore' });
   try {
     for (let i = 0; i < 50; i++) { try { if ((await fetch(`http://localhost:${PORT}/api/auth/me`)).status) break; } catch { await new Promise((r) => setTimeout(r, 200)); } }
     const browser = await chromium.launch();

@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const express = require('express');
 const cfg = require('./config');
 const auth = require('./auth');
+const seguridad = require('./seguridad');
 const { ErrorHttp } = require('./util');
 
 function crearApp(db) {
@@ -10,23 +11,19 @@ function crearApp(db) {
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
 
-  app.use((req, res, next) => {
-    res.set({
-      'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
-      'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer',
-    });
-    if (cfg.produccion) res.set('Strict-Transport-Security', 'max-age=15552000');
-    if (req.path.startsWith('/api/')) res.set('Cache-Control', 'no-store');
-    next();
-  });
+  app.use(seguridad.https);
+  app.use(seguridad.cabeceras);
+  app.use(seguridad.csrf);
   app.use(express.json({ limit: '20kb' }));
   app.use((req, _res, next) => {
-    if (['POST', 'PUT'].includes(req.method) && Number(req.headers['content-length'] || 0) > 0 && !req.is('application/json')) {
+    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && Number(req.headers['content-length'] || 0) > 0 && !req.is('application/json')) {
       return next(new ErrorHttp(415, 'Use application/json'));
     }
     req.body = req.body || {}; next();
   });
   app.use(auth.cargarSesion);
+  app.use('/api', seguridad.revalidarSesion(db));
+  app.use('/api', seguridad.exigirAntibot(db));
   app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
 
   app.get('/api/salud', (_req, res) => res.json({ ok: true }));

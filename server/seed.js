@@ -24,6 +24,12 @@ async function sembrar(db) {
     }
   }
   if (!(await db.get('SELECT 1 x FROM usuarios LIMIT 1'))) {
+    // C4: en produccion no hay contrasenas por defecto ni generadas (saldrian en los registros): deben venir del entorno.
+    if (cfg.produccion) {
+      const flojas = [['SEED_ASESOR_PASSWORD', cfg.seed.asesor], ['SEED_GERENCIA_PASSWORD', cfg.seed.gerencia]]
+        .filter(([, p]) => p.length < 12 || /^(.)\1+$/.test(p) || /^(changeme|cambiar|password|admin|test)/i.test(p) || /^(asesor|gerencia)[\d!#.-]*$/i.test(p)).map(([k]) => k);
+      if (flojas.length) throw new Error(`Contrasenas semilla ausentes o debiles en produccion (minimo 12 caracteres): ${flojas.join(', ')}`);
+    }
     for (const [usuario, nombre, rol, fija] of [
       ['asesor1', 'Asesor de prueba', 'asesor', cfg.seed.asesor],
       ['gerencia1', 'Gerencia de prueba', 'gerencia', cfg.seed.gerencia],

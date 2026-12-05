@@ -16,7 +16,8 @@ function obtenerTransporte() {
   return transporte;
 }
 
-async function enviar(db, { cotizacionId = null, para, asunto, cuerpo }) {
+// sensible=true (p. ej. codigos OTP): el contenido se envia pero NO se guarda en la tabla `correos`.
+async function enviar(db, { cotizacionId = null, para, asunto, cuerpo, sensible = false }) {
   const modo = cfg.mail.mode;
   let estado = 'registrado'; let error = null;
   if (modo === 'smtp') {
@@ -28,7 +29,7 @@ async function enviar(db, { cotizacionId = null, para, asunto, cuerpo }) {
   }
   await db.run(
     'INSERT INTO correos (cotizacion_id, destinatario, asunto, cuerpo, modo, estado, error, creado_en) VALUES (?,?,?,?,?,?,?,?)',
-    [cotizacionId, para, asunto, cuerpo, modo, estado, error, ahora()],
+    [cotizacionId, para, asunto, sensible ? '[contenido omitido: dato sensible]' : cuerpo, modo, estado, error, ahora()],
   );
   return { estado, error };
 }

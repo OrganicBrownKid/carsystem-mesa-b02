@@ -13,7 +13,8 @@ function crearToken(u) {
 }
 function leerToken(t) {
   if (typeof t !== 'string' || !t.includes('.')) return null;
-  const [cuerpo, f] = t.split('.');
+  const [cuerpo, f, ...resto] = t.split('.');
+  if (!f || resto.length) return null;
   const esperado = firma(cuerpo);
   if (f.length !== esperado.length || !crypto.timingSafeEqual(Buffer.from(f), Buffer.from(esperado))) return null;
   try {
@@ -30,7 +31,7 @@ function poner(res, u) {
   res.append('Set-Cookie', `${COOKIE}=${crearToken(u)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${cfg.sesionHoras * 3600}${cfg.produccion ? '; Secure' : ''}`);
 }
 function quitar(res) {
-  res.append('Set-Cookie', `${COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`);
+  res.append('Set-Cookie', `${COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${cfg.produccion ? '; Secure' : ''}`);
 }
 function cargarSesion(req, _res, next) { req.sesion = leerToken(cookies(req)[COOKIE]); next(); }
 function requiere(...roles) {

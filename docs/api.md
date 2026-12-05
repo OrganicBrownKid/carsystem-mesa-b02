@@ -113,3 +113,14 @@ Al arrancar, `server/seeds/expediente.js` carga los 9 CSV de `data/expediente/` 
 - **Campañas:** `campanas` (`codigo`=`campana_id`, `costo`=`inversion_cop`) + `historico_campanas` (métricas de plataforma).
 - **Históricos:** `historico_cotizaciones|ventas|interacciones|publicaciones|pqr`.
 - **`GET /api/tablero` → `linea_base_historica`** (separada de `indicadores`, que siguen midiendo lo actual): `cotizaciones {total, ganadas, perdidas, tasa_cierre (45,8), con_canal, mediana_horas_respuesta}`, `interacciones {mediana_minutos_primera_respuesta, mediana_minutos_envio_precio, con_campana}`, `conversion_por_segmento[]`, `por_campana[] {inversion, ingresos, roas, nota}` (ROAS nulo si la inversión es 0), `origen {cotizaciones_con_origen, ventas_con_origen}`, `inventario {stock_registrado, stock_fisico, diferencia}`.
+## ciberseguridad
+Anti-bot y 2FA. Se pueden apagar solo en pruebas con `ANTIBOT_ENABLED=false` / `OTP_ENABLED=false`. Detalle y pruebas en `docs/seguridad.md`.
+
+| Ruta | Rol | Descripción |
+|---|---|---|
+| `GET /api/antibot` | público | `{session_id, pregunta}`. La respuesta correcta nunca sale del servidor; vence a los 120 s y sirve una sola vez (aunque se falle). Límite 40 por 10 min por IP |
+| `POST /api/solicitudes`, `/api/pqr`, `/api/auth/login`, `/api/cuenta/login`, `/api/cuenta/registro` | público | Además de su cuerpo exigen `session_id` y `respuesta` (anti-bot). Si faltan o son malos → 400 `La verificación anti-bot es incorrecta o venció` |
+| `POST /api/auth/login {usuario, clave, session_id, respuesta}` | público | Clientes: crea la sesión (cookie). **Equipo** (asesor/gerencia) con OTP activo: **no** crea sesión; responde `{requiere_otp: true, reto, expira_en_s: 60}` y envía un código de 6 dígitos por correo. Cuenta bloqueada por OTP → 429 |
+| `POST /api/auth/otp {reto, codigo}` | público | Paso 2. Código correcto → cookie de sesión y `{usuario,nombre,rol}`. Incorrecto o vencido → 401; al 3.er fallo el código se invalida y el usuario queda bloqueado 5 min → 429. Un código sirve una sola vez |
+
+Reglas transversales: cambios (`POST/PUT/PATCH/DELETE`) con `Origin` o `Sec-Fetch-Site` de otro origen → 403 (CSRF); el rol se lee de la base en cada petición (un cambio de rol o una baja aplica de inmediato); `GET /api/reporte` solo acepta el token en la cabecera `X-Report-Token` (no en la URL); sin CORS.
