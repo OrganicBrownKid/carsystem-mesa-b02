@@ -108,7 +108,9 @@
     raiz.append(el('div', { class: 'cab-fila' }, el('a', { class: 'marca', href: '/' }, 'Carsystem 360'), buscador, der));
 
     der.append(el('a', { class: 'enlace', href: '/tienda/ayuda.html', 'aria-current': pagina.endsWith('ayuda.html') ? 'page' : null }, 'Ayuda'),
-      el('a', { class: 'enlace', href: '/tienda/mis-cotizaciones.html', 'aria-current': pagina.endsWith('mis-cotizaciones.html') ? 'page' : null }, 'Mis cotizaciones'));
+      el('a', { class: 'enlace', href: '/tienda/mis-cotizaciones.html', 'aria-current': pagina.endsWith('mis-cotizaciones.html') ? 'page' : null }, 'Mis cotizaciones'),
+      // Lista de la cotizacion en curso; carrito.js actualiza el contador.
+      el('a', { class: 'enlace', id: 'cab-carrito', href: '/tienda/mi-cotizacion.html', 'aria-current': pagina.endsWith('mi-cotizacion.html') ? 'page' : null }, 'Mi cotización ', el('span', { class: 'cab-n oculto' })));
     const s = await sesion();
     if (!s) {
       const dlg = dialogoIngreso();
