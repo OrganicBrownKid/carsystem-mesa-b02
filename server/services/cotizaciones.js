@@ -11,6 +11,8 @@ const detalleLineas = (c) => (c.lineas.length > 1
   ? `Referencias:\n${c.lineas.map((l) => `- ${l.cantidad} x ${detalleRef(l)}: ${cop(l.precio_unitario)} c/u = ${cop(l.subtotal)}`).join('\n')}\nTotal de lista: ${cop(c.total)} (vigente hasta el ${fecha(c.vigencia_hasta)}).`
   : `Referencia: ${detalleRef(c.lineas[0])}\nPrecio de lista: ${cop(c.precio_unitario)} por unidad (vigente hasta el ${fecha(c.vigencia_hasta)}).`);
 const detalleRef = (r) => `${r.nombre} (${r.marca} ${r.linea} ${r.anio})`;
+// Flujo de venta (rama flujo-venta): enlace de aceptacion y «responda ACEPTO» en los dos correos con precio. Carga diferida (venta.js usa este modulo).
+const pieVenta = (c) => require('./venta').pieAceptacion(c);
 
 // marca/linea/anio filtran por vehiculo compatible (tabla compatibilidad: una fila por vehiculo, anio dentro de [desde, hasta]);
 // una referencia sin filas de compatibilidad se filtra por sus columnas marca/linea/anio.
@@ -100,7 +102,7 @@ async function crear(db, i) {
   if (auto) {
     await mail.enviar(db, {
       cotizacionId: id, para: i.email, asunto: `Tu cotizacion ${codigo} - Carsystem`,
-      cuerpo: `Hola ${i.nombre},\n\nTenemos disponible lo que buscas:\n${lineasTxt}\n${multi ? '' : `Precio unitario: ${cop(p.precio_unitario)}\n`}Total: ${cop(total)}\nCotizacion vigente hasta el ${fecha(vigencia)}.\n\nCodigo de cotizacion: ${codigo}\n\nCarsystem`,
+      cuerpo: `Hola ${i.nombre},\n\nTenemos disponible lo que buscas:\n${lineasTxt}\n${multi ? '' : `Precio unitario: ${cop(p.precio_unitario)}\n`}Total: ${cop(total)}\nCotizacion vigente hasta el ${fecha(vigencia)}.\n\nCodigo de cotizacion: ${codigo}\n\n${pieVenta({ id, vigencia_hasta: vigencia })}\n\nCarsystem`,
     });
     return { codigo, estado: 'respondida_auto', precio_unitario: p.precio_unitario, total, vigencia_hasta: vigencia, ...(multi ? { lineas: calc.length } : {}),
       mensaje: 'Tu cotizacion esta lista. Tambien la enviamos a tu correo.' };
@@ -139,7 +141,7 @@ async function obtener(db, id) {
 async function responder(db, id, usuario, mensaje) {
   const c = await obtener(db, id);
   if (c.estado !== 'pendiente_asesor') throw new ErrorHttp(409, 'La cotizacion ya fue respondida');
-  const cuerpo = `${mensaje.replaceAll('{{nombre}}', c.nombre)}\n\n${detalleLineas(c)}\nCodigo de cotizacion: ${c.codigo}\n\nCarsystem`;
+  const cuerpo = `${mensaje.replaceAll('{{nombre}}', c.nombre)}\n\n${detalleLineas(c)}\nCodigo de cotizacion: ${c.codigo}\n\n${pieVenta(c)}\n\nCarsystem`;
   const r = await db.run("UPDATE cotizaciones SET estado='respondida_asesor', respondida_en=?, atendida_por=? WHERE id=? AND estado='pendiente_asesor'", [ahora(), usuario, id]);
   if (!r.cambios) throw new ErrorHttp(409, 'La cotizacion ya fue respondida');
   await auditar(db, usuario, 'responder_cotizacion', 'cotizacion', id, { ia_fuente: c.ia_fuente, editado: mensaje !== c.borrador });
