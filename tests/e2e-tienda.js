@@ -14,7 +14,7 @@ const falla = []; const ok = (c, m) => { if (!c) { falla.push(m); console.error(
   const b = await chromium.launch();
   try {
     for (const [nombre, w, h] of [['escritorio', 1280, 900], ['celular', 390, 844]]) {
-      const ctx = await b.newContext({ viewport: { width: w, height: h } }); const p = await ctx.newPage();
+      const ctx = await b.newContext({ viewport: { width: w, height: h } }); await ctx.addCookies([{ name: 'cs_cookies', value: 'necesarias', url: BASE }]); const p = await ctx.newPage();
       const errores = []; p.on('console', (m) => { if (m.type() === 'error' && !/status of 40[134]|status of 404/.test(m.text())) errores.push(m.text()); }); p.on('pageerror', (e) => errores.push(String(e)));
       const sinDesborde = async (t) => ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${nombre}: sin desborde horizontal en ${t}`);
       await p.goto(`${BASE}/?c=wa-cmp01`); await p.waitForSelector('.prod');
