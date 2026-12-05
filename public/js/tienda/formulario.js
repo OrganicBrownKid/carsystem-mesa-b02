@@ -19,7 +19,7 @@ window.TiendaFormulario = async (cont, refId) => {
     ref = el('select', { id: 'c-ref', required: true }, el('option', { value: '' }, 'Cargando referencias…'));
     api('/api/catalogo').then((rs) => {
       const pre = new URLSearchParams(location.search).get('ref');
-      vaciar(ref).append(el('option', { value: '' }, 'Elija una referencia'), rs.map((r) => el('option', { value: r.id }, `${r.nombre} (${r.marca} ${r.linea} ${r.anio})${r.disponible ? '' : ' · agotado'}`)));
+      vaciar(ref).append(el('option', { value: '' }, 'Elija una referencia'), ...rs.map((r) => el('option', { value: r.id }, `${r.nombre} (${r.marca} ${r.linea} ${r.anio})${r.disponible ? '' : ' · agotado'}`)));
       if (pre && rs.some((r) => String(r.id) === pre)) ref.value = pre;
     }).catch(() => vaciar(ref).append(el('option', { value: '' }, 'No pudimos cargar las referencias')));
   }
