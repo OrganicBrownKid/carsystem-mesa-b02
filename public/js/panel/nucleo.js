@@ -26,6 +26,8 @@ window.PANEL = (() => {
     canal: 'M3 10v4h3l5 4V6L6 10zM15 9.5a3.5 3.5 0 010 5M18 7a7 7 0 010 10', estado: 'M12 21a9 9 0 100-18 9 9 0 000 18zM8.5 12l2.5 2.5 4.5-5',
     externo: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
     orden: 'M8 9l4-4 4 4M8 15l4 4 4-4', sube: 'M8 14l4-4 4 4', baja: 'M8 10l4 4 4-4',
+    web: 'M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18',
+    telefono: 'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2', tienda: 'M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6',
   };
   const icono = (n) => {
     const s = document.createElementNS(NS, 'svg');

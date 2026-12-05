@@ -10,6 +10,9 @@ La rama parte de `claude/keen-hamilton-2q3qkp` y ya incluye `claude/carrito-chat
 - Inicio con tarjetas de acceso, Bandeja con tarjetas de lista, línea de tiempo en el detalle de la cotización, embudo en el Tablero, formularios en rejilla y un solo botón principal por pantalla.
 - **Chats** en formato de mensajería: lista con búsqueda, pestañas Abiertas/Cerradas, avatar con iniciales y punto de «sin responder»; a la derecha, cabecera con cliente, estado, detalles de la cotización y acciones; burbujas por autor con separador por día; el resumen del asistente se ve como nota; redactor con Enter para enviar (Mayús + Enter, línea nueva). En celular, lista y conversación se alternan con «‹».
 - **Cotizaciones** (lista): filtros en tarjeta con búsqueda y «Limpiar filtros», tabla con orden por columna, cliente con avatar, estado en dos niveles (insignia y detalle), copiar código, menú «⋯» por fila (ver detalles, responder en la bandeja, copiar código, cerrar), paginación de 10/20/50, «Exportar» (CSV para Excel) y «Columnas» visibles.
+- **Ancho completo:** el contenido ya no se queda en 1200 px al centro; usa la pantalla hasta 1920 px y cada sección se reacomoda (consultas de contenedor) en portátil y celular.
+- **Bandeja** en filas anchas: urgencia, cliente y tipo, código, canal, referencia y vehículo, monto, estado y acciones («Ver chat» si hay conversación abierta, «Responder»). La fila abierta despliega datos, precio por regla y el borrador de IA (`#borrador`, «Confirmar y enviar»).
+- **Cartera RFM:** filtros (última compra y segmento), «Exportar datos», cuatro indicadores, mapa de segmentos (compras × días desde la última compra, una sola tinta), distribución por segmento y tabla con insignias.
 - Pruebas: `npm test`, `tests/e2e-panel.js` y `tests/e2e-carrito.js` en verde.
 
 ## Para alinear con otras ramas
@@ -23,3 +26,9 @@ La rama parte de `claude/keen-hamilton-2q3qkp` y ya incluye `claude/carrito-chat
 - **API (ajena):** `GET /api/chats/:id` no devuelve `cotizacion_id`; «Ver cotización» la busca por código. Si el backend la incluye, el enlace queda directo. Para «Llamar» o WhatsApp, `GET /api/cotizaciones` tendría que traer `clientes.telefono`.
 - **Exportar:** descarga lo filtrado en CSV (separador `;`, sin correos y con protección contra fórmulas). Por ser datos personales, gerencia debería confirmar quién puede exportar.
 - **Columnas:** la preferencia dura la sesión de la página (no se usa `localStorage`, por la regla de seguridad del frontend).
+
+## Bandeja y Cartera RFM (según las imágenes de referencia)
+- **Bandeja, no incluido:** pestañas «En proceso» e «Historial de compras», etiquetas «Compra / Pedido», «Registrar compra», «Falta pago», «Llamar» y la barra de avance: el sistema no maneja compras ni pedidos en el panel, no entrega el teléfono y no hay un dato de avance que medir. Si se agregan, la fila ya tiene la columna de estado y la de acciones para mostrarlos.
+- **Cartera, no incluido:** las minigráficas de tendencia de los indicadores, porque `/api/rfm` no trae historia por periodo. El filtro «Compraron en 30/90 días» filtra clientes por días desde la última compra; no cambia la ventana del cálculo.
+- **Mapa de segmentos:** las celdas siguen las reglas de `server/services/rfm.js` (`SEG_MAPA` en `public/js/panel/conectado.js`). Si cambian las reglas, hay que cambiar ese mapa.
+- **Textos de la API:** las reglas de cada segmento llegan sin tildes («Compro en los ultimos 30 dias…»); se muestran en el aviso del filtro y en la ayuda de cada barra. Conviene corregirlas en el servicio.

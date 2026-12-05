@@ -158,7 +158,8 @@ body.cs.panel{
 .cs .menu a svg,.cs .menu button svg,.cs .menu p svg{color:var(--texto-suave)}
 
 /* ---------- 7. Contenido ---------- */
-.cs .contenido{width:100%;max-width:1200px;margin:0 auto;padding:32px 32px 56px;outline:0}
+.cs .contenido{width:100%;max-width:1920px;margin:0 auto;padding:32px 32px 56px;outline:0}
+@media (min-width:1600px){.cs .contenido{padding:36px 40px 56px}}
 .cs .encabezado{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
 .cs .encabezado + .barra{margin-top:0}
 .cs .encabezado h1{margin:0}
@@ -170,7 +171,7 @@ body.cs.panel{
 .cs .volver:hover{color:var(--p-marca)}
 .cs .cuadricula{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .cs .cuadricula.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.cs .dos{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:24px;align-items:start}
+.cs .dos{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:24px;align-items:start}
 .cs .lista{display:flex;flex-direction:column;gap:8px}
 
 /* Tarjetas */
@@ -224,7 +225,7 @@ body.cs.panel{
 .cs .barra .crece{flex:1;min-width:200px}
 
 /* Cotizaciones: filtros en tarjeta, tabla con orden, menú por fila y paginación */
-.cs .acciones-cab{display:flex;gap:8px;flex-wrap:wrap}
+.cs .acciones-cab{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .cs .pop{position:relative;display:inline-flex}
 .cs .pop-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:20;min-width:220px;background:#fff;border:1px solid var(--borde);border-radius:var(--r-tarjeta);box-shadow:var(--p-sombra-menu);padding:6px;text-align:left}
 .cs .pop-menu[hidden]{display:none}
@@ -260,7 +261,7 @@ body.cs.panel{
 .cs .avatar-cli{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--p-acento-suave);color:var(--p-acento-texto);font-size:12.5px;font-weight:700}
 .cs .cot-cliente-txt,.cs .cot-ref{display:flex;flex-direction:column;min-width:0;line-height:1.35}
 .cs .cot-cliente .nombre,.cs .cot-ref .nombre{font-weight:600;color:var(--texto)}
-.cs .cot-cliente .sub,.cs .cot-ref .sub{font-size:12.5px;color:var(--texto-suave);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs .cot-cliente .sub,.cs .cot-ref .sub{font-size:12.5px;color:var(--texto-suave);max-width:clamp(160px,15vw,340px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cs .cot-ref .sub{display:flex;align-items:center;gap:5px}
 .cs .cot-ref .sub svg{flex:none;width:15px;height:15px}
 .cs .cot-estado{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px}
@@ -281,6 +282,56 @@ body.cs.panel{
 .cs .por-pagina button{min-width:36px;height:32px;padding:0 8px;border:0;border-radius:8px;background:transparent;font:500 14px var(--fuente);color:var(--texto-suave);cursor:pointer}
 .cs .por-pagina button:hover{color:var(--p-marca)}
 .cs .por-pagina button[aria-pressed=true]{background:var(--superficie-2);color:var(--p-marca);font-weight:700}
+
+/* Bandeja: filas anchas que se reacomodan según el ancho disponible (consultas de contenedor) */
+.cs .aviso.aviso-alerta{border-color:color-mix(in srgb,var(--p-punto) 35%,#fff);background:#FDF3EC}
+.cs .aviso-alerta svg{color:var(--p-punto)}
+.cs .aviso-alerta a{margin-left:auto}
+.cs .bandeja-filtros .crece{flex:1 1 260px;max-width:420px}
+.cs .bandeja-filtros .crece input{width:100%}
+.cs .bandeja-lista{display:flex;flex-direction:column;gap:10px;container-type:inline-size}
+.cs .bandeja-item{background:#fff;border:1px solid var(--borde);border-radius:var(--r-tarjeta);box-shadow:var(--p-sombra);transition:border-color .15s}
+.cs .bandeja-item:hover{border-color:#C3CAD6}
+.cs .bandeja-item.abierto{border-color:var(--p-marca);box-shadow:0 0 0 1px var(--p-marca),var(--p-sombra)}
+.cs .bandeja-fila{display:grid;grid-template-columns:84px minmax(150px,1.15fr) 124px 112px minmax(170px,1.35fr) 132px minmax(150px,1fr) auto;grid-template-areas:"urg cli cod canal prod monto est acc";align-items:center;gap:12px 18px;padding:14px 16px;cursor:pointer}
+.cs .bandeja-fila > div{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.cs .b-urg{grid-area:urg}.cs .b-cli{grid-area:cli}.cs .b-cod{grid-area:cod}.cs .b-canal{grid-area:canal}.cs .b-prod{grid-area:prod}.cs .b-monto{grid-area:monto}.cs .b-est{grid-area:est}.cs .b-acc{grid-area:acc}
+.cs .bandeja-fila strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--texto)}
+.cs .bandeja-fila .sub{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--texto-suave)}
+.cs .urg{display:inline-flex;justify-content:center;min-width:64px;padding:4px 10px;border-radius:6px;font-size:12.5px;font-weight:700;color:#fff;background:var(--c,var(--texto-suave))}
+.cs .tipo-taller_recurrente{--c:var(--p-acento-texto)}.cs .tipo-taller_credito{--c:var(--p-marca)}
+.cs .etq-tipo{font-size:11.5px;font-weight:600;color:var(--p-marca);background:#E6ECF7;border-radius:5px;padding:1px 7px}
+.cs .b-cod .codigo{font:600 13px var(--p-mono);color:var(--texto)}
+.cs .bandeja-fila .b-canal{flex-direction:row;align-items:center;gap:8px;font-size:13px;color:var(--texto-suave)}
+.cs .canal-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--superficie-2);color:var(--p-marca)}
+.cs .b-monto strong{font-size:15px;font-weight:700;color:var(--p-marca)}
+.cs .b-est .t{font-size:13.5px;font-weight:500;color:var(--texto)}
+.cs .b-est.espera .t{color:var(--alerta)}
+.cs .bandeja-fila .b-acc{flex-direction:row;align-items:center;justify-content:flex-end;gap:4px}
+.cs .accion-v{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:72px;min-height:54px;padding:6px 8px;border:1px solid transparent;border-radius:10px;background:none;font:500 12px var(--fuente);color:var(--texto-suave);text-decoration:none;cursor:pointer;transition:background-color .15s,color .15s}
+.cs .accion-v:hover{background:var(--superficie);color:var(--p-marca)}
+.cs .accion-v[aria-expanded=true]{background:var(--p-acento-suave);color:var(--p-acento-texto);border-color:color-mix(in srgb,var(--p-acento) 30%,#fff)}
+.cs .accion-v.con-aviso::after{content:"";position:absolute;top:7px;right:20px;width:8px;height:8px;border-radius:50%;background:var(--p-punto);box-shadow:0 0 0 2px #fff}
+.cs .bandeja-detalle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;padding:20px 20px 22px;border-top:1px solid var(--borde);background:#FBFCFE;border-radius:0 0 var(--r-tarjeta) var(--r-tarjeta);cursor:default}
+.cs .bandeja-detalle[hidden]{display:none}
+.cs .bandeja-detalle .datos{margin-top:0}
+.cs .bandeja-detalle .precio-caja{background:#fff}
+.cs .bandeja-detalle textarea{width:100%;min-height:220px}
+.cs .bandeja-detalle .volver{margin:0}
+.cs .b-det-resp h3{margin:0 0 6px;font-size:16px}
+.cs .b-det-resp .suave{font-size:13px}
+@container (max-width:1240px){
+  .cs .bandeja-fila{grid-template-columns:76px minmax(0,1.25fr) minmax(0,1.25fr) minmax(160px,1fr) auto;grid-template-areas:"urg cli prod monto acc" "urg cod canal est acc";align-items:start;row-gap:10px}
+  .cs .bandeja-fila .b-acc{align-self:center}
+}
+@container (max-width:900px){.cs .bandeja-detalle{grid-template-columns:1fr;gap:20px}}
+@container (max-width:620px){
+  .cs .bandeja-fila{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"urg monto" "cli cli" "prod prod" "cod canal" "est est" "acc acc";gap:10px}
+  .cs .bandeja-fila .b-monto{align-items:flex-end}
+  .cs .bandeja-fila .b-acc{justify-content:flex-start;border-top:1px solid var(--p-linea);padding-top:8px}
+  .cs .accion-v{flex-direction:row;min-height:40px;gap:6px;font-size:13px}
+  .cs .bandeja-detalle{padding:16px}
+}
 
 /* Bandeja y listas */
 .cs .fila-lista{display:block;position:relative;width:100%;text-align:left;border:1px solid var(--borde);border-radius:var(--r-tarjeta);background:#fff;padding:14px 16px;cursor:pointer;font:14px var(--fuente);color:var(--texto);text-decoration:none;min-height:40px;box-shadow:var(--p-sombra);transition:border-color .15s,background-color .15s}
@@ -340,6 +391,38 @@ body.cs.panel{
 .cs .embudo-valor{font-size:14px;font-weight:600;color:var(--texto)}
 .cs .embudo-fila:hover .embudo-barra{background:var(--p-marca-hover)}
 
+/* Cartera RFM: indicadores, mapa recencia × frecuencia (secuencial de una tinta), distribución y segmentos */
+.cs .kpi-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--p-acento-suave);color:var(--p-acento-texto)}
+.cs .acciones-cab .select-ic{flex:none;width:228px}
+.cs .rfm-graficos{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.cs .tarjeta-cab{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-bottom:16px}
+.cs .tarjeta-cab h2{margin:0;font-size:17px}
+.cs .tarjeta-cab > .suave{font-size:13px}
+.cs .seccion.tarjeta-cab{margin:32px 0 12px}
+.cs .rfm-mapa{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed;margin:-4px}
+.cs.panel .rfm-mapa th{background:none;border:0;height:auto;padding:4px 8px;font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--texto-suave);white-space:normal}
+.cs.panel .rfm-mapa thead th{text-align:center}
+.cs.panel .rfm-mapa tbody th{width:118px;text-align:right}
+.cs.panel .rfm-mapa thead td{width:118px;border:0;height:auto;padding:0}
+.cs.panel .rfm-mapa td.celda{height:auto;padding:14px 8px;border:0;border-radius:8px;text-align:center;vertical-align:middle;color:var(--texto);background:color-mix(in srgb,var(--p-marca) var(--int,0%),#fff);transition:box-shadow .15s}
+.cs.panel .rfm-mapa td.celda.cero{background:var(--superficie);color:var(--texto-tenue)}
+.cs.panel .rfm-mapa td.celda.oscura{color:#fff}
+.cs.panel .rfm-mapa td.celda:hover{box-shadow:inset 0 0 0 2px var(--p-acento)}
+.cs .celda .seg{display:block;font-size:12px;font-weight:600}
+.cs .celda .n{display:block;margin:2px 0;font-size:24px;font-weight:700;line-height:1.15;letter-spacing:-.01em}
+.cs .celda .v{display:block;font-size:12px;opacity:.85}
+.cs .rfm-escala{display:flex;align-items:center;gap:3px;font-size:12px;color:var(--texto-suave)}
+.cs .rfm-escala span{margin:0 4px}
+.cs .rfm-escala i{width:18px;height:10px;border-radius:2px;background:color-mix(in srgb,var(--p-marca) var(--int,0%),#fff)}
+.cs .rfm-nota{margin:14px 0 0;font-size:12.5px}
+.cs .rfm-graficos > .tarjeta{display:flex;flex-direction:column}
+.cs .rfm-dist{flex:1;justify-content:space-around;gap:12px}
+.cs .rfm-dist .embudo-barra{width:calc(var(--ancho,0%) * .6)}
+.cs .rfm-dist .embudo-valor{white-space:nowrap}
+.cs .rfm-dist .embudo-valor .suave{font-weight:400}
+.cs .embudo-fila.vacia .embudo-nombre{color:var(--texto-tenue)}
+.cs .seg-campeon{--c:var(--p-marca)}.cs .seg-leal{--c:var(--p-acento-texto)}.cs .seg-nuevo{--c:#2557A7}.cs .seg-en_riesgo{--c:var(--alerta)}.cs .seg-dormido{--c:var(--texto-suave)}.cs .seg-ocasional{--c:#5B4BA0}
+
 /* Simulador de precio */
 .cs .simulacion:not(:empty){margin-top:16px;padding:16px;background:var(--superficie);border:1px solid var(--borde);border-radius:var(--r-campo)}
 .cs .sim-precio{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px;font-size:16px;color:var(--p-marca)}
@@ -371,7 +454,7 @@ body.cs.panel{
 .cs .velo{position:fixed;inset:0;background:rgba(20,44,90,.38);z-index:9}
 
 /* Chats con clientes: lista a la izquierda, conversación a la derecha (formato de mensajería) */
-.cs .chats-app{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:20px;height:calc(100dvh - 152px);min-height:560px}
+.cs .chats-app{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:20px;height:calc(100dvh - 152px);min-height:560px}
 .cs .chats-col{display:flex;flex-direction:column;min-height:0;min-width:0}
 .cs .chats-col .encabezado{margin-bottom:16px}
 .cs .chats-barra{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
@@ -425,8 +508,8 @@ body.cs.panel{
 .cs .chat-log:focus-visible{box-shadow:inset 0 0 0 2px var(--p-acento)}
 .cs .chat-dia{display:flex;align-items:center;gap:12px;margin:6px 0;font-size:12px;font-weight:600;color:var(--texto-suave)}
 .cs .chat-dia::before,.cs .chat-dia::after{content:"";flex:1;height:1px;background:var(--borde)}
-.cs .chat-linea{display:flex;align-items:flex-end;gap:8px;align-self:flex-start;max-width:78%}
-.cs .chat-msg{display:flex;flex-direction:column;gap:4px;max-width:78%;align-self:flex-start;padding:10px 14px;border-radius:16px 16px 16px 4px;background:#fff;border:1px solid var(--borde);box-shadow:0 1px 1px rgba(20,32,58,.04);font-size:14px;line-height:1.5}
+.cs .chat-linea{display:flex;align-items:flex-end;gap:8px;align-self:flex-start;max-width:min(78%,760px)}
+.cs .chat-msg{display:flex;flex-direction:column;gap:4px;max-width:min(78%,720px);align-self:flex-start;padding:10px 14px;border-radius:16px 16px 16px 4px;background:#fff;border:1px solid var(--borde);box-shadow:0 1px 1px rgba(20,32,58,.04);font-size:14px;line-height:1.5}
 .cs .chat-linea .chat-msg{max-width:100%}
 .cs .chat-texto{white-space:pre-wrap;overflow-wrap:anywhere}
 .cs .chat-quien{align-self:flex-end;font-size:11.5px;color:var(--texto-suave)}
@@ -456,7 +539,7 @@ body.cs.panel{
 @keyframes aparece{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
 /* ---------- 9. Tamaños ---------- */
-@media (max-width:1100px){.cs .detalle-grid{grid-template-columns:1fr}}
+@media (max-width:1100px){.cs .detalle-grid,.cs .rfm-graficos{grid-template-columns:1fr}}
 @media (max-width:1000px){
   .cs .cuadricula,.cs .cuadricula.c4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cs .chats-app{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}
@@ -508,6 +591,12 @@ body.cs.panel{
   .cs .chat-pie{padding:10px 12px 12px}
   .cs .chat-ayuda{display:none}
   .cs .embudo-fila{grid-template-columns:96px minmax(0,1fr);gap:10px}
+  .cs.panel .rfm-mapa tbody th,.cs.panel .rfm-mapa thead td{width:70px;padding:4px}
+  .cs.panel .rfm-mapa td.celda{padding:10px 4px}
+  .cs .celda .n{font-size:19px}
+  .cs .celda .v{display:none}
+  .cs .acciones-cab .select-ic{flex:1 1 100%;width:auto}
+  .cs .acciones-cab{justify-content:flex-start}
   .cs .login-caja{padding:24px}
   .cs.panel .tarjeta-grande{padding:20px}
 }

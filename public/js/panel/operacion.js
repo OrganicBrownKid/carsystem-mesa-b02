@@ -17,8 +17,14 @@
   const URG_CLASE = { alta: 'i-error', media: 'i-alerta', baja: 'i-exito' };
   const insignia = (txt, clase) => el('span', { class: `insignia${clase ? ` ${clase}` : ''}` }, txt);
   // Tarjeta de lista (bandeja e inicio): código y tiempo de espera, referencia, cliente y una insignia.
-  const filaCot = (tag, attrs, c, sub, ins) => el(tag, { class: 'fila-lista', ...attrs }, el('span', { class: 'fila-cab' }, el('strong', {}, c.codigo), el('span', { class: 'hace' }, `hace ${hace(c.creada_en)}`)),
+  const haceTxt = (iso) => { const t = hace(iso); return t === '0 min' ? 'hace un momento' : `hace ${t}`; };
+  const filaCot = (tag, attrs, c, sub, ins) => el(tag, { class: 'fila-lista', ...attrs }, el('span', { class: 'fila-cab' }, el('strong', {}, c.codigo), el('span', { class: 'hace' }, haceTxt(c.creada_en))),
     el('span', { class: 'fila-titulo' }, refTxt(c)), el('span', { class: 'sub' }, sub), ins);
+  const avatarCli = (n) => el('span', { class: 'avatar-cli', 'aria-hidden': 'true' }, String(n || '?').trim().split(/\s+/).slice(0, 2).map((x) => x[0].toUpperCase()).join(''));
+  const vehiculo = (c) => { const ls = multi(c) ? c.lineas : [c]; const txt = (l) => [l.marca, l.linea, Number(l.anio) > 0 ? l.anio : null].filter(Boolean).join(' '); const v = ls[0] ? txt(ls[0]) : ''; const n = new Set(ls.map(txt)).size; return n > 1 ? `${v} y ${n - 1} más` : v; };
+  const corta = (iso) => { const d = new Date(iso); const hoy = new Date(); // hoy: la hora; este año: día y mes; antes: con el año
+    if (d.toDateString() === hoy.toDateString()) return d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
+    return d.toLocaleDateString('es-CO', d.getFullYear() === hoy.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', ''); };
 
   // Modal de cierre: ganada/perdida, motivo obligatorio, venta cruzada y nota.
   function cerrarCotizacion(c, alTerminar) {
@@ -56,39 +62,67 @@
   } };
 
   // ---------- Bandeja ----------
+  // Filas anchas: urgencia, cliente, código, canal, referencia, monto, estado y acciones. La fila abierta despliega el detalle y el borrador.
+  const CANAL_IC = { whatsapp: 'chats', web: 'web', telefono: 'telefono', presencial: 'tienda', otro: 'canal' };
+  const URG = { alta: ['Alta', 'i-error'], media: ['Media', 'i-alerta'], baja: ['Baja', 'i-exito'] };
+  const espera = (iso) => { const t = haceTxt(iso); return t[0].toUpperCase() + t.slice(1); };
   vistas.bandeja = { titulo: 'Bandeja', fn: async (cont, ctx) => {
-    const nch = estado.contadores.chats; if (nch) cont.append(el('p', { class: 'aviso', role: 'status' }, icono('chats'), `${nch} chat${nch === 1 ? '' : 's'} con clientes esperando respuesta.`, el('a', { href: '#/chats' }, 'Ir a Chats ›')));
+    const nch = estado.contadores.chats;
+    if (nch) cont.append(el('p', { class: 'aviso aviso-alerta', role: 'status' }, icono('chats'), el('span', {}, `${nch} chat${nch === 1 ? '' : 's'} con clientes esperando respuesta.`), el('a', { href: '#/chats' }, 'Ir a Chats ›')));
     let pestana = 'pendientes'; let filtroU = null; let filtroC = null; let sel = Number(ctx.parametro) || null; let busca = '';
     const raiz = el('div'); cont.append(encabezado('Bandeja', 'Cotizaciones sin existencias, ordenadas por la urgencia que sugiere la IA.'), raiz);
-    let datos = { pendientes: estado.cotizaciones.filter((c) => c.estado === 'pendiente_asesor'), respondidas: [] };
-    try { datos.respondidas = await api('/api/cotizaciones?estado=respondida_asesor'); } catch { /* se muestra vacío */ }
+    const datos = { pendientes: estado.cotizaciones.filter((c) => c.estado === 'pendiente_asesor'), respondidas: [] };
+    const [resp, chats] = await Promise.all([api('/api/cotizaciones?estado=respondida_asesor').catch(() => []), api('/api/chats?estado=abiertas').catch(() => [])]);
+    datos.respondidas = resp;
+    const chatDe = new Map(chats.filter((x) => x.codigo).map((x) => [x.codigo, x])); // chat abierto por código de cotización
     function pintar() {
       vaciar(raiz);
-      const tabs = el('div', { class: 'pestanas', role: 'tablist' }, ['pendientes', 'respondidas'].map((t) => { const b = el('button', { type: 'button', class: 'pestana', role: 'tab', 'aria-selected': String(pestana === t) }, t === 'pendientes' ? `Pendientes (${datos.pendientes.length})` : 'Respondidas'); b.addEventListener('click', () => { pestana = t; sel = null; pintar(); }); return b; }));
-      const q = el('input', { type: 'search', placeholder: 'Buscar en la bandeja', 'aria-label': 'Buscar en la bandeja', value: busca }); q.addEventListener('input', () => { busca = q.value; lista(); });
-      const chips = el('div', { class: 'fila' }, ['alta', 'media', 'baja'].map((u) => chip(`Urgencia ${u}`, filtroU === u, () => { filtroU = filtroU === u ? null : u; pintar(); }, `chip-punto ${URG_CLASE[u]}`)), ['whatsapp', 'web', 'presencial', 'telefono'].map((k) => chip(CANALES[k], filtroC === k, () => { filtroC = filtroC === k ? null : k; pintar(); })));
-      const colL = el('div', { class: 'lista' }); const colD = el('div', { class: 'detalle' });
-      raiz.append(tabs, q, el('div', { class: 'barra' }, chips), el('div', { class: 'dos' }, colL, colD));
-      function lista() {
+      const tabs = el('div', { class: 'pestanas', role: 'tablist' }, ['pendientes', 'respondidas'].map((t) => { const b = el('button', { type: 'button', class: 'pestana', role: 'tab', 'aria-selected': String(pestana === t) }, `${t === 'pendientes' ? 'Pendientes' : 'Respondidas'} (${datos[t].length})`); b.addEventListener('click', () => { pestana = t; sel = null; pintar(); }); return b; }));
+      const q = el('input', { type: 'search', placeholder: 'Buscar por código, cliente o referencia', 'aria-label': 'Buscar en la bandeja', value: busca }); q.addEventListener('input', () => { busca = q.value; lista(); });
+      const chips = [...['alta', 'media', 'baja'].map((u) => chip(`Urgencia ${u}`, filtroU === u, () => { filtroU = filtroU === u ? null : u; pintar(); }, `chip-punto ${URG_CLASE[u]}`)), ...['whatsapp', 'web', 'presencial', 'telefono'].map((k) => chip(CANALES[k], filtroC === k, () => { filtroC = filtroC === k ? null : k; pintar(); }))];
+      const colL = el('div', { class: 'bandeja-lista' });
+      raiz.append(tabs, el('div', { class: 'barra bandeja-filtros' }, el('div', { class: 'crece' }, q), ...chips), colL);
+      function lista(foco) {
         vaciar(colL);
-        const f = datos[pestana].filter((c) => (!filtroU || c.urgencia === filtroU) && (!filtroC || c.canal === filtroC) && (!busca || `${c.codigo} ${c.nombre} ${c.referencia}`.toLowerCase().includes(busca.toLowerCase())));
-        if (!f.length) { vaciar(colD); return colL.append(vacio(pestana === 'pendientes' ? 'No hay cotizaciones pendientes.' : 'Aún no hay respuestas enviadas.', pestana === 'pendientes' ? 'check' : 'bandeja')); }
-        if (!sel || !f.some((c) => c.id === sel)) sel = f[0].id;
-        for (const c of f) { const b = filaCot('button', { type: 'button', 'aria-pressed': String(c.id === sel) }, c, `${c.nombre} · ${TIPOS[c.tipo_cliente]} · ${CANALES[c.canal]}`, pestana === 'pendientes' ? urgenciaInsignia(c.urgencia) : insEstado(c.estado)); b.addEventListener('click', () => { sel = c.id; lista(); }); colL.append(b); }
-        detalle(f.find((c) => c.id === sel));
+        const f = datos[pestana].filter((c) => (!filtroU || c.urgencia === filtroU) && (!filtroC || c.canal === filtroC) && (!busca || `${c.codigo} ${c.nombre} ${refTxt(c)}`.toLowerCase().includes(busca.toLowerCase())));
+        if (!f.length) return colL.append(vacio(pestana === 'pendientes' ? (datos.pendientes.length ? 'Ninguna cotización pendiente coincide con los filtros.' : 'No hay cotizaciones pendientes.') : 'Aún no hay respuestas enviadas.', pestana === 'pendientes' ? 'check' : 'bandeja'));
+        if (sel == null || (sel && !f.some((c) => c.id === sel))) sel = f[0].id; // la más urgente queda abierta; 0 = todas cerradas
+        for (const c of f) colL.append(item(c));
+        if (foco) { const b = document.getElementById(`tg-${foco}`); if (b) { b.focus(); b.closest('.bandeja-item').scrollIntoView({ block: 'nearest' }); } }
       }
-      function detalle(c) {
-        vaciar(colD);
-        const area = el('textarea', { id: 'borrador', maxlength: '1500', 'aria-label': 'Borrador de IA' }); area.value = (c.borrador || '').replaceAll('{{nombre}}', c.nombre);
-        const caja = el('div', { class: 'tarjeta tarjeta-grande' }, el('div', { class: 'fila' }, el('h2', {}, `${c.codigo} · ${refTxt(c)}`), urgenciaInsignia(c.urgencia)),
-          el('dl', { class: 'datos' }, dato('Cliente', `${c.nombre} (${c.email})`), dato('Tipo y canal', `${TIPOS[c.tipo_cliente]} · ${CANALES[c.canal]}${c.campana ? ' · ' + c.campana : ''}`), dato(multi(c) ? 'Referencias' : 'Cantidad', cantTxt(c)), dato('Existencias', c.existencias), c.razon_ia ? dato("Razón de la urgencia", c.razon_ia) : [], c.notas ? dato('Nota del cliente', c.notas) : []),
-          el('div', { class: 'precio-caja' }, el('div', { class: 'suave' }, multi(c) ? 'Primera referencia (unitario)' : 'Precio unitario'), el('div', { class: 'valor', 'data-precio': '' }, cop(c.precio_unitario)), el('div', { class: 'suave' }, `Total ${cop(c.total)} · Calculado por la regla de precios`)));
+      function item(c) {
+        const abierto = c.id === sel; const u = URG[c.urgencia]; const ch = chatDe.get(c.codigo);
+        const toggle = el('button', { type: 'button', id: `tg-${c.id}`, class: 'accion-v', 'aria-expanded': String(abierto), 'aria-controls': `det-${c.id}` },
+          icono(pestana === 'pendientes' ? 'contenidos' : 'doc'), el('span', {}, pestana === 'pendientes' ? 'Responder' : 'Ver detalle'));
+        toggle.addEventListener('click', () => { sel = abierto ? 0 : c.id; lista(c.id); });
+        const est = pestana === 'pendientes' ? ['Esperando su respuesta', espera(c.creada_en)] : [`Respondida por ${c.atendida_por || 'el sistema'}`, espera(c.respondida_en || c.creada_en)];
+        const fila = el('div', { class: 'bandeja-fila' },
+          el('div', { class: 'b-urg' }, el('span', { class: `urg ${u ? u[1] : ''}` }, u ? u[0] : 'Sin clasificar')),
+          el('div', { class: 'b-cli' }, el('strong', {}, c.nombre), el('span', { class: `insignia tipo-${c.tipo_cliente}` }, TIPOS[c.tipo_cliente] || 'Cliente')),
+          el('div', { class: 'b-cod' }, el('span', { class: 'etq-tipo' }, 'Cotización'), el('span', { class: 'codigo' }, c.codigo)),
+          el('div', { class: 'b-canal', title: `Canal: ${CANALES[c.canal] || c.canal}` }, el('span', { class: 'canal-ic' }, icono(CANAL_IC[c.canal] || 'canal')), el('span', {}, CANALES[c.canal] || c.canal || '—')),
+          el('div', { class: 'b-prod' }, el('strong', {}, refTxt(c)), el('span', { class: 'sub' }, vehiculo(c) || cantTxt(c))),
+          el('div', { class: 'b-monto' }, el('strong', {}, cop(c.total)), el('span', { class: 'sub' }, multi(c) ? `${c.lineas.length} referencias` : `${c.cantidad} un. · por regla`)),
+          el('div', { class: `b-est${pestana === 'pendientes' ? ' espera' : ''}` }, el('span', { class: 't' }, est[0]), el('span', { class: 'sub' }, est[1])),
+          el('div', { class: 'b-acc' }, ch ? el('a', { class: `accion-v${ch.sin_responder ? ' con-aviso' : ''}`, href: `#/chats/${ch.id}`, 'aria-label': `Ver chat de ${c.codigo}${ch.sin_responder ? ' (sin responder)' : ''}` }, icono('chats'), el('span', {}, 'Ver chat')) : null, toggle));
+        fila.addEventListener('click', (e) => { if (!e.target.closest('a,button')) toggle.click(); });
+        const det = el('div', { class: 'bandeja-detalle', id: `det-${c.id}`, hidden: !abierto });
+        if (abierto) detalle(c, det);
+        return el('article', { class: `bandeja-item${abierto ? ' abierto' : ''}`, 'aria-label': `${c.codigo} · ${c.nombre}` }, fila, det);
+      }
+      function detalle(c, caja) {
+        const datosC = el('div', { class: 'b-det-datos' },
+          el('dl', { class: 'datos' }, dato('Cliente', `${c.nombre} (${c.email})`), dato('Tipo y canal', `${TIPOS[c.tipo_cliente]} · ${CANALES[c.canal]}${c.campana ? ' · ' + c.campana : ''}`), dato(multi(c) ? 'Referencias' : 'Cantidad', cantTxt(c)), dato('Existencias', c.existencias), c.razon_ia ? dato('Razón de la urgencia', c.razon_ia) : [], c.notas ? dato('Nota del cliente', c.notas) : []),
+          el('div', { class: 'precio-caja' }, el('div', { class: 'suave' }, multi(c) ? 'Primera referencia (unitario)' : 'Precio unitario'), el('div', { class: 'valor', 'data-precio': '' }, cop(c.precio_unitario)), el('div', { class: 'suave' }, `Total ${cop(c.total)} · Calculado por la regla de precios`)),
+          el('a', { class: 'volver', href: `#/cotizaciones/${c.id}` }, 'Ver la cotización completa', icono('flecha')));
+        const lado = el('div', { class: 'b-det-resp' });
         if (pestana === 'pendientes') {
-          const msg = el('div'); const bt = el('button', { type: 'button', class: 'btn' }, 'Confirmar y enviar');
+          const area = el('textarea', { id: 'borrador', maxlength: '1500', 'aria-label': 'Borrador de IA' }); area.value = (c.borrador || '').replaceAll('{{nombre}}', c.nombre);
+          const msg = el('div'); const bt = el('button', { type: 'button', class: 'btn' }, icono('enviar'), 'Confirmar y enviar');
           bt.addEventListener('click', async () => { bt.disabled = true; vaciar(msg); try { await api(`/api/cotizaciones/${c.id}/responder`, { metodo: 'POST', cuerpo: { mensaje: area.value } }); toast('Cotización enviada'); P.recargar(); } catch (e) { bt.disabled = false; msg.append(el('div', { class: 'aviso-error', role: 'alert' }, e.message)); } });
-          caja.append(el('label', { class: 'campo', for: 'borrador' }, 'Borrador de IA · revíselo antes de enviar'), area, el('p', { class: 'suave' }, `Fuente: ${c.ia_fuente || 'sin dato'}. La IA no fija precios.`), msg, el('div', { class: 'acciones' }, bt));
-        } else caja.append(el('p', { class: 'suave' }, `Respondida el ${fecha(c.respondida_en)} por ${c.atendida_por || 'el sistema'}.`));
-        colD.append(caja);
+          lado.append(el('label', { class: 'campo', for: 'borrador' }, 'Borrador de IA · revíselo antes de enviar'), area, el('p', { class: 'suave' }, `Fuente: ${c.ia_fuente || 'sin dato'}. La IA no fija precios.`), msg, el('div', { class: 'acciones' }, bt));
+        } else lado.append(el('h3', {}, 'Respuesta enviada'), el('p', { class: 'suave' }, `Respondida el ${fecha(c.respondida_en)} por ${c.atendida_por || 'el sistema'}.`));
+        caja.append(datosC, lado);
       }
       lista();
     }
@@ -125,11 +159,6 @@
     document.addEventListener('click', fuera);
     return caja;
   }
-  const avatarCli = (n) => el('span', { class: 'avatar-cli', 'aria-hidden': 'true' }, String(n || '?').trim().split(/\s+/).slice(0, 2).map((x) => x[0].toUpperCase()).join(''));
-  const vehiculo = (c) => { const ls = multi(c) ? c.lineas : [c]; const txt = (l) => [l.marca, l.linea, Number(l.anio) > 0 ? l.anio : null].filter(Boolean).join(' '); const v = ls[0] ? txt(ls[0]) : ''; const n = new Set(ls.map(txt)).size; return n > 1 ? `${v} y ${n - 1} más` : v; };
-  const corta = (iso) => { const d = new Date(iso); const hoy = new Date(); // hoy: la hora; este año: día y mes; antes: con el año
-    if (d.toDateString() === hoy.toDateString()) return d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
-    return d.toLocaleDateString('es-CO', d.getFullYear() === hoy.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', ''); };
   // Estado en dos niveles: insignia corta y el detalle debajo (quién respondió, urgencia o resultado del cierre).
   const CORTO = { pendiente_asesor: 'Pendiente', respondida_auto: 'Respondida', respondida_asesor: 'Respondida', cerrada: 'Cerrada' };
   const estadoCelda = (c) => { const e = c.estado; const det = e === 'respondida_auto' ? 'Automática' : e === 'respondida_asesor' ? (c.atendida_por ? `Por ${c.atendida_por}` : 'Por asesor')
