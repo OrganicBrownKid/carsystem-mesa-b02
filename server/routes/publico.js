@@ -2,6 +2,7 @@
 const express = require('express');
 const v = require('../validate');
 const cot = require('../services/cotizaciones');
+const cuentas = require('../services/cuentas');
 const { limitar } = require('./_comun');
 
 module.exports = (db) => {
@@ -9,7 +10,11 @@ module.exports = (db) => {
   r.get('/catalogo/filtros', async (_req, res) => res.json(await cot.filtros(db)));
   r.get('/catalogo', async (req, res) => res.json(await cot.catalogo(db, req.query)));
   r.post('/solicitudes', limitar(15, 10 * 60e3), async (req, res) => {
-    res.status(201).json(await cot.crear(db, v.solicitud(req.body)));
+    const datos = v.solicitud(req.body);
+    const out = await cot.crear(db, datos);
+    // Autorizaciones SEPARADAS (datos y seguimiento) y vínculo con el cliente. Un fallo aquí no tumba la cotización ya creada.
+    try { await cuentas.registrarSolicitud(db, out.codigo, datos, req.ip); } catch (e) { console.error('[consentimientos]', e); }
+    res.status(201).json(out);
   });
   r.get('/solicitudes/:codigo', async (req, res) => {
     res.json(await cot.estadoPublico(db, v.texto(req.params.codigo, 'codigo', 3, 20)));
