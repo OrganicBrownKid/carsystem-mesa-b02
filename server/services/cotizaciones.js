@@ -13,7 +13,7 @@ async function catalogo(db, { marca, linea, anio, q } = {}) {
   if (marca) { w.push('marca = ?'); p.push(String(marca)); }
   if (linea) { w.push('linea = ?'); p.push(String(linea)); }
   if (anio) { w.push('anio = ?'); p.push(Number(anio) || 0); }
-  if (q) { w.push('(nombre LIKE ? OR codigo LIKE ?)'); p.push(`%${String(q).slice(0, 40)}%`, `%${String(q).slice(0, 40)}%`); }
+  if (q) { w.push('(LOWER(nombre) LIKE LOWER(?) OR LOWER(codigo) LIKE LOWER(?))'); p.push(`%${String(q).slice(0, 40)}%`, `%${String(q).slice(0, 40)}%`); }
   const rows = await db.all(`SELECT id,codigo,marca,linea,anio,nombre,precio,existencias FROM referencias ${w.length ? 'WHERE ' + w.join(' AND ') : ''} ORDER BY marca,linea,anio,nombre`, p);
   // El publico solo ve disponibilidad, no el inventario exacto.
   return rows.map(({ existencias, ...r }) => ({ ...r, disponible: existencias > 0, existencias_bajas: existencias > 0 && existencias <= 3 }));

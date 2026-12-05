@@ -3,14 +3,14 @@ const assert = require('node:assert/strict');
 process.env.SEED_ASESOR_PASSWORD = 'AsesorTest#1';
 process.env.SEED_GERENCIA_PASSWORD = 'GerenciaTest#1';
 process.env.MAIL_MODE = 'log'; process.env.AI_MODE = 'mock'; process.env.REPORT_TOKEN = 'tok-reporte';
-const { abrir } = require('../server/db/sqlite');
+const { abrir } = require('../server/db');
 const { sembrar } = require('../server/seed');
 const { crearApp } = require('../server/app');
 const seg = require('../server/services/seguimiento');
 
 let srv; let base; let db; let ger; let ase;
 test.before(async () => {
-  db = abrir(':memory:'); await sembrar(db);
+  db = await abrir(':memory:'); await sembrar(db);
   srv = crearApp(db).listen(0); base = `http://127.0.0.1:${srv.address().port}`;
   ger = (await login('gerencia1', 'GerenciaTest#1')).cookie; ase = (await login('asesor1', 'AsesorTest#1')).cookie;
 });
@@ -73,7 +73,9 @@ test('el tablero cambia tras una cotizacion nueva y trae los 9 indicadores', asy
   const a = (await api('/api/tablero', { cookie: ase })).j;
   assert.equal(a.indicadores.length, 9);
   assert.ok(a.indicadores.every((i) => 'linea_base' in i && 'meta' in i && 'estado' in i));
-  await db.run("UPDATE cotizaciones SET respondida_en = strftime('%Y-%m-%dT%H:%M:%fZ', creada_en, '+120 minutes') WHERE respondida_en IS NOT NULL");
+  for (const c of await db.all('SELECT id, creada_en FROM cotizaciones WHERE respondida_en IS NOT NULL')) {
+    await db.run('UPDATE cotizaciones SET respondida_en = ? WHERE id = ?', [new Date(Date.parse(c.creada_en) + 120 * 60000).toISOString(), c.id]);
+  }
   await nueva({ referencia_id: 4, cantidad: 1 }); // sin existencias: queda pendiente
   const b = (await api('/api/tablero', { cookie: ase })).j;
   assert.equal(b.totales.cotizaciones, a.totales.cotizaciones + 1);

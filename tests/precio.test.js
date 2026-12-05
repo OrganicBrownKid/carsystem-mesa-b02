@@ -3,13 +3,13 @@ const assert = require('node:assert/strict');
 process.env.SEED_ASESOR_PASSWORD = 'AsesorTest#1';
 process.env.SEED_GERENCIA_PASSWORD = 'GerenciaTest#1';
 process.env.MAIL_MODE = 'log'; process.env.AI_MODE = 'mock';
-const { abrir } = require('../server/db/sqlite');
+const { abrir } = require('../server/db');
 const { sembrar } = require('../server/seed');
 const { crearApp } = require('../server/app');
 const { calcularPrecio } = require('../server/services/precio');
 
 let srv; let base; let db;
-test.before(async () => { db = abrir(':memory:'); await sembrar(db); srv = crearApp(db).listen(0); base = `http://127.0.0.1:${srv.address().port}`; });
+test.before(async () => { db = await abrir(':memory:'); await sembrar(db); srv = crearApp(db).listen(0); base = `http://127.0.0.1:${srv.address().port}`; });
 test.after(() => { srv.close(); db.cerrar(); });
 
 async function api(ruta, { metodo = 'GET', cuerpo, cookie } = {}) {

@@ -3,14 +3,14 @@ const assert = require('node:assert/strict');
 process.env.SEED_ASESOR_PASSWORD = 'AsesorTest#1';
 process.env.SEED_GERENCIA_PASSWORD = 'GerenciaTest#1';
 process.env.MAIL_MODE = 'log'; process.env.AI_MODE = 'mock'; process.env.REPORT_TOKEN = 'tok-reporte';
-const { abrir } = require('../server/db/sqlite');
+const { abrir } = require('../server/db');
 const { sembrar } = require('../server/seed');
 const { crearApp } = require('../server/app');
 const { analizar, CON_CIFRAS } = require('../server/ai');
 
 let srv; let base; let db;
 test.before(async () => {
-  db = abrir(':memory:'); await sembrar(db);
+  db = await abrir(':memory:'); await sembrar(db);
   srv = crearApp(db).listen(0); base = `http://127.0.0.1:${srv.address().port}`;
 });
 test.after(() => { srv.close(); db.cerrar(); });

@@ -1,11 +1,11 @@
 const cfg = require('./config');
-const { abrir } = require('./db/sqlite');
+const { abrir } = require('./db');
 const { sembrar } = require('./seed');
 const { crearApp } = require('./app');
 const tareas = require('./tareas');
 
 (async () => {
-  const db = abrir(cfg.dbFile);
+  const db = await abrir(cfg.dbFile);
   const nuevos = await sembrar(db);
   if (nuevos.length) {
     console.log('\nUsuarios de prueba creados (se muestran UNA sola vez):');

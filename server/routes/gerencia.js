@@ -32,6 +32,7 @@ module.exports = (db) => {
   });
   r.get('/auditoria', gerencia, async (_req, res) => res.json(await db.all('SELECT * FROM auditoria ORDER BY id DESC LIMIT 200')));
   r.post('/admin/respaldo', gerencia, async (req, res) => {
+    if (db.dialecto === 'postgres') await db.respaldar(''); // responde 501: en Supabase el respaldo lo hace la plataforma
     const dir = path.join(__dirname, '..', '..', 'backups'); fs.mkdirSync(dir, { recursive: true });
     const archivo = path.join(dir, `carsystem-${ahora().replace(/[:.]/g, '-')}.db`);
     await db.respaldar(archivo);
