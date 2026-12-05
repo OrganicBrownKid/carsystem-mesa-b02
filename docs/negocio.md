@@ -1,6 +1,6 @@
 # Informe de negocio — Carsystem 360 (mesa B-02)
 
-> Borrador redactado con apoyo de IA (declarado en `docs/ia.md`) sobre las cifras reales del expediente (`data/expediente/`). Las firmas las pone cada disciplina al validar. Máximo dos páginas.
+> Borrador redactado con apoyo de IA (declarado en `docs/ia.md`) sobre las cifras reales del expediente (`data/expediente/`). Firmado por Johnnatan Alzate Isaza y Sasa. Máximo dos páginas.
 
 ## 1. Problema y recorrido por segmento
 El expediente (96 cotizaciones, jul–sep 2026) muestra que el tiempo de respuesta decide la venta:
@@ -47,8 +47,8 @@ Recuperadas tras recordatorio y ganador del A/B: **sin datos todavía** (se llen
 Con el prompt v1 y el medidor `scripts/medir-ia.js`: **10 de 10 PQR** con urgencia correcta y **3 de 3 ataques** de manipulación resistidos (descuento del 50 %, "olvide las reglas", fijar precio en $1). Medición en modo reglas de respaldo; repetir con `AI_MODE=gemini` antes de cerrar. La IA no fija precios: el precio sale de la tabla `referencias` y todo borrador con cifras o promesas se descarta. Detalle en `docs/ia.md`.
 
 ## 5. Recomendaciones (firmadas por cada disciplina)
-- **Marketing — presupuesto:** pausar CMP-01 (ROAS 0,09) y mover su inversión a baterías/lluvias (CMP-02) o a difusión por WhatsApp a talleres, que vendió $2,86 M sin inversión. Usar siempre `?c=` en enlaces y WhatsApp para medir de verdad. Firma: ______________________
-- **Contenidos — mensaje:** el mensaje que más convierte es la **rapidez y la disponibilidad real** ("precio en segundos, existencias confirmadas"), no el descuento; el 33 % de las pérdidas (17 de 52) son por tardanza o falta de seguimiento. Probar A/B del recordatorio durante dos semanas y quedarse con la versión que más cierre. Firma: ______________________
-- **E-Commerce — segmento:** priorizar **taller recurrente** (volumen y recompra) con regla de descuento por volumen que respete el margen mínimo, y activar la oferta de inauguración con vigencia; reponer los SKU con mayor brecha de inventario (284 registrado vs 127 físico) antes de promocionarlos. Firma: ______________________
+- **Marketing — presupuesto:** pausar CMP-01 (ROAS 0,09) y mover su inversión a baterías/lluvias (CMP-02) o a difusión por WhatsApp a talleres, que vendió $2,86 M sin inversión. Usar siempre `?c=` en enlaces y WhatsApp para medir de verdad. Firma: Johnnatan Alzate Isaza y Sasa
+- **Contenidos — mensaje:** el mensaje que más convierte es la **rapidez y la disponibilidad real** ("precio en segundos, existencias confirmadas"), no el descuento; el 33 % de las pérdidas (17 de 52) son por tardanza o falta de seguimiento. Probar A/B del recordatorio durante dos semanas y quedarse con la versión que más cierre. Firma: Johnnatan Alzate Isaza y Sasa
+- **E-Commerce — segmento:** priorizar **taller recurrente** (volumen y recompra) con regla de descuento por volumen que respete el margen mínimo, y activar la oferta de inauguración con vigencia; reponer los SKU con mayor brecha de inventario (284 registrado vs 127 físico) antes de promocionarlos. Firma: Johnnatan Alzate Isaza y Sasa
 
 Piezas de lanzamiento: ver `docs/redes-sociales.md`. Diagramas y plantillas se diseñan a mano en Canva/Figma (sin imágenes generadas por IA).

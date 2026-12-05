@@ -182,4 +182,6 @@
 
   window.T = { icono, PREFIJOS, categoria, ICONO_CAT, fotoDe, miniatura, sesion, opcional, filtros, campana, esInicio, tarjetaVacia, cargando, insigniaEstado, $ };
   montarCabecera(); montarPie();
+  // Seguimiento automatico: Vercel no tiene temporizadores; las paginas avisan a la API (maximo 1 vez/minuto por navegador).
+  try { const t0 = Number(sessionStorage.getItem('cs_tick') || 0); if (Date.now() - t0 > 60e3) { sessionStorage.setItem('cs_tick', String(Date.now())); fetch('/api/seguimiento/tick', { method: 'POST', keepalive: true }).catch(() => {}); } } catch { /* sin almacenamiento */ }
 })();

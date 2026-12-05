@@ -37,5 +37,16 @@ module.exports = (db) => {
   };
   r.post('/seguimiento/procesar', limitar(120, 10 * 60e3), entrada, procesar);
   r.get('/seguimiento/procesar', limitar(120, 10 * 60e3), (req, res, next) => (tokenValido(req) ? next() : next(new ErrorHttp(401, 'Token invalido'))), procesar); // Vercel Cron usa GET
+  // Disparador publico y acotado: cualquier pagina de la tienda lo llama como maximo una vez por minuto.
+  // Solo envia recordatorios que YA estan vencidos y permitidos (autorizacion, sin baja, max. 2), asi que no
+  // da ventaja a quien lo llame; no devuelve datos. Complementa al cron externo (Vercel no tiene temporizadores).
+  let ultimo = 0; let corriendo = false;
+  r.post('/seguimiento/tick', limitar(10, 60e3), async (_req, res) => {
+    if (!corriendo && Date.now() - ultimo > 20e3) {
+      corriendo = true; ultimo = Date.now();
+      try { for (const { id } of (await seg.pendientes(db)).slice(0, 10)) { try { await seg.enviar(db, id, 'sistema'); } catch { /* ya omitido por reglas */ } } } finally { corriendo = false; }
+    }
+    res.status(202).json({ ok: true });
+  });
   return r;
 };

@@ -57,7 +57,7 @@
         el('p', { class: 'prod-meta' }, el('span', {}, 'SKU ', el('b', {}, r.codigo)), el('span', {}, 'Marca ', el('b', {}, r.marca))),
         spec, checks, compat,
         el('div', { class: 'prod-pie' },
-          el('div', { class: 'prod-precio' }, el('span', { class: 'precio' }, CS.cop(r.precio)), el('span', { class: 'precio-nota' }, 'precio por unidad')),
+          el('div', { class: 'prod-precio' }, el('span', { class: 'precio' }, CS.cop(r.precio)), el('span', { class: 'precio-nota' }, 'IVA incluido · por unidad')),
           botonCarrito(r))));
     detalle(r.id).then((d) => {
       if (!d) return;

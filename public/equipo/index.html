@@ -9,26 +9,29 @@
 <link rel="stylesheet" href="/css/componentes.css">
 <link rel="stylesheet" href="/css/panel.css">
 </head>
-<body class="cs">
+<body class="cs panel">
 <main id="login" class="login oculto" aria-labelledby="tl">
-  <form id="form-login" class="tarjeta tarjeta-grande login-caja" novalidate>
-    <p class="marca">Carsystem 360</p>
-    <h1 id="tl">Iniciar sesión</h1>
-    <p class="suave">Panel interno del equipo.</p>
-    <label class="campo" for="usuario">Usuario</label>
-    <input id="usuario" type="text" autocomplete="username" maxlength="40" required>
-    <label class="campo" for="clave">Clave</label>
-    <input id="clave" type="password" autocomplete="current-password" maxlength="100" required>
-    <div id="login-msg" class="espacio"></div>
-    <button class="btn ancho" type="submit">Entrar</button>
-  </form>
+  <div class="login-columna">
+    <p class="marca"><span class="marca-sello" aria-hidden="true">C</span><span class="marca-texto"><strong>Carsystem <span>360</span></strong><small>Panel del equipo</small></span></p>
+    <form id="form-login" class="tarjeta tarjeta-grande login-caja" novalidate>
+      <h1 id="tl">Iniciar sesión</h1>
+      <p class="suave">Acceso para asesores y gerencia.</p>
+      <label class="campo" for="usuario">Usuario</label>
+      <input id="usuario" type="text" autocomplete="username" maxlength="40" required>
+      <label class="campo" for="clave">Clave</label>
+      <input id="clave" type="password" autocomplete="current-password" maxlength="100" required>
+      <div id="login-msg" class="espacio"></div>
+      <button class="btn ancho" type="submit">Entrar</button>
+    </form>
+    <p class="login-pie suave">¿Es cliente? Cotice y consulte sus cotizaciones en la <a href="/">tienda</a>.</p>
+  </div>
 </main>
 <div id="app" class="app oculto">
   <aside id="lateral" class="lateral" aria-label="Menú principal"></aside>
   <div id="velo" class="velo oculto"></div>
   <div class="columna">
     <header class="cabecera">
-      <button id="btn-menu" type="button" class="btn btn-fantasma icono" aria-label="Abrir o cerrar el menú"></button>
+      <button id="btn-menu" type="button" class="btn btn-fantasma icono" aria-label="Abrir o cerrar el menú" aria-controls="lateral" aria-expanded="true"></button>
       <nav id="migas" class="migas" aria-label="Migas de pan"></nav>
       <div class="buscador" role="search">
         <label for="buscar" class="visually-hidden">Buscar en todo</label>
@@ -49,6 +52,7 @@
 <script src="/js/panel/nucleo.js"></script>
 <script src="/js/panel/operacion.js"></script>
 <script src="/js/panel/chats.js"></script>
+<script src="/js/panel/ventas.js"></script>
 <script src="/js/panel/gerencia.js"></script>
 <script src="/js/panel/conectado.js"></script>
 <script src="/js/panel/arranque.js"></script>
