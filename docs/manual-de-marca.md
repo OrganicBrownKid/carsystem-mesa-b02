@@ -166,7 +166,7 @@ section#cp-panel.cp[role=dialog]                 debajo del ícono, con flecha; 
       .cp-der > .cp-precio, .cp-quitar (papelera)
     dl.cp-totales                                Subtotal, IVA (19 %), .cp-total en --naranja-cifra
     a.btn.cp-btn                                 «Confirmar cotización», escudo, lleva a Mi cotización
-    a.btn.cp-btn.cp-whatsapp                     solo si hay número en WHATSAPP (verde --whatsapp)
+    .btn.cp-btn.cp-whatsapp                      enlace si hay número en WHATSAPP; si no, botón desactivado con .cp-pronto «Próximamente»
     p.cp-nota                                    «Precios en COP, antes de IVA…»
 ```
 
