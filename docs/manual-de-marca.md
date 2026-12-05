@@ -281,3 +281,9 @@ Es el mismo lenguaje que `.nav-item` de la tienda.
 
 - Los ids y clases que usan `tests/e2e-panel.js` y la lógica de `public/js/panel/`.
 - Los alias de `tokens.css` (`--primario`, `--texto-suave`, `--borde`…). El panel los usa hoy.
+
+## Botón de redes sociales
+Botón flotante abajo a la derecha (reemplaza a la burbuja del carrito, que ya está en la cabecera). Al abrirlo despliega hacia arriba: **Chat con el asistente** (turquesa, abre el panel del asistente) y los círculos azul marino de Instagram, WhatsApp, Facebook y X. Se cierra con clic de nuevo, Escape o clic fuera; Escape devuelve el foco al botón. Respeta `prefers-reduced-motion`.
+- Archivos: `public/js/tienda/redes.js` y `public/css/redes.css`.
+- **Cambiar los enlaces:** edite solo la constante `REDES` (y `WHATSAPP_NUMERO`) al inicio de `redes.js`. Hoy son enlaces PROVISIONALES de prueba. El número de WhatsApp (formato `573001234567`, sin «+») también activa el botón «Enviar cotización por WhatsApp» del resumen del carrito.
+- Iconos: constantes SVG propias en `redes.js` (sin fuentes ni recursos externos, compatible con la CSP).
