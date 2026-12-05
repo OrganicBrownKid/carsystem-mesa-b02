@@ -9,6 +9,8 @@ window.TiendaFormulario = async (cont, refId) => {
   const email = el('input', { type: 'email', id: 'c-email', autocomplete: 'email', required: true });
   const tel = el('input', { type: 'text', id: 'c-tel', autocomplete: 'tel', inputmode: 'tel' });
   const tipo = sel('c-tipo', Object.entries(TIPOS), 'Elija una opción');
+  // La base solo acepta estos canales; los demás se envían como «otro» (ver docs/pendientes-alinear-endpoints-ui.md).
+  const CANAL_API = { instagram: 'otro', facebook: 'otro', referido: 'otro' };
   const canal = sel('c-canal', CANALES, 'Elija una opción');
   const cant = el('input', { type: 'number', id: 'c-cant', min: '1', max: '1000', value: '1', required: true });
   let ref = null;
@@ -49,7 +51,7 @@ window.TiendaFormulario = async (cont, refId) => {
     try {
       let campana = null; try { campana = sessionStorage.getItem('cs_campana'); } catch { /* sin almacenamiento */ }
       const r = await api('/api/solicitudes', { metodo: 'POST', cuerpo: {
-        nombre: nombre.value.trim(), email: email.value.trim(), telefono: tel.value.trim() || undefined, tipo_cliente: tipo.value, canal: canal.value,
+        nombre: nombre.value.trim(), email: email.value.trim(), telefono: tel.value.trim() || undefined, tipo_cliente: tipo.value, canal: CANAL_API[canal.value] || canal.value,
         campana: campana || undefined, referencia_id: Number(ref.value), cantidad: Number(cant.value),
         acepta_ley1581: true, acepta_seguimiento: seg.checked } });
       vaciar(cont).append(resultado(r));
