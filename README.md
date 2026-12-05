@@ -1,6 +1,6 @@
 # carsystem-mesa-b02
 
-Bootcamp 2 · **CarSystem 360** · Nivel alto: producto mínimo viable (MVP). Reduce el tiempo de respuesta de las cotizaciones (hoy mediana de 4 h, cierre 45,8 %) y evita perder al cliente después.
+Bootcamp 2 · **CarSystem 360** · **Reto avanzado** (nivel alto, no el intermedio): producto mínimo viable (MVP). Reduce el tiempo de respuesta de las cotizaciones (hoy mediana de 4 h, cierre 45,8 %) y evita perder al cliente después.
 
 API (Node 22 + Express 5) y frontend servidos por **un solo proceso**. SQLite en local, Supabase/Postgres en la nube (Vercel).
 

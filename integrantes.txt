@@ -1,4 +1,5 @@
 Mesa: carsystem-mesa-b02 (Car System Mesa B02)
+Reto: AVANZADO (nivel alto) - Bootcamp 2, CarSystem 360. No es el reto intermedio.
 
 Integrantes:
 1. Andrés Felipe Arbeláez Díez — Curso: IA Generativa
