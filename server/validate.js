@@ -30,6 +30,26 @@ function email(v) {
   return t.toLowerCase();
 }
 
+// Lineas del carrito: solo ids y cantidades (el cliente nunca envia precios). Une repetidas; maximo 20 referencias.
+function items(lista) {
+  if (!Array.isArray(lista) || lista.length < 1 || lista.length > 20) throw new ErrorHttp(400, 'items debe tener entre 1 y 20 referencias');
+  const m = new Map();
+  for (const x of lista) {
+    if (!x || typeof x !== 'object' || Array.isArray(x)) throw new ErrorHttp(400, 'item invalido');
+    const id = entero(x.referencia_id, 'referencia_id', 1, 1e9); const c = entero(x.cantidad, 'cantidad', 1, 1000);
+    m.set(id, Math.min(1000, (m.get(id) || 0) + c));
+  }
+  return [...m].map(([referencia_id, cantidad]) => ({ referencia_id, cantidad }));
+}
+
+// Solo preguntas en palabras: sin codigos (de cotizacion, de catalogo o de programacion), enlaces ni marcado.
+const CODIGOS = /[<>{}`\\$]|https?:|www\.|:\/\/|\b[A-Za-z]{2,4}-(?=[A-Za-z0-9]*\d)[A-Za-z0-9]{2,}\b|\b(select|insert|drop|union|script|javascript)\b/i;
+function pregunta(v, campo, max) {
+  const t = texto(v, campo, 1, max);
+  if (CODIGOS.test(t)) throw new ErrorHttp(400, 'Escriba solo su pregunta con palabras, sin códigos, enlaces ni símbolos especiales');
+  return t;
+}
+
 function solicitud(b = {}) {
   if (b.acepta_ley1581 !== true) throw new ErrorHttp(400, 'Debe aceptar el tratamiento de datos (Ley 1581)');
   const campana = b.campana == null || b.campana === '' ? null : texto(b.campana, 'campana', 3, 30);
@@ -40,12 +60,13 @@ function solicitud(b = {}) {
     tipo_cliente: opcion(b.tipo_cliente, 'tipo_cliente', TIPOS),
     canal: opcion(b.canal, 'canal', CANALES),
     campana: campana && campana.toUpperCase(),
-    referencia_id: entero(b.referencia_id, 'referencia_id', 1, 1e9),
-    cantidad: entero(b.cantidad, 'cantidad', 1, 1000),
+    ...(b.items === undefined
+      ? { referencia_id: entero(b.referencia_id, 'referencia_id', 1, 1e9), cantidad: entero(b.cantidad, 'cantidad', 1, 1000) }
+      : (() => { const xs = items(b.items); return { items: xs, referencia_id: xs[0].referencia_id, cantidad: xs[0].cantidad }; })()),
     notas: b.notas == null || b.notas === '' ? null : texto(b.notas, 'notas', 1, 500),
     acepta_seguimiento: b.acepta_seguimiento === true ? 1 : 0,
   };
 }
 const motivoCierre = (v) => opcion(v, 'motivo', cfg.motivosCierre);
 
-module.exports = { solicitud, texto, entero, numero, opcion, motivoCierre, TIPOS, CANALES };
+module.exports = { solicitud, items, pregunta, texto, entero, numero, opcion, motivoCierre, TIPOS, CANALES };
