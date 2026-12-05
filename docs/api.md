@@ -31,3 +31,19 @@ Todo en JSON. Errores: `{ "error": "mensaje" }`. Los cambios requieren `Content-
 
 ## Códigos
 400 validación · 401 sin sesión · 403 sin permiso · 404 no existe · 409 conflicto de estado · 415 tipo de contenido · 429 demasiados intentos.
+
+## precios-datos
+Precio = base → regla por `tipo_cliente` → regla por `segmento` → oferta vigente; nunca baja de `costo × (1 + margen_minimo %)` (si lo rompe, se aplica el mínimo y `piso_aplicado: true`). La IA no interviene. `porcentaje` negativo = descuento, positivo = recargo.
+
+| Método y ruta | Rol | Descripción |
+|---|---|---|
+| `GET /api/catalogo/:id` | público | Ficha: `id, codigo, marca, linea, anio, nombre, precio, descripcion, foto, disponible, existencias_bajas` (sin existencias exactas). 404 si no existe; si `:id` no es numérico pasa a `/catalogo/filtros` |
+| `GET /api/reglas-precio` | gerencia | Lista de reglas |
+| `POST /api/reglas-precio` · `PUT /api/reglas-precio/:id` | gerencia | `{tipo (tipo_cliente\|segmento\|oferta), aplica_a, porcentaje, fecha_inicio?, fecha_fin?, activa?}`. En ofertas `aplica_a` = `todas`, código o marca |
+| `GET /api/parametros` · `PUT /api/parametros` | gerencia | `margen_minimo` (%), `dias_vigencia`, `plazo_seguimiento_min`, `umbral_roas`, `costo_max_venta` (envíe solo los que cambian) |
+| `PUT /api/referencias/:id/precio {precio}` | gerencia | 400 explicando el margen mínimo si el precio queda por debajo del piso |
+| `PUT /api/referencias/:id/costo {costo}` | gerencia | Igual validación contra el precio actual |
+| `GET /api/precio/simular?referencia_id&tipo_cliente?&segmento?&fecha?` | gerencia | `{precio_base, precio, costo, margen_minimo, piso, piso_aplicado, pasos[]}` |
+
+Todos los cambios quedan en `auditoria`. Al cerrar una cotización como ganada se inserta un `movimientos_inventario` (`tipo: venta`, `cantidad` negativa) en la misma transacción.
+Carga de datos: `node scripts/cargar-csv.js <referencias|campanas> archivo.csv [--db ruta]` (columnas por nombre; el mapeo de alias está en `server/services/cargaCsv.js`).

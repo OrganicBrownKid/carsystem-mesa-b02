@@ -10,10 +10,7 @@ module.exports = (db) => {
   const r = express.Router();
   r.put('/referencias/:id/precio', gerencia, async (req, res) => {
     const precio = v.numero(req.body.precio, 'precio', 1, 1e9);
-    const antes = await db.get('SELECT precio FROM referencias WHERE id = ?', [id(req)]);
-    if (!antes) throw new ErrorHttp(404, 'Referencia no encontrada');
-    await db.run('UPDATE referencias SET precio = ? WHERE id = ?', [precio, id(req)]);
-    await auditar(db, req.sesion.usuario, 'cambiar_precio', 'referencia', id(req), { antes: antes.precio, despues: precio });
+    await require('../services/precio').cambiarPrecioCosto(db, req.sesion.usuario, id(req), { precio });
     res.json({ ok: true });
   });
   r.put('/referencias/:id/existencias', gerencia, async (req, res) => {

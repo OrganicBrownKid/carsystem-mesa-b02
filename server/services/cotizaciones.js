@@ -2,6 +2,7 @@ const cfg = require('../config');
 const ai = require('../ai');
 const mail = require('../mail');
 const { ahora, codigoAleatorio, ErrorHttp, auditar } = require('../util');
+const precios = require('./precio');
 
 const cop = (n) => `$${Math.round(n).toLocaleString('es-CO')}`;
 const fecha = (iso) => new Date(iso).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -26,21 +27,22 @@ async function crear(db, i) {
   const auto = ref.existencias >= i.cantidad;
   const vigencia = new Date(Date.now() + cfg.vigenciaDias * 864e5).toISOString();
   const codigo = codigoAleatorio('CS');
-  const total = ref.precio * i.cantidad;
+  const pr = await precios.calcularPrecio(db, { referencia: ref, tipo_cliente: i.tipo_cliente });
+  const total = pr.precio * i.cantidad;
   const { ultimoId: id } = await db.run(
     `INSERT INTO cotizaciones (codigo,nombre,email,tipo_cliente,canal,campana,referencia_id,cantidad,notas,acepta_ley1581,acepta_seguimiento,
       estado,precio_unitario,total,vigencia_hasta,creada_en,respondida_en,respuesta_auto) VALUES (?,?,?,?,?,?,?,?,?,1,?,?,?,?,?,?,?,?)`,
     [codigo, i.nombre, i.email, i.tipo_cliente, i.canal, i.campana, i.referencia_id, i.cantidad, i.notas, i.acepta_seguimiento,
-      auto ? 'respondida_auto' : 'pendiente_asesor', ref.precio, total, vigencia, t, auto ? t : null, auto ? 1 : 0],
+      auto ? 'respondida_auto' : 'pendiente_asesor', pr.precio, total, vigencia, t, auto ? t : null, auto ? 1 : 0],
   );
   await auditar(db, 'cliente', 'crear_cotizacion', 'cotizacion', id, { codigo, auto });
 
   if (auto) {
     await mail.enviar(db, {
       cotizacionId: id, para: i.email, asunto: `Tu cotizacion ${codigo} - Carsystem`,
-      cuerpo: `Hola ${i.nombre},\n\nTenemos disponible lo que buscas:\n${i.cantidad} x ${detalleRef(ref)}\nPrecio unitario: ${cop(ref.precio)}\nTotal: ${cop(total)}\nCotizacion vigente hasta el ${fecha(vigencia)}.\n\nCodigo de cotizacion: ${codigo}\n\nCarsystem`,
+      cuerpo: `Hola ${i.nombre},\n\nTenemos disponible lo que buscas:\n${i.cantidad} x ${detalleRef(ref)}\nPrecio unitario: ${cop(pr.precio)}\nTotal: ${cop(total)}\nCotizacion vigente hasta el ${fecha(vigencia)}.\n\nCodigo de cotizacion: ${codigo}\n\nCarsystem`,
     });
-    return { codigo, estado: 'respondida_auto', precio_unitario: ref.precio, total, vigencia_hasta: vigencia,
+    return { codigo, estado: 'respondida_auto', precio_unitario: pr.precio, total, vigencia_hasta: vigencia,
       mensaje: 'Tu cotizacion esta lista. Tambien la enviamos a tu correo.' };
   }
   const a = await ai.analizar({ tipo_cliente: i.tipo_cliente, canal: i.canal, referencia: detalleRef(ref), cantidad: i.cantidad, notas: i.notas });
@@ -90,6 +92,7 @@ async function cerrar(db, id, usuario, resultado, motivo) {
     if (resultado === 'ganada') {
       const d = await tx.run('UPDATE referencias SET existencias = existencias - ? WHERE id = ? AND existencias >= ?', [c.cantidad, c.referencia_id, c.cantidad]);
       if (!d.cambios) throw new ErrorHttp(409, 'No hay existencias suficientes para descontar');
+      await precios.registrarMovimiento(tx, { referencia_id: c.referencia_id, tipo: 'venta', cantidad: -c.cantidad, motivo: `Cotización ${c.codigo} ganada`, usuario });
     }
     const u = await tx.run("UPDATE cotizaciones SET estado='cerrada', cierre_resultado=?, cierre_motivo=?, cerrada_en=?, cerrada_por=? WHERE id=? AND estado != 'cerrada'",
       [resultado, motivo, ahora(), usuario, id]);
