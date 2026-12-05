@@ -14,7 +14,7 @@ module.exports = (db) => {
     const usuario = v.texto(req.body.usuario, 'usuario', 2, 40);
     const clave = v.texto(req.body.clave, 'clave', 1, 100);
     const u = await db.get('SELECT * FROM usuarios WHERE usuario = ?', [usuario]);
-    const ok = bcrypt.compareSync(clave, u ? u.hash : HASH_FALSO) && !!u;
+    const ok = bcrypt.compareSync(clave, u ? u.hash : HASH_FALSO) && !!u && u.activo !== 0;
     await auditar(db, usuario, ok ? 'login_ok' : 'login_fallido', 'sesion', null, { ip: req.ip });
     if (!ok) throw new ErrorHttp(401, 'Usuario o clave incorrectos');
     auth.poner(res, u);

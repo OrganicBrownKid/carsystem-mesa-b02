@@ -17,8 +17,12 @@ module.exports = (db) => {
     const existencias = v.entero(req.body.existencias, 'existencias', 0, 1e6);
     const antes = await db.get('SELECT existencias FROM referencias WHERE id = ?', [id(req)]);
     if (!antes) throw new ErrorHttp(404, 'Referencia no encontrada');
-    await db.run('UPDATE referencias SET existencias = ? WHERE id = ?', [existencias, id(req)]);
-    await auditar(db, req.sesion.usuario, 'ajustar_existencias', 'referencia', id(req), { antes: antes.existencias, despues: existencias, motivo: v.texto(req.body.motivo, 'motivo', 3, 200) });
+    const motivo = v.texto(req.body.motivo, 'motivo', 3, 200);
+    await db.tx(async (tx) => {
+      await tx.run('UPDATE referencias SET existencias = ? WHERE id = ?', [existencias, id(req)]);
+      await require('../services/precio').registrarMovimiento(tx, { referencia_id: id(req), tipo: 'ajuste', cantidad: existencias - antes.existencias, motivo, usuario: req.sesion.usuario });
+    });
+    await auditar(db, req.sesion.usuario, 'ajustar_existencias', 'referencia', id(req), { antes: antes.existencias, despues: existencias, motivo });
     res.json({ ok: true });
   });
   r.get('/campanas', gerencia, async (_req, res) => res.json(await db.all('SELECT * FROM campanas ORDER BY codigo')));
