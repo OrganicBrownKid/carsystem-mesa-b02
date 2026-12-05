@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+process.env.OTP_ENABLED = 'false'; process.env.ANTIBOT_ENABLED = 'false'; // 2FA/anti-bot se prueban en seguridad.test.js
 process.env.SEED_ASESOR_PASSWORD = 'AsesorTest#1';
 process.env.SEED_GERENCIA_PASSWORD = 'GerenciaTest#1';
 process.env.MAIL_MODE = 'log'; process.env.AI_MODE = 'mock';
