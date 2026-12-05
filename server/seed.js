@@ -31,6 +31,9 @@ async function sembrar(db) {
       creadas.push({ usuario, rol, pass: fija ? '(definida en .env)' : pass });
     }
   }
+  // Semillas adicionales: server/seeds/*.js exportan async (db) => void (solo deben cargar si su tabla esta vacia).
+  const dirSemillas = path.join(__dirname, 'seeds');
+  for (const f of require('node:fs').readdirSync(dirSemillas).filter((x) => x.endsWith('.js')).sort()) await require(path.join(dirSemillas, f))(db);
   return creadas;
 }
 module.exports = { sembrar };

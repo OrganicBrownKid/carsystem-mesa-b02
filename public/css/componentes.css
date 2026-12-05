@@ -1,0 +1,51 @@
+/* Componentes compartidos (parte 3 de la skill). Panel y tienda los reutilizan; cada uno agrega su propio CSS aparte. */
+*{box-sizing:border-box}
+body.cs{margin:0;font:14px/1.5 var(--fuente);color:var(--texto);background:var(--fondo);font-variant-numeric:tabular-nums}
+.cs h1{font-size:26px;font-weight:600;margin:0 0 .5rem}
+.cs h2{font-size:16px;font-weight:600;margin:0 0 .5rem}
+.cs a{color:var(--texto)}
+.cs :focus-visible{outline:2px solid var(--primario);outline-offset:2px}
+.cs .btn{display:inline-flex;align-items:center;gap:.4rem;min-height:40px;padding:0 16px;border-radius:var(--r-campo);border:1px solid var(--primario);background:var(--primario);color:var(--sobre-primario);font:500 14px var(--fuente);cursor:pointer;text-decoration:none}
+.cs .btn:disabled{opacity:.45;cursor:not-allowed}
+.cs .btn-sec{background:#fff;color:var(--texto);border-color:var(--borde)}
+.cs .btn-sec:hover{border-color:var(--texto)}
+.cs .btn-fantasma{background:transparent;color:var(--texto);border-color:transparent}
+.cs .btn-fantasma:hover{background:var(--superficie-2)}
+.cs .btn-flecha{width:32px;min-height:32px;padding:0;border-radius:50%;justify-content:center}
+.cs label.campo{display:block;font-size:13px;color:var(--texto-suave);margin:12px 0 4px}
+.cs input[type=text],.cs input[type=email],.cs input[type=password],.cs input[type=number],.cs input[type=search],.cs select,.cs textarea{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--borde);border-radius:var(--r-campo);background:#fff;font:14px var(--fuente);color:var(--texto)}
+.cs input:focus,.cs select:focus,.cs textarea:focus{border-color:var(--primario);outline:2px solid var(--borde);outline-offset:0}
+.cs input::placeholder,.cs textarea::placeholder{color:var(--texto-tenue)}
+.cs .casilla{display:flex;gap:8px;align-items:flex-start;margin:8px 0}
+.cs .casilla input{margin-top:3px}
+.cs .chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--borde);border-radius:var(--r-campo);background:#fff;font:14px var(--fuente);cursor:pointer}
+.cs .chip[aria-pressed=true]{background:var(--primario);color:var(--sobre-primario);border-color:var(--primario)}
+.cs .pestanas{display:flex;gap:16px;border-bottom:1px solid var(--borde);margin:16px 0}
+.cs .pestana{background:none;border:0;padding:8px 0;color:var(--texto-suave);font:500 14px var(--fuente);cursor:pointer;border-bottom:2px solid transparent}
+.cs .pestana[aria-selected=true]{color:var(--texto);border-bottom-color:var(--primario)}
+.cs .tarjeta{border:1px solid var(--borde);border-radius:var(--r-tarjeta);padding:16px;background:#fff}
+.cs .tarjeta:hover{border-color:#bdbdbd}
+.cs .tarjeta-grande{border-radius:var(--r-grande);padding:20px}
+.cs .foto{background:var(--superficie);border-radius:var(--r-campo);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:var(--texto-tenue)}
+.cs .insignia{display:inline-flex;align-items:center;gap:6px;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:500;background:color-mix(in srgb,var(--c,var(--texto-suave)) 10%,#fff);color:var(--c,var(--texto-suave))}
+.cs .insignia::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.cs .i-exito{--c:var(--exito)}.cs .i-alerta{--c:var(--alerta)}.cs .i-error{--c:var(--error)}
+.cs table{width:100%;border-collapse:collapse}
+.cs th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--texto-suave);text-align:left;padding:8px 12px;background:var(--superficie)}
+.cs td{height:44px;padding:0 12px;border-bottom:1px solid var(--borde)}
+.cs td.num,.cs th.num{text-align:right}
+.cs .tabla-scroll{overflow-x:auto}
+.cs .kpi{border:1px solid var(--borde);border-radius:var(--r-tarjeta);padding:16px}
+.cs .kpi .valor{font-size:30px;font-weight:600}
+.cs .kpi .ref{font-size:13px;color:var(--texto-suave)}
+.cs .modal{border:0;border-radius:var(--r-grande);padding:24px;box-shadow:0 8px 32px rgba(0,0,0,.18);max-width:520px;width:calc(100% - 32px)}
+.cs .modal::backdrop{background:rgba(0,0,0,.35)}
+.cs .toast{position:fixed;right:16px;bottom:16px;background:#000;color:#fff;padding:10px 16px;border-radius:var(--r-campo)}
+.cs .vacio{text-align:center;color:var(--texto-suave);padding:48px 16px}
+.cs .esqueleto{background:linear-gradient(90deg,var(--superficie),var(--superficie-2),var(--superficie));border-radius:var(--r-campo);min-height:16px}
+.cs .aviso-error{border:1px solid var(--error);color:var(--error);border-radius:var(--r-campo);padding:8px 12px;background:#fff}
+.cs .suave{color:var(--texto-suave)}
+.cs .fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cs .solo-lectura{background:var(--superficie);border:1px solid var(--borde);border-radius:var(--r-campo);padding:8px 12px}
+.cs .oculto{display:none!important}
+.cs .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
