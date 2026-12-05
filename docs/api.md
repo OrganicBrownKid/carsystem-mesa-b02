@@ -84,3 +84,21 @@ Al crear una cotización (`POST /api/solicitudes`) se vincula al cliente (por co
 | `POST /api/prompts/:id/probar` | Corre sus ocho casos y devuelve `{version, aciertos, total, detalle}` |
 
 La cotización sin existencias guarda además `urgencia`, `razon_ia`, `borrador` e `ia_fuente`. Medición de la IA: `docs/ia.md` (`node scripts/medir-ia.js`).
+
+## seguimiento-gerencia
+Correo en modo log por defecto (`MAIL_MODE=log`). Enlaces de baja: `/baja.html?t=<token>`.
+
+| Ruta | Rol | Descripción |
+|---|---|---|
+| `POST /api/baja {token}` (o `{codigo}`) | público | Baja con enlace firmado (HMAC). Token inválido → 400. Detiene todos los recordatorios |
+| `POST /api/cotizaciones/:id/seguimiento` | asesor/gerencia | Máx. 2 por cotización, con autorización y sin baja; versión A/B al azar y guardada |
+| `GET /api/tablero` | asesor/gerencia | `indicadores[9]` (`id,nombre,valor,unidad,linea_base,meta,cumple,estado: en_meta\|bajo_meta\|sin_meta\|sin_datos,nota`), `por_segmento`, `por_campana` (ROAS, costo por venta, `escenario_menos_20`), `ab {versiones, ganadora}`, `inventario` |
+| `GET /api/reporte` (`X-Report-Token`) | Power BI | Lo del tablero + `cotizaciones[]` (tiempo_respuesta_min, estado, canal, campana, segmento, version_ab, recuperada, venta_cruzada), `campanas[]`, `inventario_detalle[]`. Sin datos personales |
+| `GET /api/rfm` | gerencia | `{clientes[{email,nombre,recencia_dias,frecuencia,valor,segmento}], segmentos[{segmento,clientes,valor,regla}]}` |
+| `GET /api/campanas/resumen` | gerencia | Inversión, ventas, ROAS, umbral, costo por venta, costo máximo, escenario −20 %; dispara alerta por correo si el ROAS < umbral |
+| `PUT /api/campanas/:codigo/parametros {canal?, umbral_roas?, costo_max_venta?}` | gerencia | Parámetros de campaña |
+| `GET /api/admin/usuarios` · `POST {usuario,nombre,rol: asesor\|gerencia,clave}` · `PUT /api/admin/usuarios/:id {rol?, activo?}` | gerencia | Usuarios; desactivar impide el ingreso |
+| `GET /api/admin/auditoria?usuario&desde&hasta&accion` | gerencia | Fechas `YYYY-MM-DD` o ISO; cada fila trae `detalle`, `antes`, `despues` |
+| `GET /api/admin/respaldos` · `GET /api/admin/respaldos/:archivo` | gerencia | Listar y descargar (crear: `POST /api/admin/respaldo`) |
+| `GET/PUT /api/admin/configuracion` | gerencia | `plazo_seguimiento_min` (def. 1440), `umbral_roas`, `costo_max_venta`, `correo_gerencia`, `meta_<indicador>`. Claves secretas: nunca |
+| `POST /api/admin/tareas/ejecutar` | gerencia | Envía recordatorios vencidos y evalúa alertas de ROAS (invocable también desde un cron externo) |

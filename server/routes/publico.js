@@ -20,7 +20,8 @@ module.exports = (db) => {
     res.json(await cot.estadoPublico(db, v.texto(req.params.codigo, 'codigo', 3, 20)));
   });
   r.post('/baja', limitar(15, 10 * 60e3), async (req, res) => {
-    res.json(await cot.baja(db, v.texto(req.body.codigo, 'codigo', 3, 20)));
+    const t = req.body.token;
+    res.json(await cot.baja(db, t ? { token: v.texto(t, 'token', 10, 200) } : { codigo: v.texto(req.body.codigo, 'codigo', 3, 20) }));
   });
   return r;
 };
