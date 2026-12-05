@@ -1,4 +1,4 @@
-/* Carrito, widget flotante y chat (monocromo; solo tokens de tokens.css). */
+/* Carrito, widget flotante y chat (lógica en carrito.js). Colores y medidas de tokens.css; el aspecto de marca de tarjeta y cabecera está en tienda.css. */
 .cs .cab-n{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:99px;background:var(--primario);color:var(--sobre-primario);font-size:12px;line-height:20px;text-align:center}
 .cs .cw-mas{min-width:44px;min-height:44px;padding:0 12px;font-size:20px;line-height:1;justify-content:center}
 .cs .cw-mas-txt{font-size:14px}
