@@ -1,0 +1,39 @@
+/* Pagina de aceptacion de la cotizacion (tienda). Solo tokens de tokens.css; el color solo en estados. */
+.cs .av-intro{max-width:720px;margin:0 0 8px}
+.cs .av-rejilla{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:24px;align-items:start;margin-top:16px}
+.cs .av-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.cs .av-cab h2{margin:0;font-size:20px}
+.cs .av-tabla td{height:auto;padding:12px}
+.cs .av-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:16px 0 4px;padding-top:12px;border-top:2px solid var(--texto);font-size:16px}
+.cs .av-total strong{font-size:24px;font-weight:600}
+.cs .av-accion h2{font-size:20px;margin:20px 0 8px}
+.cs .av-accion h2[tabindex]:focus{outline:none}
+.cs .av-accion h3{font-size:15px;margin:16px 0 4px}
+.cs .av-hecha{border-color:var(--exito)}
+.cs .av-btn{width:100%;justify-content:center;min-height:48px;margin-top:8px;font-size:16px;font-weight:600}
+.cs .av-pasos{list-style:none;margin:0;padding:0 0 16px;display:grid;gap:12px;border-bottom:1px solid var(--borde)}
+.cs .av-pasos li{display:flex;gap:10px;align-items:flex-start;color:var(--texto-suave);font-size:13px}
+.cs .av-pasos li > span:last-child{display:flex;flex-direction:column}
+.cs .av-pasos strong{color:var(--texto);font-size:14px;font-weight:600}
+.cs .av-num{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--borde);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;background:#fff;color:var(--texto-suave)}
+.cs .av-pasos .actual .av-num{border-color:var(--primario);color:var(--primario)}
+.cs .av-pasos .hecho .av-num{background:var(--exito);border-color:var(--exito);color:#fff}
+.cs .av-metodos{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.cs .av-metodos li{display:flex;flex-direction:column;gap:2px;padding:12px;border:1px solid var(--borde);border-radius:var(--r-campo);background:var(--superficie)}
+.cs .av-metodos span{overflow-wrap:break-word}
+.cs .av-atentos{font-size:16px;font-weight:600}
+.cs .av-enlace{margin-bottom:0}
+.cs .av-aviso{margin:12px 0 0;padding:8px 12px;border-radius:var(--r-campo);border:1px solid var(--borde)}
+.cs .av-error{border-color:var(--error);color:var(--error);background:#fff}
+@media (max-width:860px){
+  .cs .av-rejilla{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .cs .av-tabla thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .cs .av-tabla,.cs .av-tabla tbody,.cs .av-tabla tr,.cs .av-tabla td{display:block;width:100%}
+  .cs .av-tabla tr{border:1px solid var(--borde);border-radius:var(--r-tarjeta);padding:8px 12px;margin-bottom:12px}
+  .cs .av-tabla td{border:0;padding:4px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right}
+  .cs .av-tabla td::before{content:attr(data-et);color:var(--texto-suave);font-size:13px;text-align:left}
+  .cs .av-tabla td:first-child{display:block;text-align:left}
+  .cs .av-tabla td:first-child::before{content:none}
+}

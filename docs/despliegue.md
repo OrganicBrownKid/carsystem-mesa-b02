@@ -21,6 +21,12 @@ La guía propone Make para correos y seguimiento. Este equipo envía los correos
 ## Variables de entorno en producción
 `NODE_ENV=production`, `SESSION_SECRET`, `DATABASE_URL` (Supabase), `AI_MODE=gemini`, `GEMINI_API_KEY`, `MAIL_MODE=smtp`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `PUBLIC_URL`, `REPORT_TOKEN`, `SEED_ASESOR_PASSWORD`, `SEED_GERENCIA_PASSWORD`.
 
+**Flujo de venta (aceptación por correo):**
+- `CRON_SECRET`: secreto aleatorio de 24+ caracteres (`openssl rand -hex 32`). Vercel lo envía solo como `Authorization: Bearer …` al cron de `vercel.json` (`/api/ventas/revisar-buzon`, una vez al día a las 13:00 UTC = 8:00 en Colombia; el plan gratuito no permite más). Sin esta variable el endpoint del cron responde 404.
+- `MAIL_IMAP` (opcional, por defecto activo): con `MAIL_MODE=smtp`, la API lee las respuestas «ACEPTO» del buzón de Gmail por IMAP con las mismas `GMAIL_USER` / `GMAIL_APP_PASSWORD`. En Gmail: Configuración → Reenvío y correo POP/IMAP → **Habilitar IMAP**. `MAIL_IMAP=false` lo apaga.
+- `BUZON_MINUTOS` (opcional, solo servidor local): cada cuántos minutos se revisa el buzón (5 por defecto, mínimo 2). En Vercel no aplica: además del cron diario, el panel revisa el correo al abrir «Ventas» y con el botón «Revisar correo».
+- `PUBLIC_URL` debe ser la URL pública https: con ella se arma el enlace de aceptación de los correos.
+
 ## Supabase (Postgres)
 `server/db/index.js` elige la base: si `DATABASE_URL` empieza por `postgres`, usa Postgres (`server/db/postgres.js`, paquete `pg`, SSL, máximo 3 conexiones por instancia, sin prepared statements con nombre); si no, usa SQLite (`DB_FILE`). Local y pruebas siguen con SQLite.
 
