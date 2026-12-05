@@ -173,21 +173,11 @@
     }
 
     function abrir(v) {
-      abierto = true; panel.classList.remove('oculto'); marcar(true); ir(v || actual);
+      abierto = true; panel.classList.remove('oculto'); burbuja.setAttribute('aria-expanded', 'true'); ir(v || actual);
       tabs[actual].focus();
     }
-    const icono = () => document.getElementById('cab-carrito');
-    const marcar = (v) => { burbuja.setAttribute('aria-expanded', v ? 'true' : 'false'); const a = icono(); if (a) a.setAttribute('aria-expanded', v ? 'true' : 'false'); };
-    function cerrar() { abierto = false; panel.classList.add('oculto'); marcar(false); (icono() || burbuja).focus(); }
+    function cerrar() { abierto = false; panel.classList.add('oculto'); burbuja.setAttribute('aria-expanded', 'false'); burbuja.focus(); }
     burbuja.addEventListener('click', () => (abierto ? cerrar() : abrir()));
-    // El icono del carrito de la cabecera abre y cierra la previsualización (sin salir de la página).
-    // Con clic medio o Ctrl/Cmd, o estando ya en «Mi cotización», sigue siendo un enlace normal.
-    document.addEventListener('click', (ev) => {
-      const a = ev.target.closest && ev.target.closest('#cab-carrito');
-      if (!a || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || location.pathname.endsWith('mi-cotizacion.html')) return;
-      ev.preventDefault(); abierto ? cerrar() : abrir('lista');
-    });
-    { const a = icono(); if (a) { a.setAttribute('aria-haspopup', 'dialog'); a.setAttribute('aria-controls', 'cw-panel'); a.setAttribute('aria-expanded', 'false'); } }
     cerrarBtn.addEventListener('click', cerrar);
     document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && abierto) cerrar(); });
     document.addEventListener('carrito:cambio', () => { const n = cantidadTotal(); const c = burbuja.querySelector('.cw-cuenta'); c.textContent = n ? String(n) : ''; c.classList.toggle('oculto', !n); if (abierto && actual === 'lista') pintarLista(); });
