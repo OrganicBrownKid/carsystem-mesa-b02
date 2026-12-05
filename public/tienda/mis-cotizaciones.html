@@ -8,12 +8,16 @@
 <link rel="stylesheet" href="/css/componentes.css">
 <link rel="stylesheet" href="/css/tienda.css">
 <link rel="stylesheet" href="/css/carrito.css">
+<link rel="stylesheet" href="/css/mis-cotizaciones.css">
 </head>
-<body class="cs">
+<body class="cs mis">
 <header id="cabecera"></header>
-<main id="contenido">
-  <h1>Mis cotizaciones</h1>
-  <div id="zona" class="lista" aria-live="polite"></div>
+<main id="contenido" class="mc">
+  <div class="mc-encabezado">
+    <h1 id="mc-h1" class="mc-titulo" tabindex="-1">Mis cotizaciones</h1>
+    <p id="mc-bajada" class="mc-bajada"></p>
+  </div>
+  <div id="zona"></div>
 </main>
 <footer id="pie"></footer>
 <script src="/js/comun.js"></script>
