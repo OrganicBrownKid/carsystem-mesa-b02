@@ -51,9 +51,9 @@ async function iniciar(db, { codigo, email, pase, sesion }) {
 
 // Verifica que quien llama es el dueño de la conversacion. 404 tanto si no existe como si es ajena (no revela existencia).
 async function exigirCliente(db, id, { pase, sesion }) {
-  const conv = await db.get('SELECT c.id, c.estado, q.email FROM conversaciones c JOIN cotizaciones q ON q.id = c.cotizacion_id WHERE c.id = ?', [id]);
+  const conv = await db.get('SELECT c.id, c.estado, q.email FROM conversaciones c LEFT JOIN cotizaciones q ON q.id = c.cotizacion_id WHERE c.id = ?', [id]);
   const mail = await correoDeSesion(db, sesion);
-  if (!conv || !(leerPase(pase) === conv.id || (mail && igual(mail, conv.email)))) throw new ErrorHttp(404, 'Conversacion no encontrada');
+  if (!conv || !(leerPase(pase) === conv.id || (mail && conv.email && igual(mail, conv.email)))) throw new ErrorHttp(404, 'Conversacion no encontrada');
   return conv;
 }
 async function mensajesDesde(db, id, despues) {
@@ -75,25 +75,43 @@ async function enviar(db, id, autor, usuario, texto) {
   await db.run('UPDATE conversaciones SET ultimo_mensaje_en = ? WHERE id = ?', [ts, id]);
   return { id: ultimoId, autor, texto: t, creado_en: ts };
 }
-const enviarCliente = (db, id, texto) => enviar(db, id, 'cliente', null, texto);
+// El cliente solo escribe preguntas en palabras (sin codigos, enlaces ni archivos).
+const enviarCliente = (db, id, texto) => enviar(db, id, 'cliente', null, v.pregunta(texto, 'mensaje', 500));
+
+// Chat abierto desde el asistente de IA: sin codigo ni correo. El resumen del chat con la IA (hasta 6 turnos) + la lista actual
+// quedan como primer mensaje y la conversacion aparece destacada en el panel.
+async function iniciarDesdeAsistente(db, { historial = [], carrito = [] }) {
+  const h = require('./asistente').historial(historial);
+  const ids = (Array.isArray(carrito) ? carrito : []).map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 20);
+  const refs = ids.length ? await db.all(`SELECT nombre, marca, linea, anio FROM referencias WHERE id IN (${ids.map(() => '?').join(',')})`, ids) : [];
+  const lineas = ['Resumen del chat con el asistente de IA:', ...(h.length ? h.map((x) => `${x.rol === 'usuario' ? 'Cliente' : 'Asistente'}: ${x.texto}`) : ['(sin mensajes previos)'])];
+  if (refs.length) lineas.push(`Lista del cliente: ${refs.map((r) => `${r.nombre} (${r.marca} ${r.linea} ${r.anio})`).join('; ')}`);
+  const t = ahora();
+  const { ultimoId } = await db.run("INSERT INTO conversaciones (cotizacion_id, estado, creada_en, ultimo_mensaje_en, origen, destacada) VALUES (NULL,'abierta',?,?,'asistente',1)", [t, t]);
+  await db.run('INSERT INTO mensajes (conversacion_id, autor, texto, creado_en) VALUES (?,?,?,?)', [ultimoId, 'sistema', lineas.join('\n').slice(0, 1800), t]);
+  await db.run('INSERT INTO mensajes (conversacion_id, autor, texto, creado_en) VALUES (?,?,?,?)', [ultimoId, 'sistema', 'Un asesor le responderá en cuanto esté disponible.', t]);
+  const mensajes = await db.all('SELECT id, autor, texto, creado_en FROM mensajes WHERE conversacion_id = ? ORDER BY id', [ultimoId]);
+  return { id: ultimoId, pase: crearPase(ultimoId), estado: 'abierta', mensajes: publicos(mensajes) };
+}
 
 // ---- Asesor ----
 async function listarAsesor(db, estado) {
   const e = estado === 'cerradas' ? 'cerrada' : 'abierta';
-  const xs = await db.all(`SELECT c.id, c.estado, c.creada_en, c.ultimo_mensaje_en, c.primera_respuesta_en, c.atendida_por, q.codigo, q.nombre cliente,
+  const xs = await db.all(`SELECT c.id, c.estado, c.creada_en, c.ultimo_mensaje_en, c.primera_respuesta_en, c.atendida_por, c.destacada, c.origen, q.codigo, q.nombre cliente,
       (SELECT m.autor FROM mensajes m WHERE m.conversacion_id = c.id AND m.autor != 'sistema' ORDER BY m.id DESC LIMIT 1) ultimo_autor,
       (SELECT m.texto FROM mensajes m WHERE m.conversacion_id = c.id AND m.autor != 'sistema' ORDER BY m.id DESC LIMIT 1) ultimo_texto
-    FROM conversaciones c JOIN cotizaciones q ON q.id = c.cotizacion_id WHERE c.estado = ? ORDER BY c.ultimo_mensaje_en DESC LIMIT 200`, [e]);
-  return xs.map((x) => ({ ...x, sin_responder: x.ultimo_autor === 'cliente' }));
+    FROM conversaciones c LEFT JOIN cotizaciones q ON q.id = c.cotizacion_id WHERE c.estado = ? ORDER BY c.destacada DESC, c.ultimo_mensaje_en DESC LIMIT 200`, [e]);
+  // Las del asistente no tienen ultimo mensaje del cliente hasta que escribe: cuentan como pendientes mientras no haya respuesta del asesor.
+  return xs.map((x) => ({ ...x, destacada: x.destacada === 1, sin_responder: x.ultimo_autor === 'cliente' || (x.destacada === 1 && !x.primera_respuesta_en) }));
 }
 async function detalleAsesor(db, id) {
-  const c = await db.get(`SELECT c.id, c.estado, c.creada_en, c.primera_respuesta_en, c.atendida_por, c.cotizacion_id, q.codigo, q.nombre cliente, q.email, q.tipo_cliente
-    FROM conversaciones c JOIN cotizaciones q ON q.id = c.cotizacion_id WHERE c.id = ?`, [id]);
+  const c = await db.get(`SELECT c.id, c.estado, c.creada_en, c.primera_respuesta_en, c.atendida_por, c.cotizacion_id, c.destacada, c.origen, q.codigo, q.nombre cliente, q.tipo_cliente
+    FROM conversaciones c LEFT JOIN cotizaciones q ON q.id = c.cotizacion_id WHERE c.id = ?`, [id]);
   if (!c) throw new ErrorHttp(404, 'Conversacion no encontrada');
   const { cotizacion_id: cid, ...conv } = c;
-  const q = await cot.obtener(db, cid);
+  const q = cid ? await cot.obtener(db, cid) : { total: null, estado: null, lineas: [] };
   const mensajes = await db.all('SELECT id, autor, usuario, texto, creado_en FROM mensajes WHERE conversacion_id = ? ORDER BY id LIMIT 500', [id]);
-  return { ...conv, total: q.total, cotizacion_estado: q.estado, lineas: q.lineas.map((l) => ({ nombre: l.nombre, marca: l.marca, linea: l.linea, anio: l.anio, cantidad: l.cantidad, subtotal: l.subtotal })), mensajes };
+  return { ...conv, destacada: conv.destacada === 1, total: q.total, cotizacion_estado: q.estado, lineas: q.lineas.map((l) => ({ nombre: l.nombre, marca: l.marca, linea: l.linea, anio: l.anio, cantidad: l.cantidad, subtotal: l.subtotal })), mensajes };
 }
 async function responderAsesor(db, id, usuario, texto) {
   const m = await enviar(db, id, 'asesor', usuario, texto);
@@ -111,4 +129,4 @@ async function cerrar(db, id, usuario) {
   return { ok: true };
 }
 
-module.exports = { iniciar, exigirCliente, mensajesDesde, enviarCliente, listarAsesor, detalleAsesor, responderAsesor, cerrar, crearPase, leerPase };
+module.exports = { iniciarDesdeAsistente, iniciar, exigirCliente, mensajesDesde, enviarCliente, listarAsesor, detalleAsesor, responderAsesor, cerrar, crearPase, leerPase };

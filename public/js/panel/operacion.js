@@ -51,6 +51,7 @@
 
   // ---------- Bandeja ----------
   vistas.bandeja = { titulo: 'Bandeja', fn: async (cont, ctx) => {
+    if (estado.contadores.chats) cont.append(el('p', { class: 'aviso-error', role: 'status' }, `${estado.contadores.chats} chat(s) esperando respuesta. `, el('a', { href: '#/chats' }, 'Ir a Chats')));
     let pestana = 'pendientes'; let filtroU = null; let filtroC = null; let sel = Number(ctx.parametro) || null; let busca = '';
     const raiz = el('div'); cont.append(encabezado('Bandeja', 'Cotizaciones sin existencias, ordenadas por la urgencia que sugiere la IA.'), raiz);
     let datos = { pendientes: estado.cotizaciones.filter((c) => c.estado === 'pendiente_asesor'), respondidas: [] };

@@ -13,7 +13,7 @@ CREATE INDEX IF NOT EXISTS idx_items_cot ON cotizacion_items(cotizacion_id);
 
 CREATE TABLE IF NOT EXISTS conversaciones (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  cotizacion_id INTEGER NOT NULL REFERENCES cotizaciones(id),
+  cotizacion_id INTEGER REFERENCES cotizaciones(id), -- NULL: chat abierto desde el asistente (sin cotizacion)
   estado TEXT NOT NULL DEFAULT 'abierta' CHECK (estado IN ('abierta','cerrada')),
   creada_en TEXT NOT NULL,
   ultimo_mensaje_en TEXT NOT NULL,

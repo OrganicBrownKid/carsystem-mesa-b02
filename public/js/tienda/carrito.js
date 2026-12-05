@@ -120,13 +120,13 @@
     }
 
     // -- Asistente de IA
-    let asistenteMontado = false;
+    let asistenteMontado = false; const hist = []; let pedirAsesor = false;
     function asistente() {
       if (asistenteMontado) return; asistenteMontado = true;
       const v = vistas.asistente;
       const log = el('div', { class: 'cw-log', role: 'log', 'aria-live': 'polite', 'aria-relevant': 'additions', 'aria-label': 'Conversación con el asistente' });
       const msg = el('div', { 'aria-live': 'polite' });
-      const entrada = el('input', { type: 'text', id: 'cw-asist-q', maxlength: '500', autocomplete: 'off', placeholder: 'Ej.: pastillas de freno para Spark GT 2018', required: true });
+      const entrada = el('input', { type: 'text', id: 'cw-asist-q', maxlength: '300', autocomplete: 'off', placeholder: 'Ej.: pastillas de freno para Spark GT 2018', required: true });
       const enviar = el('button', { type: 'submit', class: 'btn' }, 'Enviar');
       const burbujaMsg = (clase, texto) => { const d = el('div', { class: `cw-msg ${clase}` }, texto); log.append(d); log.scrollTop = log.scrollHeight; return d; };
       burbujaMsg('cw-asistente', 'Hola, soy el asistente de Carsystem. Cuénteme qué repuesto busca o su vehículo (marca, línea y año). No fijo precios: los ve calculados en «Ver cotización».');
@@ -136,27 +136,40 @@
         burbujaMsg('cw-cliente', q); entrada.value = ''; enviar.disabled = true;
         const espera = burbujaMsg('cw-asistente suave', 'Buscando…');
         try {
-          const r = await api('/api/asistente/mensaje', { metodo: 'POST', cuerpo: { mensaje: q, carrito: leer().map((x) => x.id) } });
+          const r = await api('/api/asistente/mensaje', { metodo: 'POST', cuerpo: { mensaje: q, historial: hist.slice(-6), carrito: leer().map((x) => x.id) } });
           espera.remove(); const d = burbujaMsg('cw-asistente', r.respuesta);
+          hist.push({ rol: 'usuario', texto: q }, { rol: 'asistente', texto: r.respuesta.slice(0, 300) }); while (hist.length > 6) hist.shift();
+          if (r.necesita_asesor) d.append(el('button', { type: 'button', class: 'btn cw-sug', onclick: () => { pedirAsesor = true; ir('asesor'); } }, 'Hablar con un asesor'));
           for (const s of r.sugerencias || []) {
             const b = el('button', { type: 'button', class: 'btn btn-sec cw-sug' }, `Agregar: ${s.nombre} (${s.marca} ${s.linea} ${s.anio})`);
             b.addEventListener('click', () => { if (agregar(s.id)) { b.disabled = true; b.textContent = `Agregado: ${s.nombre}`; avisar(`${s.nombre} agregado a su lista`); } else avisar(`Su lista admite hasta ${MAX_LINEAS} referencias.`); });
             d.append(b);
           }
-        } catch (e) { espera.remove(); msg.append(CS.mensaje('error', e.estado === 429 ? 'Hizo muchas consultas seguidas. Espere unos minutos o hable con un asesor.' : e.message)); }
+        } catch (e) { espera.remove(); msg.append(CS.mensaje('error', e.estado === 429 ? 'Hizo muchas consultas seguidas. Espere unos minutos o hable con un asesor.' : e.message));
+          if (e.estado === 429) { const o = el('button', { type: 'button', class: 'btn cw-sug', onclick: () => { pedirAsesor = true; ir('asesor'); } }, 'Hablar con un asesor'); msg.append(o); }
+        }
         enviar.disabled = false; entrada.focus();
       } }, el('label', { class: 'visually-hidden', for: 'cw-asist-q' }, 'Escriba su pregunta'), entrada, enviar);
-      v.append(log, msg, form, el('p', { class: 'ayuda-texto' }, 'La IA puede equivocarse: un asesor confirma compatibilidad y existencias.'));
+      v.append(log, msg, form, el('p', { class: 'ayuda-texto' }, 'Solo preguntas, con palabras: no se admiten archivos, códigos ni enlaces. La IA puede equivocarse: un asesor confirma compatibilidad y existencias.'));
     }
 
-    // -- Chat con el asesor
+    // -- Chat con el asesor: sin codigos ni correos; el cliente confirma y el asesor recibe el resumen del chat con la IA
     let asesorMontado = null;
     function asesor() {
       const v = vistas.asesor;
-      let codigo = null; try { codigo = sessionStorage.getItem('cs_ultima'); } catch { /* sin almacenamiento */ }
-      if (asesorMontado === codigo && codigo) return;
-      vaciar(v);
-      if (window.ChatAsesor) { asesorMontado = codigo; ChatAsesor.montar(v, { codigo, activo: () => abierto && actual === 'asesor' }); }
+      let ult = null; try { ult = sessionStorage.getItem('cs_ultima'); } catch { /* sin almacenamiento */ }
+      let pase = ''; try { pase = (ult && sessionStorage.getItem(`cs_chat_${ult}`)) || ChatAsesor.paseGuardado(); } catch { /* sin almacenamiento */ }
+      if (pase) { if (asesorMontado === pase) return; asesorMontado = pase; vaciar(v); ChatAsesor.montar(v, { pase, activo: () => abierto && actual === 'asesor', alPerder: () => { asesorMontado = null; try { sessionStorage.removeItem('cs_chat_asist'); } catch { /* nada */ } asesor(); } }); return; }
+      asesorMontado = null; vaciar(v);
+      const msg = el('div', { 'aria-live': 'polite' });
+      const ir2 = el('button', { type: 'button', class: 'btn' }, 'Sí, hablar con un asesor');
+      ir2.addEventListener('click', async () => {
+        ir2.disabled = true; vaciar(msg);
+        try { const p = await ChatAsesor.abrirDesdeAsistente(hist.slice(-6), leer().map((x) => x.id)); asesorMontado = p; vaciar(v); ChatAsesor.montar(v, { pase: p, activo: () => abierto && actual === 'asesor' }); }
+        catch (e) { ir2.disabled = false; msg.append(CS.mensaje('error', e.estado === 429 ? 'Ya envió varias solicitudes. Espere unos minutos.' : e.message)); }
+      });
+      v.append(el('p', {}, pedirAsesor ? 'Para esto lo mejor es que lo atienda un asesor.' : 'Puede hablar con un asesor de Carsystem.'),
+        el('p', { class: 'ayuda-texto' }, 'El asesor verá un resumen de su chat con el asistente y su lista actual. No necesita códigos ni correo para empezar.'), msg, el('div', { class: 'cw-acc' }, ir2));
     }
 
     function abrir(v) {

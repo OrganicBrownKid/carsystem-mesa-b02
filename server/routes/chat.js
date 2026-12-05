@@ -8,6 +8,10 @@ module.exports = (db) => {
   const acceso = (req) => ({ pase: req.get('x-chat-pase'), sesion: req.sesion });
   const clave = (req) => `${req.ip}|chat|${req.params.id || ''}`;
 
+  // Desde el asistente de IA: sin codigo ni correo; solo el resumen del chat y la lista actual.
+  r.post('/conversaciones/asistente', limitar(5, 10 * 60e3), async (req, res) => {
+    res.status(201).json(await ch.iniciarDesdeAsistente(db, { historial: req.body.historial, carrito: req.body.carrito }));
+  });
   r.post('/conversaciones', limitar(15, 10 * 60e3), async (req, res) => {
     res.status(201).json(await ch.iniciar(db, { codigo: req.body.codigo, email: req.body.email, pase: req.get('x-chat-pase') || req.body.pase, sesion: req.sesion }));
   });

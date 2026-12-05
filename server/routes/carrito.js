@@ -21,7 +21,7 @@ module.exports = (db) => {
       no_encontradas: pedidas.filter((x) => !existen.has(x.referencia_id)).map((x) => x.referencia_id) });
   });
   r.post('/asistente/mensaje', limitar(20, 10 * 60e3), async (req, res) => {
-    res.json(await asistente.responder(db, { mensaje: req.body.mensaje, carrito: Array.isArray(req.body.carrito) ? req.body.carrito.slice(0, 20) : [] }));
+    res.json(await asistente.responder(db, { mensaje: req.body.mensaje, historial: req.body.historial, carrito: Array.isArray(req.body.carrito) ? req.body.carrito.slice(0, 20) : [] }));
   });
   return r;
 };

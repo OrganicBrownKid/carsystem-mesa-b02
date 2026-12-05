@@ -66,13 +66,24 @@ const falla = []; const ok = (c, m) => { if (!c) { falla.push(m); console.error(
       const ctx2 = await b.newContext({ viewport: { width: 1280, height: 800 } }); const q = await ctx2.newPage();
       await q.goto(`${BASE}/equipo/`); await q.fill('#usuario', 'asesor1'); await q.fill('#clave', A); await q.click('#form-login button'); await q.waitForSelector('#lateral .item');
       await q.click('#lateral a[data-ruta=chats]'); await q.waitForSelector('#contenido .fila-lista');
-      await q.locator('#contenido .fila-lista', { hasText: codigo }).click(); await q.waitForSelector('#chat-resp');
+      await q.locator('#contenido .fila-lista', { hasText: codigo }).click(); await q.waitForSelector(`#contenido h2:has-text("${codigo}")`); await q.waitForSelector('#chat-resp');
       ok(/Hola, ¿cuándo llega/.test(await q.locator('.chat-log').innerText()), `${nombre}: el asesor ve el mensaje`);
       await q.fill('#chat-resp', 'Hola, el amortiguador llega en tres días.'); await q.click('#contenido form button[type=submit]'); await q.waitForSelector('.chat-asesor').catch(async (e) => { console.error('DEBUG', await q.locator('#contenido').innerText()); throw e; });
       await q.screenshot({ path: `${sal}/carrito-${nombre}-panel-chats.png` });
       await p.waitForSelector('#chat-pag .cw-m-asesor', { timeout: 20000 }); ok(true, `${nombre}: el cliente recibe la respuesta por polling`);
       await q.click('text=Cerrar conversación'); await q.waitForSelector('.toast');
       await p.waitForSelector('#chat-pag button:has-text("Abrir una conversación nueva")', { timeout: 20000 }); ok(true, `${nombre}: el cliente ve la conversación cerrada`);
+      // 5) Asistente -> «Hablar con un asesor» sin códigos ni correo; el chat llega destacado al panel
+      const p3 = await ctx.newPage(); await p3.goto(BASE); await p3.click('.cw-burbuja'); await p3.click('#cw-t-asistente');
+      ok(await p3.locator('input[type=file]').count() === 0, `${nombre}: sin campo para subir archivos`);
+      await p3.fill('#cw-asist-q', 'quiero hablar con un asesor'); await p3.keyboard.press('Enter');
+      await p3.waitForSelector('#cw-v-asistente button:has-text("Hablar con un asesor")'); await p3.click('#cw-v-asistente button:has-text("Hablar con un asesor")');
+      ok(await p3.locator('#cw-v-asesor input').count() === 0, `${nombre}: no pide código ni correo`);
+      await p3.click('text=Sí, hablar con un asesor'); await p3.waitForSelector('#cw-v-asesor .cw-form input');
+      await p3.fill('#cw-v-asesor .cw-form input', 'Necesito ayuda con unos frenos'); await p3.keyboard.press('Enter'); await p3.waitForSelector('#cw-v-asesor .cw-m-cliente');
+      await p3.fill('#cw-v-asesor .cw-form input', 'mi código es CS-ABC123'); await p3.keyboard.press('Enter'); await p3.waitForSelector('#cw-v-asesor [role=alert]'); ok(true, `${nombre}: el chat rechaza códigos`);
+      await p3.screenshot({ path: `${sal}/carrito-${nombre}-chat-asistente.png` });
+      await q.goto(`${BASE}/equipo/#/chats`); await q.waitForSelector('.fila-lista:has-text("Desde el asistente")'); ok(true, `${nombre}: el panel muestra el chat destacado del asistente`);
       // bandeja del asesor: todas las líneas
       await q.goto(`${BASE}/equipo/#/cotizaciones`); await q.waitForSelector('#contenido table');
       ok(await q.locator('#contenido td', { hasText: '3 referencias' }).count() >= 1, `${nombre}: el panel muestra la cotización con 3 referencias`);

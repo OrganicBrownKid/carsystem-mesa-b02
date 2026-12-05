@@ -42,6 +42,14 @@ function items(lista) {
   return [...m].map(([referencia_id, cantidad]) => ({ referencia_id, cantidad }));
 }
 
+// Solo preguntas en palabras: sin codigos (de cotizacion, de catalogo o de programacion), enlaces ni marcado.
+const CODIGOS = /[<>{}`\\$]|https?:|www\.|:\/\/|\b[A-Za-z]{2,4}-(?=[A-Za-z0-9]*\d)[A-Za-z0-9]{2,}\b|\b(select|insert|drop|union|script|javascript)\b/i;
+function pregunta(v, campo, max) {
+  const t = texto(v, campo, 1, max);
+  if (CODIGOS.test(t)) throw new ErrorHttp(400, 'Escriba solo su pregunta con palabras, sin códigos, enlaces ni símbolos especiales');
+  return t;
+}
+
 function solicitud(b = {}) {
   if (b.acepta_ley1581 !== true) throw new ErrorHttp(400, 'Debe aceptar el tratamiento de datos (Ley 1581)');
   const campana = b.campana == null || b.campana === '' ? null : texto(b.campana, 'campana', 3, 30);
@@ -61,4 +69,4 @@ function solicitud(b = {}) {
 }
 const motivoCierre = (v) => opcion(v, 'motivo', cfg.motivosCierre);
 
-module.exports = { solicitud, items, texto, entero, numero, opcion, motivoCierre, TIPOS, CANALES };
+module.exports = { solicitud, items, pregunta, texto, entero, numero, opcion, motivoCierre, TIPOS, CANALES };

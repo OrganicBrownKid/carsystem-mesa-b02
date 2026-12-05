@@ -22,7 +22,7 @@
 
     const log = el('div', { class: 'cw-log', role: 'log', 'aria-live': 'polite', 'aria-relevant': 'additions', 'aria-label': 'Conversación con el asesor' });
     const msg = el('div', { 'aria-live': 'polite' });
-    const entrada = el('input', { type: 'text', id: `ca-q-${Math.random().toString(36).slice(2, 7)}`, maxlength: '1000', autocomplete: 'off', placeholder: 'Escriba su mensaje', required: true });
+    const entrada = el('input', { type: 'text', id: `ca-q-${Math.random().toString(36).slice(2, 7)}`, maxlength: '500', autocomplete: 'off', placeholder: 'Escriba su pregunta', required: true });
     const enviar = el('button', { type: 'submit', class: 'btn' }, 'Enviar');
     const form = el('form', { class: 'cw-form', novalidate: true, onsubmit: async (ev) => {
       ev.preventDefault(); vaciar(msg);
@@ -63,34 +63,37 @@
     }
     function detener() { clearTimeout(estado.timer); estado.timer = null; }
 
-    async function iniciar(email) {
+    // Pinta el chat ya abierto (sin pedir codigos ni correos al cliente).
+    function pintarChat() {
+      vaciar(cont).append(el('p', { class: 'ayuda-texto' }, 'Un asesor le responde aquí. Escriba solo su pregunta con palabras: no se admiten archivos, códigos ni enlaces.'), log, msg, form, nuevo);
+      pintarEstado(); programar();
+    }
+    async function iniciar() { // desde una cotizacion recien enviada: el codigo y el correo los trae la pagina, no los escribe el cliente
       vaciar(msg);
       try {
-        const r = await llamar('/api/conversaciones', { metodo: 'POST', cuerpo: { codigo: estado.codigo, email: email || opts.email || undefined }, pase: leerPase(estado.codigo) });
+        const r = await llamar('/api/conversaciones', { metodo: 'POST', cuerpo: { codigo: estado.codigo, email: opts.email || undefined }, pase: leerPase(estado.codigo) });
         estado.id = r.id; estado.pase = r.pase; estado.cerrada = r.estado === 'cerrada'; estado.ultimo = 0; guardarPase(estado.codigo, r.pase);
-        vaciar(log); r.mensajes.forEach(agregar);
-        vaciar(cont).append(el('p', { class: 'ayuda-texto' }, `Cotización ${estado.codigo}. Un asesor le responde aquí; no cierre esta ventana si espera una respuesta.`), log, msg, form, nuevo);
-        pintarEstado(); programar();
-      } catch (e) {
-        if (e.estado === 403) return pedirCorreo(e.message);
-        vaciar(cont).append(mensaje('error', e.message));
-      }
+        vaciar(log); r.mensajes.forEach(agregar); pintarChat();
+      } catch (e) { vaciar(cont).append(mensaje('error', e.estado === 403 ? 'No pudimos abrir el chat. Pregúntele al asistente y él le ofrecerá un asesor.' : e.message)); }
     }
-    function pedirCorreo(aviso) {
-      const correo = el('input', { type: 'email', id: `ca-e-${Math.random().toString(36).slice(2, 7)}`, autocomplete: 'email', required: true });
-      vaciar(cont).append(el('form', { novalidate: true, onsubmit: (ev) => { ev.preventDefault(); if (correo.validity.valid && correo.value) iniciar(correo.value.trim()); else { correo.focus(); } } },
-        el('p', {}, aviso || 'Para abrir el chat confirme el correo con el que pidió la cotización.'),
-        el('label', { class: 'campo', for: correo.id }, 'Correo electrónico'), correo, el('p', {}, el('button', { class: 'btn', type: 'submit' }, 'Abrir chat'))));
+    async function reanudar(pase) { // conversacion abierta desde el asistente
+      const id = Number(String(pase).split('.')[0]);
+      try {
+        const r = await llamar(`/api/conversaciones/${id}/mensajes?despues=0`, { pase });
+        estado.id = id; estado.pase = pase; estado.cerrada = r.estado === 'cerrada'; estado.ultimo = 0;
+        vaciar(log); r.mensajes.forEach(agregar); pintarChat();
+      } catch (e) { if (opts.alPerder) opts.alPerder(); else vaciar(cont).append(mensaje('error', e.message)); }
     }
-    function pedirCodigo() {
-      const cod = el('input', { type: 'text', id: `ca-c-${Math.random().toString(36).slice(2, 7)}`, maxlength: '20', autocomplete: 'off', required: true });
-      vaciar(cont).append(el('form', { novalidate: true, onsubmit: (ev) => { ev.preventDefault(); const c = cod.value.trim().toUpperCase(); if (c.length < 3) return cod.focus(); estado.codigo = c; if (leerPase(c)) iniciar(); else pedirCorreo(); } },
-        el('p', {}, 'Para hablar con un asesor necesitamos el código de su cotización (lo recibió al enviarla y en su correo).'),
-        el('label', { class: 'campo', for: cod.id }, 'Código de la cotización'), cod,
-        el('p', {}, el('button', { class: 'btn', type: 'submit' }, 'Continuar'), ' ', el('a', { class: 'btn btn-sec', href: '/tienda/mi-cotizacion.html' }, 'Ver mi lista'))));
-    }
-    if (!estado.codigo) pedirCodigo(); else if (leerPase(estado.codigo) || opts.email) iniciar(); else pedirCorreo();
+    if (opts.pase) reanudar(opts.pase); else if (estado.codigo) iniciar();
+    else vaciar(cont).append(mensaje('error', 'No hay una conversación abierta.'));
     return { detener };
   }
-  window.ChatAsesor = { montar };
+  // Abre un chat con asesor desde el asistente de IA: solo resumen del chat + lista actual; el servidor devuelve el pase.
+async function abrirDesdeAsistente(historial, carrito) {
+  const r = await llamar('/api/conversaciones/asistente', { metodo: 'POST', cuerpo: { historial, carrito } });
+  try { sessionStorage.setItem('cs_chat_asist', r.pase); } catch { /* sin almacenamiento */ }
+  return r.pase;
+}
+const paseGuardado = () => { try { return sessionStorage.getItem('cs_chat_asist') || ''; } catch { return ''; } };
+window.ChatAsesor = { montar, abrirDesdeAsistente, paseGuardado };
 })();

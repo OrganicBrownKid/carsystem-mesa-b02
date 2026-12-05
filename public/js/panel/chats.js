@@ -28,7 +28,7 @@
       if (!sel || !xs.some((x) => x.id === sel)) sel = xs[0].id;
       for (const x of xs) {
         const b = el('button', { type: 'button', class: 'fila-lista', 'aria-pressed': String(x.id === sel) },
-          el('strong', {}, x.codigo), ' · ', x.cliente, x.sin_responder ? el('span', { class: 'insignia i-alerta' }, 'Sin responder') : null,
+          el('strong', {}, x.codigo || 'Asistente'), ' · ', x.cliente || 'Cliente sin cotización', x.destacada ? el('span', { class: 'insignia i-alerta' }, 'Desde el asistente') : null, x.sin_responder ? el('span', { class: 'insignia i-alerta' }, 'Sin responder') : null,
           el('span', { class: 'sub' }, `${fecha(x.ultimo_mensaje_en)} · ${String(x.ultimo_texto || '').slice(0, 60)}`));
         b.addEventListener('click', () => { if (x.id === sel && actual === sel) return; sel = x.id; actual = null; ultimaFirma = ''; cargar(); });
         colL.append(b);
@@ -65,8 +65,8 @@
       });
       const abierta = d.estado === 'abierta';
       vaciar(colD).append(el('div', { class: 'tarjeta tarjeta-grande' },
-        el('h2', {}, `${d.codigo} · ${d.cliente}`),
-        el('dl', { class: 'datos' }, el('dt', {}, 'Cotización'), el('dd', {}, d.lineas.map((l) => `${l.cantidad} x ${l.nombre}`).join(' · ')), el('dt', {}, 'Total'), el('dd', {}, cop(d.total)),
+        el('h2', {}, d.codigo ? `${d.codigo} · ${d.cliente}` : 'Chat desde el asistente de IA'),
+        el('dl', { class: 'datos' }, el('dt', {}, 'Cotización'), el('dd', {}, d.lineas.length ? d.lineas.map((l) => `${l.cantidad} x ${l.nombre}`).join(' · ') : 'Sin cotización todavía (revise el resumen del primer mensaje)'), el('dt', {}, 'Total'), el('dd', {}, d.total == null ? '—' : cop(d.total)),
           el('dt', {}, 'Primera respuesta'), el('dd', {}, d.primera_respuesta_en ? fecha(d.primera_respuesta_en) : 'Pendiente')),
         log, abierta ? form : el('p', { class: 'suave' }, 'Conversación cerrada.')));
       d.mensajes.forEach(pintarMsg);
