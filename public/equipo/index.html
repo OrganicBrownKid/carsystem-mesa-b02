@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Equipo Carsystem — Panel</title>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1>Carsystem · Panel del equipo</h1>
+  <div class="fila"><span id="quien"></span><button id="salir" type="button" class="sec oculto">Cerrar sesión</button><a href="/">Ir al sitio de clientes</a></div>
+</div></header>
+<main>
+  <section id="login" class="card login" aria-labelledby="tl">
+    <h2 id="tl">Iniciar sesión</h2>
+    <form id="form-login" novalidate>
+      <label for="usuario">Usuario</label><input id="usuario" type="text" autocomplete="username" maxlength="40" required>
+      <label for="clave">Clave</label><input id="clave" type="password" autocomplete="current-password" maxlength="100" required>
+      <p><button class="acento" type="submit">Entrar</button></p>
+      <div id="login-msg"></div>
+    </form>
+  </section>
+  <section id="panel" class="oculto">
+    <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+    <div id="vista" aria-live="polite"></div>
+  </section>
+</main>
+<script src="/js/comun.js"></script>
+<script src="/js/equipo.js"></script>
+</body>
+</html>

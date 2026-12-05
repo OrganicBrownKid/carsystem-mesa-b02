@@ -1,0 +1,55 @@
+:root{--azul:#12254a;--azul2:#1d3a73;--acento:#e8710a;--acento-osc:#b85600;--ok:#0d7a3e;--aviso:#8a5a00;--malo:#b3261e;--fondo:#f4f6fb;--borde:#d3d9e6;--texto:#1b2333;--suave:#566078}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:var(--fondo)}
+h1,h2,h3{line-height:1.2;margin:0 0 .5rem}
+header.top{background:var(--azul);color:#fff;padding:1rem}
+header.top .in{max-width:1100px;margin:auto;display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header.top h1{font-size:1.25rem;margin:0}
+header.top a{color:#fff}
+main{max-width:1100px;margin:auto;padding:1rem}
+.card{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:1rem;margin-bottom:1rem}
+.grid{display:grid;gap:1rem}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+label{display:block;font-weight:600;margin:.6rem 0 .2rem}
+input,select,textarea,button{font:inherit}
+input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{width:100%;padding:.65rem .75rem;border:1px solid #8b95ab;border-radius:8px;background:#fff;min-height:44px}
+textarea{min-height:110px;resize:vertical}
+:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+button,.btn{display:inline-block;background:var(--azul2);color:#fff;border:0;border-radius:8px;padding:.65rem 1rem;min-height:44px;cursor:pointer;font-weight:600;text-decoration:none}
+button:hover{background:var(--azul)}
+button.acento{background:var(--acento-osc)}
+button.acento:hover{background:#8f4300}
+button.sec{background:#fff;color:var(--azul2);border:2px solid var(--azul2)}
+button.malo{background:var(--malo)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.fila{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.sp{justify-content:space-between}
+.suave{color:var(--suave)}
+.pequeno{font-size:.875rem}
+.badge{display:inline-block;padding:.1rem .6rem;border-radius:99px;font-size:.8rem;font-weight:700;border:1px solid currentColor}
+.b-ok{color:var(--ok)}.b-aviso{color:var(--aviso)}.b-malo{color:var(--malo)}.b-neutro{color:var(--suave)}
+.precio{font-size:1.4rem;font-weight:800;color:var(--azul)}
+.opciones{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.opcion{border:2px solid var(--borde);border-radius:10px;padding:.7rem;background:#fff;display:flex;gap:.6rem;align-items:flex-start;margin:0;font-weight:500;cursor:pointer}
+.opcion input{margin-top:.25rem;width:1.1rem;height:1.1rem}
+.opcion:has(input:checked){border-color:var(--azul2);background:#eaf0fc}
+.chk{display:flex;gap:.6rem;align-items:flex-start;font-weight:500}
+.chk input{width:1.2rem;height:1.2rem;margin-top:.2rem;flex:none}
+.aviso{border-left:6px solid var(--aviso);background:#fff7e6;padding:.75rem 1rem;border-radius:8px}
+.exito{border-left:6px solid var(--ok);background:#e9f7ef;padding:.75rem 1rem;border-radius:8px}
+.error{border-left:6px solid var(--malo);background:#fdecea;padding:.75rem 1rem;border-radius:8px}
+.oculto{display:none!important}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:.5rem .6rem;border-bottom:1px solid var(--borde);text-align:left;vertical-align:top}
+th{background:#eef1f8;font-size:.85rem}
+.tabla-scroll{overflow-x:auto;border:1px solid var(--borde);border-radius:10px}
+nav.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+nav.tabs button{background:#fff;color:var(--azul2);border:2px solid var(--borde)}
+nav.tabs button[aria-current=page]{background:var(--azul2);color:#fff;border-color:var(--azul2)}
+.kpi .valor{font-size:2rem;font-weight:800;color:var(--azul)}
+.kpi .meta{font-size:.875rem;color:var(--suave)}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+footer{max-width:1100px;margin:auto;padding:1rem;color:var(--suave);font-size:.85rem}
+@media (prefers-reduced-motion:no-preference){button{transition:background .15s}}
+.login{max-width:420px}

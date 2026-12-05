@@ -1,0 +1,9 @@
+Mesa: carsystem-mesa-b02
+
+Integrantes:
+- (completar nombres)
+
+URL del MVP:  (pendiente: Vercel)
+URL de la API: (pendiente: misma URL del MVP, /api)
+Repositorio:  https://github.com/OrganicBrownKid/carsystem-mesa-b02
+Arranque local: ./iniciar.sh  (Windows: iniciar.bat)
