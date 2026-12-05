@@ -13,6 +13,7 @@
         el('h1', {}, r.nombre), el('p', { class: 'suave' }, `${r.marca} · ${r.linea} · ${r.anio} · ${r.codigo}`),
         r.disponible ? el('span', { class: 'insignia i-exito' }, 'Disponible') : el('span', { class: 'insignia i-error' }, 'Agotado: un asesor le cotiza'),
         el('p', {}, r.descripcion || 'Este repuesto aún no tiene una descripción publicada.'),
+        el('p', {}, Carrito.boton(r, { etiqueta: true })),
         el('div', { id: 'form-ficha' })));
     window.TiendaFormulario(T.$('form-ficha'), r.id);
   })().catch((e) => cont.append(CS.mensaje('error', e.message)));
