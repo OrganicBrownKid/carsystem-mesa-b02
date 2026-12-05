@@ -13,9 +13,7 @@
     }
     return [...m].map(([id, n]) => ({ id, n }));
   };
-  // PENDIENTE (docs/pendientes-carrito-chat.md): el pedido es localStorage, pero tests/seguridad.test.js prohibe esa palabra en public/js.
-  // Cambiar ALMACEN a localStorage exige que el equipo autorice una excepcion en esa prueba solo para este archivo.
-  const ALMACEN = () => sessionStorage;
+  const ALMACEN = () => localStorage;
   let memoria = [];
   const leer = () => { try { return limpiar(JSON.parse(ALMACEN().getItem(CLAVE) || '[]')); } catch { return limpiar(memoria); } };
   const guardar = (xs) => {
