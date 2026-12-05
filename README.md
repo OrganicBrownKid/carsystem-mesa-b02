@@ -1,7 +1,9 @@
 # carsystem-mesa-b02
 
 Bootcamp 2 CarSystem 360 · Nivel alto: producto mínimo viable (MVP).
-API (Node + Express) y frontend servidos por **un solo proceso**, con base de datos SQLite.
+API (Node + Express) y frontend servidos por **un solo proceso**. SQLite en local, Supabase/Postgres en la nube (Vercel).
+
+**MVP en línea:** <https://carsystem-mesa-b02-bio-frame.vercel.app> · **API:** `/api` · Lista de entregables: [`docs/entregables.md`](docs/entregables.md)
 
 ## Arranque con un solo comando
 
@@ -38,7 +40,7 @@ En el **primer arranque** imprime una sola vez las claves de los usuarios de pru
 npm test
 ```
 
-11 pruebas de flujo, validación, roles, auditoría y comportamiento de la IA.
+`npm test` (SQLite, ~100 pruebas de flujo, validación, roles, auditoría, seguridad e IA) y `npm run test:pg` (mismo set sobre Postgres).
 
 ## Controles de seguridad en la API
 
@@ -73,6 +75,11 @@ docs/     api.md, despliegue.md, ia.md
 tests/    pruebas con node:test
 ```
 
-## Pendiente
+## Documentación y evidencias
 
-Ver `docs/despliegue.md` (conexión a Supabase y Vercel, claves de Gemini y Gmail).
+- `docs/seguridad.md` — 8 controles y pentest simulado · `docs/ia.md` — nota de IA · `docs/despliegue.md` — Vercel + Supabase · `docs/api.md` — endpoints · `docs/entregables.md` — checklist de entrega.
+- Usuarios de prueba por rol: se entregan solo por el formulario del profesor, nunca en el repositorio.
+
+## Aportes
+
+Ver la tabla por integrante en `docs/entregables.md` (pendiente de nombres) y el historial de commits.
