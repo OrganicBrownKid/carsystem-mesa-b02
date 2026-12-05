@@ -39,6 +39,18 @@ async function sembrar(db) {
       creadas.push({ usuario, rol, pass: fija ? '(definida en .env)' : pass });
     }
   }
+  // Administrador del equipo (rol gerencia) definido por entorno: SEED_ADMIN_USUARIO (p. ej. un correo) y SEED_ADMIN_PASSWORD.
+  // El entorno es la fuente de verdad: si la clave cambia alli, se actualiza el hash. Nunca se guarda ni se registra en claro.
+  if (cfg.seed.adminUsuario && cfg.seed.admin) {
+    if (cfg.produccion && cfg.seed.admin.length < 12) throw new Error('SEED_ADMIN_PASSWORD debe tener minimo 12 caracteres en produccion');
+    const a = await db.get('SELECT id, hash FROM usuarios WHERE usuario = ?', [cfg.seed.adminUsuario]);
+    if (!a) {
+      await db.run('INSERT INTO usuarios (usuario,nombre,rol,hash,activo,correo,creado_en) VALUES (?,?,?,?,1,?,?)',
+        [cfg.seed.adminUsuario, 'Administrador', 'gerencia', bcrypt.hashSync(cfg.seed.admin, 10), cfg.seed.adminUsuario.includes('@') ? cfg.seed.adminUsuario : null, ahora()]);
+    } else if (!bcrypt.compareSync(cfg.seed.admin, a.hash)) {
+      await db.run('UPDATE usuarios SET hash = ?, rol = ?, activo = 1 WHERE id = ?', [bcrypt.hashSync(cfg.seed.admin, 10), 'gerencia', a.id]);
+    }
+  }
   // Semillas adicionales: server/seeds/*.js exportan async (db) => void (solo deben cargar si su tabla esta vacia).
   const dirSemillas = path.join(__dirname, 'seeds');
   for (const f of require('node:fs').readdirSync(dirSemillas).filter((x) => x.endsWith('.js')).sort()) await require(path.join(dirSemillas, f))(db);

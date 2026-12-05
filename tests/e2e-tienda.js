@@ -43,7 +43,7 @@ const falla = []; const ok = (c, m) => { if (!c) { falla.push(m); console.error(
       }
       for (const ruta of ['tienda/cotizar.html', 'tienda/ayuda.html', 'tienda/mis-cotizaciones.html', 'tienda/estado.html', 'tienda/legal.html', 'baja.html?c=X']) { await p.goto(`${BASE}/${ruta}`); await p.waitForSelector('#cabecera .marca'); await sinDesborde(ruta); }
       await p.goto(`${BASE}/tienda/mis-cotizaciones.html`); ok(/Ingrese/.test(await p.locator('#zona').innerText()), `${nombre}: mis cotizaciones pide sesion`);
-      await p.goto(BASE); await p.click('text=Marcas'); ok(await p.locator('#panel-menu a').count() > 0, `${nombre}: desplegable de marcas`);
+      await p.goto(BASE); ok(await p.locator(".franja, #panel-menu").count() === 0, `${nombre}: sin barra de filtros arriba (los filtros estan en el catalogo)`);
       // Ayuda real: preguntas frecuentes y PQR
       await p.goto(`${BASE}/tienda/ayuda.html`); await p.waitForSelector('details.faq'); ok(await p.locator('details.faq').count() >= 10, `${nombre}: preguntas frecuentes de /api/ayuda/preguntas`);
       await p.fill('#p-nombre', 'Ana Pérez'); await p.fill('#p-email', `pqr-${nombre}@example.com`); await p.selectOption('#p-tipo', 'queja'); await p.fill('#p-texto', 'La pieza llegó con una rayadura visible en la caja.');

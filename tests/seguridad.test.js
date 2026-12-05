@@ -363,3 +363,17 @@ test('auditoria: login ok/fallido, OTP, precio y cambio de rol se registran sin 
   assert.ok((await db.get("SELECT usuario, fecha FROM auditoria WHERE accion='cambiar_precio'")).usuario === 'g7');
   assert.ok(g.estado === 200);
 });
+
+test('administrador semilla por entorno: entra como gerencia con su correo y se sincroniza la clave', async () => {
+  process.env.SEED_ADMIN_USUARIO = 'Admin.Prueba@Example.com'; process.env.SEED_ADMIN_PASSWORD = 'ClaveAdmin-Larga-77';
+  delete require.cache[require.resolve('../server/config')]; delete require.cache[require.resolve('../server/seed')];
+  const { abrir } = require('../server/db/sqlite'); const { sembrar } = require('../server/seed'); const bcrypt = require('bcryptjs');
+  const db = abrir(':memory:'); await sembrar(db);
+  let a = await db.get('SELECT * FROM usuarios WHERE usuario = ?', ['admin.prueba@example.com']);
+  assert.equal(a.rol, 'gerencia'); assert.ok(bcrypt.compareSync('ClaveAdmin-Larga-77', a.hash)); assert.notEqual(a.hash, 'ClaveAdmin-Larga-77');
+  process.env.SEED_ADMIN_PASSWORD = 'OtraClave-Nueva-88'; delete require.cache[require.resolve('../server/config')]; delete require.cache[require.resolve('../server/seed')];
+  await require('../server/seed').sembrar(db);
+  a = await db.get('SELECT * FROM usuarios WHERE usuario = ?', ['admin.prueba@example.com']);
+  assert.ok(bcrypt.compareSync('OtraClave-Nueva-88', a.hash));
+  db.cerrar(); delete process.env.SEED_ADMIN_USUARIO; delete process.env.SEED_ADMIN_PASSWORD;
+});

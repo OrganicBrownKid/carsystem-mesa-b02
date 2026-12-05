@@ -43,15 +43,13 @@
     const msg = el('div', { 'aria-live': 'polite' });
     const usuario = el('input', { type: 'text', id: 'li-usuario', autocomplete: 'username', required: true });
     const clave = el('input', { type: 'password', id: 'li-clave', autocomplete: 'current-password', required: true });
-    const ab = CSAntibot.campo('li-antibot');
+    const ab = CSAntibot.campo('li-antibot', { perezoso: true });
     const dlg = el('dialog', { class: 'modal', 'aria-labelledby': 'li-titulo' },
       el('form', { method: 'dialog', onsubmit: async (ev) => {
         ev.preventDefault(); vaciar(msg);
         const id = usuario.value.trim();
         try {
-          const u = id.includes('@')
-            ? await api('/api/cuenta/login', { metodo: 'POST', cuerpo: { email: id, clave: clave.value, ...ab.datos() } })
-            : await api('/api/auth/login', { metodo: 'POST', cuerpo: { usuario: id, clave: clave.value, ...ab.datos() } });
+          const u = await api('/api/auth/login', { metodo: 'POST', cuerpo: { usuario: id, clave: clave.value, ...ab.datos() } });
           if (u.requiere_otp) { location.href = '/equipo/'; return; }
           location.href = (u.rol === 'asesor' || u.rol === 'gerencia') ? '/equipo/' : location.href;
         } catch (e) { msg.append(CS.mensaje('error', e.message)); ab.recargar(); }
@@ -65,6 +63,7 @@
         el('button', { class: 'btn btn-sec', type: 'button', onclick: () => { dlg.close(); window.abrirRegistro(); } }, 'Crear cuenta'),
         el('button', { class: 'btn btn-sec', type: 'button', onclick: () => dlg.close() }, 'Cancelar'))));
     document.body.append(dlg);
+    const abrir = dlg.showModal.bind(dlg); dlg.showModal = () => { ab.recargar(); abrir(); };
     return dlg;
   }
 
@@ -73,23 +72,26 @@
     const f = (id, tipo, ac) => el('input', { type: tipo, id, autocomplete: ac, required: true });
     const nombre = f('rg-nombre', 'text', 'name'); const email = f('rg-email', 'email', 'email'); const clave = f('rg-clave', 'password', 'new-password');
     const ley = el('input', { type: 'checkbox', id: 'rg-ley' });
+    const ab = CSAntibot.campo('rg-antibot', { perezoso: true });
     const dlg = el('dialog', { class: 'modal', 'aria-labelledby': 'rg-titulo' },
       el('form', { method: 'dialog', novalidate: true, onsubmit: async (ev) => {
         ev.preventDefault(); vaciar(msg);
         if (!ley.checked) return msg.append(CS.mensaje('error', 'Para crear su cuenta debe autorizar el tratamiento de sus datos.'));
         try {
-          await api('/api/cuenta/registro', { metodo: 'POST', cuerpo: { nombre: nombre.value.trim(), email: email.value.trim(), clave: clave.value, acepta_ley1581: true } });
+          await api('/api/cuenta/registro', { metodo: 'POST', cuerpo: { nombre: nombre.value.trim(), email: email.value.trim(), clave: clave.value, acepta_ley1581: true, ...ab.datos() } });
           location.href = location.href;
-        } catch (e) { msg.append(CS.mensaje('error', e.message)); }
+        } catch (e) { msg.append(CS.mensaje('error', e.message)); ab.recargar(); }
       } },
       el('h2', { id: 'rg-titulo' }, 'Crear cuenta'),
       el('label', { class: 'campo', for: 'rg-nombre' }, 'Nombre'), nombre,
       el('label', { class: 'campo', for: 'rg-email' }, 'Correo electrónico'), email,
       el('label', { class: 'campo', for: 'rg-clave' }, 'Clave (mínimo 8, con letras y números)'), clave,
       el('div', { class: 'casilla' }, ley, el('label', { for: 'rg-ley' }, 'Autorizo el tratamiento de mis datos (Ley 1581).')),
+      ...ab.nodos,
       msg,
       el('div', { class: 'fila' }, el('button', { class: 'btn', type: 'submit' }, 'Crear cuenta'), el('button', { class: 'btn btn-sec', type: 'button', onclick: () => dlg.close() }, 'Cancelar'))));
     document.body.append(dlg);
+    const abrir = dlg.showModal.bind(dlg); dlg.showModal = () => { ab.recargar(); abrir(); };
     return dlg;
   }
 
@@ -102,33 +104,8 @@
     if (esInicio()) q.addEventListener('input', () => document.dispatchEvent(new CustomEvent('tienda:buscar', { detail: q.value })));
 
     const der = el('div', { class: 'cab-der' });
-    const franja = el('div', { class: 'franja-in' });
-    const panel = el('div', { class: 'panel-menu oculto', id: 'panel-menu' });
-    let abierto = null;
-    const cerrar = () => { panel.classList.add('oculto'); abierto?.setAttribute('aria-expanded', 'false'); abierto = null; };
-    const combos = await filtros();
-    const uniq = (xs) => [...new Set(xs)];
-    const listas = { marca: ['Marcas', uniq(combos.map((c) => c.marca))], linea: ['Líneas', uniq(combos.map((c) => c.linea))], anio: ['Años', uniq(combos.map((c) => c.anio)).sort((a, b) => b - a)] };
-    franja.append(el('a', { class: 'enlace', href: '/#catalogo', 'aria-current': esInicio() ? 'page' : null }, 'Catálogo'));
-    for (const [clave, [titulo, valores]] of Object.entries(listas)) {
-      const b = el('button', { class: 'enlace', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'panel-menu' }, `${titulo} ▾`);
-      b.addEventListener('click', () => {
-        if (abierto === b) return cerrar();
-        cerrar(); abierto = b; b.setAttribute('aria-expanded', 'true');
-        const ul = el('ul'); vaciar(panel).append(ul);
-        if (!valores.length) ul.append(el('li', { class: 'suave' }, 'Aún no hay opciones.'));
-        for (const v of valores) ul.append(el('li', {}, el('a', { class: 'enlace', href: `/?${clave}=${encodeURIComponent(v)}#catalogo`, onclick: (ev) => { ev.preventDefault(); cerrar(); ir({ [clave]: v }); } }, v)));
-        panel.classList.remove('oculto');
-      });
-      franja.append(b);
-    }
-    franja.append(el('a', { class: 'enlace', href: '/#ofertas' }, 'Ofertas'));
-    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') cerrar(); });
-    document.addEventListener('click', (ev) => { if (abierto && !raiz.contains(ev.target)) cerrar(); });
-
     raiz.className = 'cab';
-    raiz.append(el('div', { class: 'cab-fila' }, el('a', { class: 'marca', href: '/' }, 'Carsystem 360'), buscador, der),
-      el('div', { class: 'franja' }, franja), panel);
+    raiz.append(el('div', { class: 'cab-fila' }, el('a', { class: 'marca', href: '/' }, 'Carsystem 360'), buscador, der));
 
     der.append(el('a', { class: 'enlace', href: '/tienda/ayuda.html', 'aria-current': pagina.endsWith('ayuda.html') ? 'page' : null }, 'Ayuda'),
       el('a', { class: 'enlace', href: '/tienda/mis-cotizaciones.html', 'aria-current': pagina.endsWith('mis-cotizaciones.html') ? 'page' : null }, 'Mis cotizaciones'));
