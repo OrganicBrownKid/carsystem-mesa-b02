@@ -24,7 +24,8 @@ function leerToken(t) {
 }
 function cookies(req) {
   return Object.fromEntries((req.headers.cookie || '').split(';').filter(Boolean).map((c) => {
-    const i = c.indexOf('='); return [c.slice(0, i).trim(), decodeURIComponent(c.slice(i + 1).trim())];
+    const i = c.indexOf('='); let v = c.slice(i + 1).trim(); try { v = decodeURIComponent(v); } catch { v = ''; } // cookie mal codificada: se ignora, no tumba la peticion
+    return [c.slice(0, i).trim(), v];
   }));
 }
 function poner(res, u) {

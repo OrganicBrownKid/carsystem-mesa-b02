@@ -3,6 +3,7 @@ const express = require('express');
 const v = require('../validate');
 const cot = require('../services/cotizaciones');
 const cuentas = require('../services/cuentas');
+const disp = require('../services/dispositivo');
 const { limitar } = require('./_comun');
 
 module.exports = (db) => {
@@ -14,6 +15,7 @@ module.exports = (db) => {
     const out = await cot.crear(db, datos);
     // Autorizaciones SEPARADAS (datos y seguimiento) y vínculo con el cliente. Un fallo aquí no tumba la cotización ya creada.
     try { await cuentas.registrarSolicitud(db, out.codigo, datos, req.ip); } catch (e) { console.error('[consentimientos]', e); }
+    disp.recordar(req, res, out.codigo); // cookie cs_cot solo con cs_cookies=todas
     res.status(201).json(out);
   });
   r.get('/solicitudes/:codigo', async (req, res) => {

@@ -17,6 +17,7 @@ const falla = []; const ok = (c, m) => { if (!c) { falla.push(m); console.error(
   try {
     for (const [nombre, w, h] of [['escritorio', 1280, 900], ['celular', 390, 844]]) {
       const ctx = await b.newContext({ viewport: { width: w, height: h } }); const p = await ctx.newPage();
+      await ctx.addCookies([{ name: 'cs_cookies', value: 'necesarias', url: BASE }]); // elección de cookies ya hecha: el aviso no tapa el widget
       const errores = []; p.on('console', (m) => { if (m.type() === 'error' && !/status of 40[134]/.test(m.text())) errores.push(m.text()); }); p.on('pageerror', (e) => errores.push(String(e)));
       const sinDesborde = async (t) => ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${nombre}: sin desborde horizontal en ${t}`);
 
@@ -64,6 +65,7 @@ const falla = []; const ok = (c, m) => { if (!c) { falla.push(m); console.error(
       await p.waitForSelector('#chat-pag .cw-m-cliente'); ok(true, `${nombre}: el cliente escribe en el chat`);
       await p.screenshot({ path: `${sal}/carrito-${nombre}-chat-cliente.png`, fullPage: true });
       const ctx2 = await b.newContext({ viewport: { width: 1280, height: 800 } }); const q = await ctx2.newPage();
+      await ctx2.addCookies([{ name: 'cs_cookies', value: 'necesarias', url: BASE }]);
       await q.goto(`${BASE}/equipo/`); await q.fill('#usuario', 'asesor1'); await q.fill('#clave', A); await q.click('#form-login button'); await q.waitForSelector('#lateral .item');
       await q.click('#lateral a[data-ruta=chats]'); await q.waitForSelector('#contenido .fila-lista');
       await q.locator('#contenido .fila-lista', { hasText: codigo }).click(); await q.waitForSelector(`#contenido h2:has-text("${codigo}")`); await q.waitForSelector('#chat-resp');
