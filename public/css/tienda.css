@@ -67,3 +67,89 @@
   .cs .menu-usuario{right:16px}
 }
 .cs .foto img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+
+/* ==== politica-ingreso: cuadro «Ingresar» y página de la Política de datos ====
+   Colores de marca de la tienda (docs/referencia/ui-referencia-tienda.png), solo dentro de .ingreso y .politica.
+   Cuando ui-marca publique los tokens oficiales, reemplazar estas variables por los tokens. */
+.cs .ingreso,.cs .politica{--m-azul:#142C5A;--m-azul-oscuro:#0F2247;--m-verde:#18A49D;--m-verde-texto:#0E7C76;--m-menta:#E7F5F5;--m-lienzo:#F3F5F9}
+.cs .ingreso{max-width:440px;padding:24px 24px 16px}
+.cs .ingreso .ing-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.cs .ingreso h2{font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--m-azul);margin:0}
+.cs .ingreso .ing-sub{margin:4px 0 0;color:var(--texto-suave)}
+.cs .ingreso .ing-cerrar{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:-8px -10px 0 0;border:0;border-radius:var(--r-campo);background:none;color:var(--texto-suave);cursor:pointer}
+.cs .ingreso .ing-cerrar:hover{background:var(--superficie-2);color:var(--texto)}
+.cs .ingreso label.campo{margin:16px 0 6px;color:var(--texto);font-weight:500;font-size:14px}
+.cs .ingreso input[type=text],.cs .ingreso input[type=password]{min-height:44px;border-color:#D5DAE3}
+.cs .ingreso input:focus{border-color:var(--m-azul);outline:2px solid #D6DEEC}
+.cs .ingreso .ing-clave{position:relative}
+.cs .ingreso .ing-clave input{padding-right:96px}
+.cs .ingreso .ing-ver{position:absolute;top:4px;right:4px;bottom:4px;padding:0 12px;border:0;border-radius:6px;background:none;color:var(--m-azul);font:600 13px var(--fuente);cursor:pointer}
+.cs .ingreso .ing-ver:hover{background:var(--m-lienzo)}
+.cs .ingreso .ing-verif{margin-top:16px;padding:12px 14px 14px;border:1px solid var(--borde);border-radius:var(--r-tarjeta);background:var(--m-lienzo)}
+.cs .ingreso .ing-verif-t{margin:0;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--texto-suave)}
+.cs .ingreso .ing-verif label.campo{margin:4px 0 8px;font-size:15px;font-weight:600}
+.cs .ingreso .ing-verif input{background:#fff}
+.cs .ingreso .error{margin-top:12px;padding:10px 12px;border:1px solid #F4C7C3;border-left:4px solid var(--error);border-radius:var(--r-campo);background:#FEF3F2;color:var(--error)}
+.cs .ingreso .ing-entrar{width:100%;justify-content:center;min-height:48px;margin-top:20px;background:var(--m-azul);border-color:var(--m-azul);font-size:15px;font-weight:600}
+.cs .ingreso .ing-entrar:hover:not(:disabled){background:var(--m-azul-oscuro)}
+.cs .ingreso .ing-pol{margin-top:12px;padding:10px 12px;border:1px solid #CBE7E5;border-radius:var(--r-campo);background:var(--m-menta);font-size:13px;line-height:1.45}
+.cs .ingreso .ing-pol .casilla{margin:0;gap:10px}
+.cs .ingreso .ing-pol input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--m-azul)}
+.cs .ingreso .ing-pol a{color:var(--m-azul);font-weight:600}
+.cs .ingreso .ing-pol.con-error{border-color:var(--error);background:#FEF3F2}
+.cs .ingreso .ing-pol-error{margin:0;color:var(--error);font-weight:500}
+.cs .ingreso .ing-pol-error:not(:empty){margin-top:6px;padding-left:28px}
+.cs .ingreso .ing-pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-top:16px;padding-top:12px;border-top:1px solid var(--borde)}
+.cs .ingreso .ing-pie p{margin:0;color:var(--texto-suave)}
+.cs .ingreso .ing-enlace{min-height:24px;padding:0 2px;border:0;background:none;color:var(--m-azul);font:600 14px var(--fuente);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.cs .ingreso .ing-pie .btn-fantasma{margin-right:-8px}
+
+.cs .politica{margin:8px 0 24px;scroll-margin-top:88px}
+.cs .politica .pol-cab{padding:24px 28px;border-radius:var(--r-grande);background:var(--m-azul);color:#fff}
+.cs .politica .pol-empresa{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.08em;color:#BFE9E6}
+.cs .politica .pol-cab h2{max-width:780px;margin:0;font-size:22px;line-height:1.3;font-weight:700;letter-spacing:.01em;color:#fff}
+.cs .politica .pol-meta{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 0}
+.cs .politica .pol-meta div{display:flex;gap:6px}
+.cs .politica .pol-meta dt{color:#C9D3E6}
+.cs .politica .pol-meta dd{margin:0;font-weight:600}
+.cs .politica .pol-cuerpo{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;align-items:start;margin-top:24px}
+.cs .politica .pol-indice{position:sticky;top:88px;max-height:calc(100vh - 112px);overflow:auto;padding:16px 12px;border:1px solid var(--borde);border-radius:var(--r-tarjeta);background:var(--m-lienzo)}
+.cs .politica .pol-indice h3{margin:0 0 8px 6px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--texto-suave)}
+.cs .politica .pol-indice ol{margin:0;padding:0 0 0 28px}
+.cs .politica .pol-indice li{font-size:13px}
+.cs .politica .pol-indice li::marker{color:var(--m-verde-texto);font-weight:600}
+.cs .politica .pol-indice .pol-indice-extra{list-style:none;margin:6px 0 0 -22px;padding-top:6px;border-top:1px solid var(--borde)}
+.cs .politica .pol-indice a{display:block;padding:4px 6px;border-radius:6px;color:var(--texto);text-decoration:none;line-height:1.35}
+.cs .politica .pol-indice a:hover{background:#fff;color:var(--m-azul);text-decoration:underline}
+.cs .politica .pol-texto{max-width:780px}
+.cs .politica .pol-sec{padding:20px 0;border-top:1px solid var(--borde);scroll-margin-top:88px}
+.cs .politica .pol-sec:first-child{padding-top:0;border-top:0}
+.cs .politica .pol-sec h3{margin:0 0 10px;font-size:15px;font-weight:700;letter-spacing:.02em;color:var(--m-azul)}
+.cs .politica .pol-texto p,.cs .politica .pol-texto ul{margin:0 0 10px;font-size:15px;line-height:1.65}
+.cs .politica .pol-texto ul{padding-left:22px}
+.cs .politica .pol-texto li{margin:2px 0}
+.cs .politica .pol-texto li::marker{color:var(--m-verde)}
+.cs .politica .pol-grupos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;list-style:none;padding:0!important}
+.cs .politica .pol-grupos>li{margin:0;padding:12px 14px;border:1px solid var(--borde);border-radius:var(--r-tarjeta);background:#fff}
+.cs .politica .pol-grupos>li>strong{display:block;margin-bottom:4px;color:var(--m-azul)}
+.cs .politica .pol-grupos ul{margin:0;font-size:14px;line-height:1.55}
+.cs .politica .pol-contacto{display:flex;flex-direction:column;gap:2px;margin:4px 0 14px;padding:14px 16px;border-left:4px solid var(--m-verde);border-radius:var(--r-campo);background:var(--m-menta);font-style:normal;font-size:15px;line-height:1.6}
+.cs .politica .pol-contacto strong{color:var(--m-azul)}
+.cs .politica .pol-contacto a{color:var(--m-azul);font-weight:600;overflow-wrap:anywhere}
+.cs .politica .pol-plazos{list-style:none;padding:0!important;display:flex;flex-wrap:wrap;gap:8px}
+.cs .politica .pol-plazos li{margin:0;padding:6px 12px;border:1px solid var(--borde);border-radius:99px;background:#fff;font-size:14px}
+.cs .politica .pol-clausula blockquote{margin:0;padding:16px 20px;border:1px solid var(--borde);border-radius:var(--r-tarjeta);background:var(--m-lienzo)}
+.cs .politica .pol-clausula blockquote p{margin:0;font-style:italic}
+.cs .politica .pol-nota{margin-top:8px;padding:16px;border:1px dashed #C9CFDA;border-radius:var(--r-tarjeta)}
+.cs .politica .pol-nota h3{margin:0 0 6px;font-size:14px}
+.cs .politica .pol-texto .pol-nota p{margin:0;font-size:14px;color:var(--texto-suave)}
+.cs .politica .pol-texto .pol-arriba{margin:16px 0 0;font-size:14px}
+.cs .politica .pol-arriba a{color:var(--m-azul)}
+@media (max-width:900px){.cs .politica .pol-cuerpo{grid-template-columns:1fr;gap:16px}.cs .politica .pol-indice{position:static;max-height:none}}
+@media (max-width:640px){
+  .cs .ingreso{padding:20px 18px 12px}
+  .cs .politica,.cs .politica .pol-sec{scroll-margin-top:208px}
+  .cs .politica .pol-cab{padding:20px}
+  .cs .politica .pol-cab h2{font-size:18px}
+}
+/* ==== fin politica-ingreso ==== */

@@ -7,6 +7,7 @@
     pieza: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="8"/>',
     reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     visto: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+    cerrar: '<path d="M6 6l12 12M18 6 6 18"/>',
   };
   // Los iconos son constantes propias (no datos), se arman con DOMParser sin tocar innerHTML.
   const icono = (nombre, tam = 18) => {
@@ -38,32 +39,68 @@
     else location.href = `/?${u}#catalogo`;
   };
 
+  // Política de tratamiento de datos vigente (/tienda/legal.html#politica). Si cambia, subir también la versión en server/routes/politica.js.
+  const POLITICA = '1.0';
+  const enlacePolitica = (texto) => el('a', { href: '/tienda/legal.html#politica', target: '_blank', rel: 'noopener' }, texto, el('span', { class: 'visually-hidden' }, ' (se abre en una pestaña nueva)'));
+  // Registra la aceptación después de ingresar. Nunca bloquea el ingreso: si falla o tarda, se sigue.
+  const registrarPolitica = () => Promise.race([
+    api('/api/politica/aceptar', { metodo: 'POST', cuerpo: { version: POLITICA } }).catch(() => null),
+    new Promise((r) => setTimeout(r, 4000)),
+  ]);
+
   // Un solo cuadro: con correo (tiene @) entra el cliente; con usuario, el equipo. También permite crear la cuenta.
+  // Para ingresar hay que marcar la casilla de la Política de tratamiento de datos personales.
   function dialogoIngreso() {
     const msg = el('div', { 'aria-live': 'polite' });
-    const usuario = el('input', { type: 'text', id: 'li-usuario', autocomplete: 'username', required: true });
+    const usuario = el('input', { type: 'text', id: 'li-usuario', autocomplete: 'username', required: true, autofocus: true });
     const clave = el('input', { type: 'password', id: 'li-clave', autocomplete: 'current-password', required: true });
+    const verTxt = el('span', {}, 'Mostrar');
+    const verClave = (mostrar) => { clave.type = mostrar ? 'text' : 'password'; verTxt.textContent = mostrar ? 'Ocultar' : 'Mostrar'; };
+    const ver = el('button', { class: 'ing-ver', type: 'button', 'aria-controls': 'li-clave', onclick: () => { verClave(clave.type === 'password'); clave.focus(); } },
+      verTxt, el('span', { class: 'visually-hidden' }, ' clave'));
     const ab = CSAntibot.campo('li-antibot', { perezoso: true });
-    const dlg = el('dialog', { class: 'modal', 'aria-labelledby': 'li-titulo' },
+    const acepta = el('input', { type: 'checkbox', id: 'li-politica', 'aria-required': 'true', 'aria-describedby': 'li-politica-error' });
+    const errPol = el('p', { id: 'li-politica-error', class: 'ing-pol-error' });
+    const cajaPol = el('div', { class: 'ing-pol' },
+      el('div', { class: 'casilla' }, acepta, el('label', { for: 'li-politica' }, 'He leído y acepto la ', enlacePolitica('Política de tratamiento de datos personales'))),
+      errPol);
+    const marcarPolitica = (error) => {
+      if (error) acepta.setAttribute('aria-invalid', 'true'); else acepta.removeAttribute('aria-invalid');
+      errPol.textContent = error ? 'Para ingresar debe aceptar la Política de tratamiento de datos personales.' : '';
+      cajaPol.classList.toggle('con-error', error);
+    };
+    acepta.addEventListener('change', () => { if (acepta.checked) marcarPolitica(false); });
+    const enviar = el('button', { class: 'btn ing-entrar', type: 'submit' }, 'Ingresar');
+    const dlg = el('dialog', { class: 'modal ingreso', 'aria-labelledby': 'li-titulo', 'aria-describedby': 'li-sub' },
       el('form', { method: 'dialog', onsubmit: async (ev) => {
         ev.preventDefault(); vaciar(msg);
+        if (!acepta.checked) { marcarPolitica(true); acepta.focus(); return; }
         const id = usuario.value.trim();
+        enviar.disabled = true; enviar.textContent = 'Ingresando…';
         try {
           const u = await api('/api/auth/login', { metodo: 'POST', cuerpo: { usuario: id, clave: clave.value, ...ab.datos() } });
           if (u.requiere_otp) { location.href = '/equipo/'; return; }
-          location.href = (u.rol === 'asesor' || u.rol === 'gerencia') ? '/equipo/' : location.href;
-        } catch (e) { msg.append(CS.mensaje('error', e.message)); ab.recargar(); }
+          await registrarPolitica();
+          if (u.rol === 'asesor' || u.rol === 'gerencia') location.href = '/equipo/'; else location.reload();
+        } catch (e) {
+          msg.append(CS.mensaje('error', e.message)); ab.recargar();
+          enviar.disabled = false; enviar.textContent = 'Ingresar';
+        }
       } },
-      el('h2', { id: 'li-titulo' }, 'Ingresar'),
+      el('div', { class: 'ing-cab' },
+        el('div', {}, el('h2', { id: 'li-titulo' }, 'Ingresar'), el('p', { id: 'li-sub', class: 'ing-sub' }, 'Consulte sus cotizaciones y administre su cuenta.')),
+        el('button', { class: 'ing-cerrar', type: 'button', 'aria-label': 'Cerrar', onclick: () => dlg.close() }, icono('cerrar', 20))),
       el('label', { class: 'campo', for: 'li-usuario' }, 'Correo electrónico o usuario'), usuario,
-      el('label', { class: 'campo', for: 'li-clave' }, 'Clave'), clave,
-      ab.nodos,
+      el('label', { class: 'campo', for: 'li-clave' }, 'Clave'), el('div', { class: 'ing-clave' }, clave, ver),
+      el('div', { class: 'ing-verif', role: 'group', 'aria-labelledby': 'li-verif-t' }, el('p', { id: 'li-verif-t', class: 'ing-verif-t' }, 'Verificación de seguridad'), ab.nodos),
       msg,
-      el('div', { class: 'fila' }, el('button', { class: 'btn', type: 'submit' }, 'Ingresar'),
-        el('button', { class: 'btn btn-sec', type: 'button', onclick: () => { dlg.close(); window.abrirRegistro(); } }, 'Crear cuenta'),
-        el('button', { class: 'btn btn-sec', type: 'button', onclick: () => dlg.close() }, 'Cancelar'))));
+      enviar,
+      cajaPol,
+      el('div', { class: 'ing-pie' },
+        el('p', {}, '¿No tiene cuenta? ', el('button', { class: 'ing-enlace', type: 'button', onclick: () => { dlg.close(); window.abrirRegistro(); } }, 'Crear cuenta')),
+        el('button', { class: 'btn btn-fantasma', type: 'button', onclick: () => dlg.close() }, 'Cancelar'))));
     document.body.append(dlg);
-    const abrir = dlg.showModal.bind(dlg); dlg.showModal = () => { ab.recargar(); abrir(); };
+    const abrir = dlg.showModal.bind(dlg); dlg.showModal = () => { ab.recargar(); marcarPolitica(false); verClave(false); abrir(); };
     return dlg;
   }
 
@@ -86,7 +123,7 @@
       el('label', { class: 'campo', for: 'rg-nombre' }, 'Nombre'), nombre,
       el('label', { class: 'campo', for: 'rg-email' }, 'Correo electrónico'), email,
       el('label', { class: 'campo', for: 'rg-clave' }, 'Clave (mínimo 8, con letras y números)'), clave,
-      el('div', { class: 'casilla' }, ley, el('label', { for: 'rg-ley' }, 'Autorizo el tratamiento de mis datos (Ley 1581).')),
+      el('div', { class: 'casilla' }, ley, el('label', { for: 'rg-ley' }, 'Autorizo el tratamiento de mis datos (Ley 1581). ', enlacePolitica('Ver política'))),
       ...ab.nodos,
       msg,
       el('div', { class: 'fila' }, el('button', { class: 'btn', type: 'submit' }, 'Crear cuenta'), el('button', { class: 'btn btn-sec', type: 'button', onclick: () => dlg.close() }, 'Cancelar'))));
