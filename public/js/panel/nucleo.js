@@ -82,7 +82,7 @@ window.PANEL = (() => {
     const s = estado.sesion; const lat = vaciar($('lateral'));
     const item = ([id, nombre]) => el('a', { class: 'item', href: `#/${id}`, 'data-ruta': id, 'aria-current': estado.ruta === id ? 'page' : null },
       icono(id), el('span', { class: 'texto' }, nombre), estado.contadores[id] ? el('span', { class: 'contador' }, estado.contadores[id]) : null);
-    lat.append(el('div', { class: 'nombre' }, el('img', { class: 'logo', src: '/img/logo-carsystem.png', alt: 'Carsystem', width: '120', height: '78' }), el('span', { class: 'nombre-sub' }, 'Panel del equipo')), ...MENU_ASESOR.map(item));
+    lat.append(el('div', { class: 'nombre' }, 'Carsystem 360'), ...MENU_ASESOR.map(item));
     if (s.rol === 'gerencia') lat.append(el('div', { class: 'grupo' }, 'GERENCIA'), ...MENU_GERENCIA.map(item));
     lat.append(el('div', { class: 'abajo' },
       el('div', { class: 'aviso-lat' }, 'Prueba del jurado: el plazo de seguimiento puede bajarse a 2 minutos en Administración.'),
