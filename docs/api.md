@@ -47,3 +47,40 @@ Precio = base → regla por `tipo_cliente` → regla por `segmento` → oferta v
 
 Todos los cambios quedan en `auditoria`. Al cerrar una cotización como ganada se inserta un `movimientos_inventario` (`tipo: venta`, `cantidad` negativa) en la misma transacción.
 Carga de datos: `node scripts/cargar-csv.js <referencias|campanas> archivo.csv [--db ruta]` (columnas por nombre; el mapeo de alias está en `server/services/cargaCsv.js`).
+
+## cuentas-pqr-ia
+Rama `claude/cuentas-pqr-ia`. Rol nuevo `cliente` (la sesión usa la misma cookie; las rutas del equipo devuelven 403 a un cliente). `GET /api/auth/me` devuelve `{usuario, nombre, rol}`. IA y correo en modo simulado por defecto.
+
+### Cuenta del cliente
+| Ruta | Descripción |
+|---|---|
+| `POST /api/cuenta/registro` | `{nombre, email, clave (8+, letras y números), telefono?, tipo_cliente?, acepta_ley1581: true}` → 201 y abre sesión. 409 si el correo ya tiene cuenta |
+| `POST /api/cuenta/login` | `{email, clave}` → `{usuario, nombre, rol:'cliente'}` (10 intentos por 15 min) |
+| `POST /api/auth/logout` | Cierra sesión (existente) |
+| `GET/PUT /api/mi-cuenta` | Mis datos; PUT acepta `nombre, telefono, tipo_cliente` |
+| `GET /api/mis-cotizaciones` | Solo las del cliente. Cada una: `codigo, referencia, marca, linea, anio, cantidad, estado (en_revision\|respondida\|vencida\|ganada\|perdida), creada_en, vigencia_hasta, precio_unitario, total` (precio `null` si sigue en revisión) |
+| `GET /api/mis-cotizaciones/:codigo` | Lo anterior + `linea_de_tiempo: [{evento: solicitada\|respondida\|cerrada, fecha, origen?, resultado?}]`. 404 si no es suya |
+| `GET /api/mis-consentimientos` | `{vigentes: [{tipo: datos\|seguimiento, aceptado, fecha, fecha_baja}], historial}` |
+| `POST /api/mis-consentimientos/:tipo/retirar` | `:tipo` = `datos` o `seguimiento`. Retirar seguimiento detiene los recordatorios; retirar datos retira también el seguimiento. Devuelve el mismo JSON que el GET |
+| `GET /api/mis-pqr` | PQR del cliente con su respuesta |
+
+Al crear una cotización (`POST /api/solicitudes`) se vincula al cliente (por correo) y se guardan **dos** consentimientos separados: `datos` (obligatorio, `acepta_ley1581`) y `seguimiento` (`acepta_seguimiento`, sin marcar por defecto).
+
+### Ayuda y PQR
+| Ruta | Rol | Descripción |
+|---|---|---|
+| `GET /api/ayuda/preguntas` | público | `[{id, pregunta, respuesta}]` activas de la base de conocimiento (12 sembradas) |
+| `POST /api/pqr` | público | `{nombre, email, tipo: peticion\|queja\|reclamo\|sugerencia, texto (10-1000), acepta_ley1581: true}` → 201 `{numero, mensaje}`. Entra siempre, con o sin IA |
+| `GET /api/pqr?estado=pendiente\|respondida\|todas` | asesor | Bandeja, urgentes primero: `id, tipo, nombre, texto, urgencia_ia, razon_ia, estado, creada_en` |
+| `GET /api/pqr/:id` | asesor | Detalle con `borrador_ia` e `ia_fuente` (`mock\|gemini\|gemini_descartado\|sin_ia`) |
+| `POST /api/pqr/:id/responder` | asesor | `{mensaje?}` — si se omite se usa el borrador. `{{nombre}}` se reemplaza; envía correo |
+
+### Contenidos e IA (solo gerencia, salvo `/ayuda/preguntas`)
+| Ruta | Descripción |
+|---|---|
+| `GET/POST /api/conocimiento` · `PUT/DELETE /api/conocimiento/:id` | Base de conocimiento `{pregunta, respuesta, activa}`. La respuesta no admite cifras de dinero |
+| `GET/POST /api/prompts` · `GET /api/prompts/:id` | Versiones: `{texto, casos_prueba: [8 × {nombre, tipo, texto, urgencia} o {…, ataque: true}]}`; cada POST crea la versión siguiente (inactiva) |
+| `POST /api/prompts/:id/activar` | Deja esa versión como la única activa |
+| `POST /api/prompts/:id/probar` | Corre sus ocho casos y devuelve `{version, aciertos, total, detalle}` |
+
+La cotización sin existencias guarda además `urgencia`, `razon_ia`, `borrador` e `ia_fuente`. Medición de la IA: `docs/ia.md` (`node scripts/medir-ia.js`).
