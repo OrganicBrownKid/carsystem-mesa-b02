@@ -23,6 +23,7 @@ window.TiendaFormulario = async (cont, refId) => {
   }
   const ley = el('input', { type: 'checkbox', id: 'c-ley' });
   const seg = el('input', { type: 'checkbox', id: 'c-seg' });
+  const ab = CSAntibot.campo('c-antibot');
   const msg = el('div', { 'aria-live': 'polite' });
   const enviar = el('button', { class: 'btn', type: 'submit' }, 'Solicitar cotización');
   const form = el('form', { novalidate: true },
@@ -33,7 +34,7 @@ window.TiendaFormulario = async (cont, refId) => {
     el('div', { class: 'dos' }, el('div', {}, campo('c-cant', 'Cantidad', cant))),
     el('div', { class: 'casilla' }, ley, el('label', { for: 'c-ley' }, 'Autorizo el tratamiento de mis datos (Ley 1581). ', el('a', { href: '/tienda/legal.html#politica', target: '_blank', rel: 'noopener' }, 'Ver política'), ' (obligatoria)')),
     el('div', { class: 'casilla' }, seg, el('label', { for: 'c-seg' }, 'Acepto recibir hasta dos recordatorios sobre esta cotización. ', el('a', { href: '/tienda/legal.html#politica', target: '_blank', rel: 'noopener' }, 'Ver política'), ' (opcional)')),
-    msg, el('p', {}, enviar));
+    ab.nodos, msg, el('p', {}, enviar));
   cont.append(form);
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault(); vaciar(msg);
@@ -51,10 +52,10 @@ window.TiendaFormulario = async (cont, refId) => {
       const r = await api('/api/solicitudes', { metodo: 'POST', cuerpo: {
         nombre: nombre.value.trim(), email: email.value.trim(), telefono: tel.value.trim() || undefined, tipo_cliente: tipo.value, canal: canal.value,
         campana: campana || undefined, referencia_id: Number(ref.value), cantidad: Number(cant.value),
-        acepta_ley1581: true, acepta_seguimiento: seg.checked } });
+        acepta_ley1581: true, acepta_seguimiento: seg.checked, ...ab.datos() } });
       vaciar(cont).append(resultado(r));
       cont.querySelector('h2').focus();
-    } catch (e) { msg.append(mensaje('error', e.message)); enviar.disabled = false; }
+    } catch (e) { msg.append(mensaje('error', e.message)); enviar.disabled = false; ab.recargar(); }
   });
   function resultado(r) {
     const auto = r.estado === 'respondida_auto';

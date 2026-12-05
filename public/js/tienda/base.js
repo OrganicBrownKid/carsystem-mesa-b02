@@ -42,17 +42,20 @@
     const msg = el('div', { 'aria-live': 'polite' });
     const usuario = el('input', { type: 'text', id: 'li-usuario', autocomplete: 'username', required: true });
     const clave = el('input', { type: 'password', id: 'li-clave', autocomplete: 'current-password', required: true });
+    const ab = CSAntibot.campo('li-antibot');
     const dlg = el('dialog', { class: 'modal', 'aria-labelledby': 'li-titulo' },
       el('form', { method: 'dialog', onsubmit: async (ev) => {
         ev.preventDefault(); vaciar(msg);
         try {
-          const u = await api('/api/auth/login', { metodo: 'POST', cuerpo: { usuario: usuario.value.trim(), clave: clave.value } });
+          const u = await api('/api/auth/login', { metodo: 'POST', cuerpo: { usuario: usuario.value.trim(), clave: clave.value, ...ab.datos() } });
+          if (u.requiere_otp) { location.href = '/equipo/'; return; }
           location.href = (u.rol === 'asesor' || u.rol === 'gerencia') ? '/equipo/' : location.href;
-        } catch (e) { msg.append(CS.mensaje('error', e.message)); }
+        } catch (e) { msg.append(CS.mensaje('error', e.message)); ab.recargar(); }
       } },
       el('h2', { id: 'li-titulo' }, 'Ingresar'),
       el('label', { class: 'campo', for: 'li-usuario' }, 'Usuario'), usuario,
       el('label', { class: 'campo', for: 'li-clave' }, 'Clave'), clave,
+      ab.nodos,
       msg,
       el('div', { class: "fila" }, el('button', { class: 'btn', type: 'submit' }, 'Ingresar'),
         el('button', { class: 'btn btn-sec', type: 'button', onclick: () => dlg.close() }, 'Cancelar'))));
