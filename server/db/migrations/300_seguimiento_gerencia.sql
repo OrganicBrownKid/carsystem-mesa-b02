@@ -11,7 +11,7 @@ ALTER TABLE campanas ADD COLUMN canal TEXT;
 ALTER TABLE campanas ADD COLUMN umbral_roas REAL;
 ALTER TABLE campanas ADD COLUMN costo_max_venta REAL;
 ALTER TABLE campanas ADD COLUMN ultima_alerta_en TEXT;
-ALTER TABLE usuarios ADD COLUMN activo INTEGER NOT NULL DEFAULT 1;
+-- (la columna usuarios.activo la crea la migracion 200 al reconstruir la tabla)
 CREATE TABLE IF NOT EXISTS alertas_roas (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   campana TEXT NOT NULL,
