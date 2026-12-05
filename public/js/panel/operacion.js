@@ -173,7 +173,7 @@
 
   vistas.cotizaciones = { titulo: 'Cotizaciones', fn: async (cont, ctx) => {
     const lista = await todas(); const f = { estado: '', canal: '', tipo: '', q: '' }; let pagina = 0;
-    if (ctx.parametro) { const c = lista.find((x) => x.id === Number(ctx.parametro)); if (c) return detalle(cont, c); }
+    if (ctx.parametro) { const c = lista.find((x) => x.id === Number(ctx.parametro)); if (c) return detalle(cont, c, P.ventas ? await P.ventas.deCotizacion(c.id) : null); }
     const filtradas = () => lista.filter((c) => (!f.estado || c.estado === f.estado) && (!f.canal || c.canal === f.canal) && (!f.tipo || c.tipo_cliente === f.tipo)
       && (!f.q || [c.codigo, c.nombre, c.email, refTxt(c)].some((x) => String(x || '').toLowerCase().includes(f.q))));
 
@@ -251,20 +251,34 @@
         el('div', { class: 'paginas' }, ant, el('span', { class: 'suave' }, `Página ${pagina + 1} de ${paginas}`), sig), tam));
     }
     pinta();
-    function detalle(c0, c) {
+    function detalle(c0, c, venta) {
       // Línea de tiempo con las horas exactas (alimentan el indicador de tiempo de respuesta) y resumen al lado.
+      // Con venta: aceptada → pago → despacho (el pago cierra la cotización como ganada).
       const paso = (nombre, iso, extra) => el('li', { class: iso ? 'hecho' : null }, el('span', { class: 'paso' }, nombre), el('span', { class: 'cuando' }, iso ? fecha(iso) : 'Pendiente'), extra ? el('span', { class: 'cuando' }, extra) : null);
       const RES = { ganada: 'Ganada', perdida: 'Perdida' };
       const cierre = c.cerrada_en ? `${RES[c.cierre_resultado] || c.cierre_resultado} · ${MOTIVOS[c.cierre_motivo] || c.cierre_motivo}` : null;
       const quien = c.respondida_en ? (c.atendida_por ? `Por ${c.atendida_por}` : 'Respuesta automática') : null;
+      const VIA = (P.ventas && P.ventas.VIA) || {};
+      const pasos = [paso('Solicitada', c.creada_en), paso('Respondida', c.respondida_en, quien)];
+      if (venta) pasos.push(paso('Aceptada por el cliente', venta.aceptada_en, VIA[venta.aceptada_via] || null),
+        paso('Pago confirmado', venta.pago_confirmado_en, venta.pago_metodo ? `${venta.pago_metodo}${venta.pago_referencia ? ` · Ref. ${venta.pago_referencia}` : ''}${cierre ? ` · Cotización cerrada: ${cierre}` : ''}` : null),
+        paso('Despachada', venta.despachado_en, venta.transportadora ? `${venta.transportadora}${venta.guia ? ` · Guía ${venta.guia}` : ''}` : null));
+      else if (c.estado !== 'cerrada') pasos.push(paso('Aceptada por el cliente', null));
+      if (!venta) pasos.push(paso('Cerrada', c.cerrada_en, cierre)); // con venta, el cierre (ganada) va en el paso del pago
+      const respondida = c.estado === 'respondida_auto' || c.estado === 'respondida_asesor';
+      const acciones = el('div', { class: 'acciones-cab' },
+        venta ? el('a', { class: 'btn btn-sec', href: '#/ventas' }, icono('ventas'), 'Ver en Ventas') : null,
+        !venta && respondida && P.ventas ? el('button', { type: 'button', class: 'btn btn-sec', onclick: () => P.ventas.registrarAceptacion(c, () => { location.hash = '#/ventas'; }) }, icono('check'), 'Registrar aceptación') : null,
+        c.estado !== 'cerrada' && !venta ? el('button', { type: 'button', class: 'btn', onclick: () => cerrarCotizacion(c, () => { location.hash = '#/cotizaciones'; P.recargar(); }) }, 'Cerrar cotización') : null);
       vaciar(c0).append(el('a', { class: 'volver', href: '#/cotizaciones' }, icono('atras'), 'Volver a la lista'),
-        encabezado(`${c.codigo} · ${refTxt(c)}`, `${c.nombre} · ${TIPOS[c.tipo_cliente]}`, c.estado !== 'cerrada' ? el('button', { type: 'button', class: 'btn', onclick: () => cerrarCotizacion(c, () => { location.hash = '#/cotizaciones'; P.recargar(); }) }, 'Cerrar cotización') : null),
+        encabezado(`${c.codigo} · ${refTxt(c)}`, `${c.nombre} · ${TIPOS[c.tipo_cliente]}`, acciones.childElementCount ? acciones : null),
         el('div', { class: 'detalle-grid seccion' },
-          el('div', { class: 'tarjeta tarjeta-grande' }, el('div', { class: 'fila' }, el('h2', {}, 'Línea de tiempo'), insEstado(c.estado)),
-            el('ol', { class: 'linea-tiempo' }, paso('Solicitada', c.creada_en), paso('Respondida', c.respondida_en, quien), paso('Cerrada', c.cerrada_en, cierre))),
+          el('div', { class: 'tarjeta tarjeta-grande tarjeta-tiempo' }, el('div', { class: 'fila' }, el('h2', {}, 'Línea de tiempo'), insEstado(c.estado)),
+            el('ol', { class: `linea-tiempo${pasos.length > 3 ? ' largo' : ''}` }, pasos)),
           el('div', { class: 'tarjeta tarjeta-grande' }, el('h2', {}, 'Resumen'),
             el('dl', { class: 'datos' }, dato('Cliente', c.email ? `${c.nombre} (${c.email})` : c.nombre), dato('Canal', `${CANALES[c.canal] || c.canal || '—'}${c.campana ? ' · ' + c.campana : ''}`), dato(multi(c) ? 'Referencias' : 'Cantidad', cantTxt(c)),
-              dato('Total', cop(c.total)), dato('Vigente hasta', dia(c.vigencia_hasta)), dato('Seguimientos', `${c.seguimientos || 0} de 2`)))));
+              dato('Total', cop(c.total)), dato('Vigente hasta', dia(c.vigencia_hasta)), dato('Seguimientos', `${c.seguimientos || 0} de 2`),
+              venta && venta.aceptada_evidencia ? dato('Evidencia de la aceptación', venta.aceptada_evidencia) : null))));
     }
   } };
 

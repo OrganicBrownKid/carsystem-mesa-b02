@@ -28,6 +28,7 @@ window.PANEL = (() => {
     orden: 'M8 9l4-4 4 4M8 15l4 4 4-4', sube: 'M8 14l4-4 4 4', baja: 'M8 10l4 4 4-4',
     web: 'M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18',
     telefono: 'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2', tienda: 'M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6',
+    ventas: 'M3 4h2l2.4 10.5h10.8L20.5 7H6.2M9.5 19.5a1 1 0 100-2 1 1 0 000 2zM17 19.5a1 1 0 100-2 1 1 0 000 2z', correo: 'M3 6h18v12H3zM3 6l9 7 9-7',
   };
   const icono = (n) => {
     const s = document.createElementNS(NS, 'svg');
@@ -37,7 +38,7 @@ window.PANEL = (() => {
     const p = document.createElementNS(NS, 'path'); p.setAttribute('d', ICONOS[n] || ICONOS.vacio); s.append(p); return s;
   };
 
-  const MENU_ASESOR = [['inicio', 'Inicio'], ['bandeja', 'Bandeja'], ['cotizaciones', 'Cotizaciones'], ['chats', 'Chats'], ['seguimiento', 'Seguimiento'], ['clientes', 'Clientes'], ['inventario', 'Inventario']];
+  const MENU_ASESOR = [['inicio', 'Inicio'], ['bandeja', 'Bandeja'], ['cotizaciones', 'Cotizaciones'], ['ventas', 'Ventas'], ['chats', 'Chats'], ['seguimiento', 'Seguimiento'], ['clientes', 'Clientes'], ['inventario', 'Inventario']];
   const MENU_GERENCIA = [['tablero', 'Tablero'], ['precios', 'Precios y reglas'], ['ajustes', 'Inventario (ajustes)'], ['campanas', 'Campañas'], ['cartera', 'Cartera RFM'], ['contenidos', 'Contenidos e IA'], ['admin', 'Administración']];
   const vistas = {}; // id -> { titulo, gerencia, fn(cont, ctx) }
   const estado = { sesion: null, motivos: [], contadores: {}, ruta: 'inicio' };
@@ -81,6 +82,10 @@ window.PANEL = (() => {
       estado.contadores = { bandeja: l.filter((c) => c.estado === 'pendiente_asesor').length, cotizaciones: l.length };
     } catch (e) { if (e.estado === 401) mostrarLogin(); }
     try { estado.contadores.chats = (await api('/api/chats')).filter((x) => x.sin_responder).length; } catch { estado.contadores.chats = 0; }
+    try { // ventas por atender: esperando pago y pagadas por despachar
+      const v = await api('/api/ventas?estado=todas'); estado.porDespachar = v.filter((x) => x.estado === 'pagada').length;
+      estado.contadores.ventas = estado.porDespachar + v.filter((x) => x.estado === 'esperando_pago').length;
+    } catch { estado.contadores.ventas = 0; estado.porDespachar = 0; }
   };
   async function entrar(sesion) {
     if (sesion.rol === 'cliente') { location.replace('/'); return; }
@@ -94,7 +99,7 @@ window.PANEL = (() => {
   }
   const ROL = (s) => (s.rol === 'gerencia' ? 'Gerencia' : 'Asesor');
   const inicial = (s) => (s.nombre || s.usuario || '?').trim().slice(0, 1).toUpperCase();
-  const CONTADOR = { bandeja: ['pendientes', true], chats: ['sin responder', true], cotizaciones: ['abiertas', false] }; // [texto para lector de pantalla, pide atención]
+  const CONTADOR = { bandeja: ['pendientes', true], chats: ['sin responder', true], cotizaciones: ['abiertas', false], ventas: ['por atender', false] }; // [texto para lector de pantalla, pide atención]
   function pintarLateral() {
     const s = estado.sesion; const lat = $('lateral'); const navAntes = lat.querySelector('.nav-lat'); const y = navAntes ? navAntes.scrollTop : 0;
     const item = ([id, nombre]) => {
@@ -123,6 +128,8 @@ window.PANEL = (() => {
     const avisos = []; const n = estado.contadores.bandeja || 0; const ch = estado.contadores.chats || 0;
     if (n) avisos.push(['#/bandeja', 'bandeja', `${n} cotización${n === 1 ? '' : 'es'} esperando respuesta en la bandeja`]);
     if (ch) avisos.push(['#/chats', 'chats', `${ch} chat${ch === 1 ? '' : 's'} con clientes esperando respuesta`]);
+    const pd = estado.porDespachar || 0;
+    if (pd) avisos.push(['#/ventas', 'ventas', `${pd} venta${pd === 1 ? '' : 's'} pagada${pd === 1 ? '' : 's'} por despachar`]);
     vaciar($('m-avisos')).append(el('p', { class: 'menu-titulo' }, 'Avisos'),
       ...(avisos.length ? avisos.map(([h, ic, t]) => el('a', { href: h, onclick: () => cerrarMenus() }, icono(ic), t)) : [el('p', { class: 'suave' }, 'No tiene avisos nuevos.')]));
     $('punto').classList.toggle('oculto', !avisos.length);
@@ -189,6 +196,7 @@ window.PANEL = (() => {
       const m = modal('Documentación', el('div', {}, el('p', {}, 'Guía rápida del panel:'), el('ul', {},
         el('li', {}, 'Bandeja: revise el borrador de IA, edítelo si es necesario y confirme el envío. El precio lo calcula la regla de precios y no se edita.'),
         el('li', {}, 'Cotizaciones: cierre cada una como ganada o perdida con su motivo.'),
+        el('li', {}, 'Ventas: cuando el cliente acepta (botón o respuesta al correo), recibe los métodos de pago. Confirme el pago al verlo en la cuenta y luego despache con la guía.'),
         el('li', {}, 'Seguimiento: máximo dos recordatorios, solo si el cliente lo autorizó y no pidió la baja.'),
         el('li', {}, 'Los cambios de precios, existencias y campañas quedan en la auditoría.'))), [el('button', { class: 'btn', type: 'button', onclick: () => m.cerrar() }, 'Entendido')]);
     });

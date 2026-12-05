@@ -529,6 +529,79 @@ body.cs.panel{
 .cs .chat-cerrada{text-align:center}
 .cs .chat-cerrada .suave{margin:4px 0}
 
+/* Ventas: lo que el cliente aceptó. Pestañas por etapa y filas anchas que se reacomodan (consultas de contenedor). */
+.cs .ventas-buzon .aviso{margin:0 0 16px}
+.cs .ventas-buzon .aviso .btn{margin-left:auto}
+.cs .ventas-revisado{display:flex;align-items:center;gap:8px;margin:-6px 0 16px;font-size:13px}
+.cs .ventas-revisado svg{flex:none;width:16px;height:16px}
+.cs .seccion-corta{margin-bottom:24px}
+.cs .ventas-barra{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin-bottom:14px}
+.cs .ventas-tabs .segmento{padding:0 16px;white-space:nowrap}
+.cs .ventas-barra .crece{flex:0 1 340px}
+.cs .ventas-barra input{width:100%}
+.cs .ventas-lista{display:flex;flex-direction:column;gap:10px;container-type:inline-size}
+.cs .venta-item{background:#fff;border:1px solid var(--borde);border-radius:var(--r-tarjeta);box-shadow:var(--p-sombra);transition:border-color .15s}
+.cs .venta-item:hover{border-color:#C3CAD6}
+.cs .venta-fila{display:grid;grid-template-columns:minmax(190px,1.2fr) minmax(170px,1.3fr) 130px minmax(180px,1fr) minmax(190px,1.1fr) auto;grid-template-areas:"cli prod monto via est acc";align-items:center;gap:12px 20px;padding:14px 16px}
+.cs .venta-fila > div{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.cs .v-cli{grid-area:cli}.cs .v-prod{grid-area:prod}.cs .v-monto{grid-area:monto}.cs .v-via{grid-area:via}.cs .v-est{grid-area:est}.cs .v-acc{grid-area:acc}
+.cs .venta-fila .v-cli,.cs .venta-fila .v-via{flex-direction:row;align-items:center;gap:10px}
+.cs .v-cli-txt,.cs .v-via-txt{display:flex;flex-direction:column;min-width:0;gap:2px}
+.cs .venta-fila strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--texto)}
+.cs .venta-fila .sub{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--texto-suave)}
+.cs.panel .v-cli .codigo{font:600 12.5px var(--p-mono);color:var(--p-marca);text-underline-offset:3px}
+.cs .v-monto strong{font-size:15px;font-weight:700;color:var(--p-marca)}
+.cs .v-via-txt > span:first-child{font-size:13.5px;color:var(--texto)}
+.cs .v-est .t{font-size:13.5px;font-weight:500;color:var(--texto)}
+.cs .v-est.espera .t{color:var(--alerta)}
+.cs .venta-fila .v-acc{flex-direction:row;align-items:center;justify-content:flex-end;gap:8px}
+.cs .venta-pasos{list-style:none;display:flex;align-items:center;margin:0 0 2px;padding:0}
+.cs .venta-pasos li{position:relative;width:10px;height:10px;box-sizing:border-box;border-radius:50%;border:2px solid #C9D1DC;background:#fff}
+.cs .venta-pasos li + li{margin-left:22px}
+.cs .venta-pasos li + li::before{content:"";position:absolute;top:50%;right:calc(100% + 2px);width:22px;height:2px;margin-top:-1px;background:var(--borde)}
+.cs .venta-pasos li.hecho{border-color:var(--p-acento);background:var(--p-acento)}
+.cs .venta-pasos li.hecho + li.hecho::before{background:var(--p-acento)}
+@container (max-width:1180px){
+  .cs .venta-fila{grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(120px,.7fr) auto;grid-template-areas:"cli prod monto acc" "via est est acc";align-items:start}
+  .cs .venta-fila .v-acc{align-self:center}
+}
+@container (max-width:640px){
+  .cs .venta-fila{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"cli monto" "prod prod" "via via" "est est" "acc acc";gap:10px}
+  .cs .venta-fila .v-monto{align-items:flex-end}
+  .cs .venta-fila .v-acc{justify-content:flex-start;border-top:1px solid var(--p-linea);padding-top:10px}
+  .cs .venta-fila .v-acc .btn:not(.icono){flex:1}
+}
+/* Modales de la venta y métodos de pago */
+.cs .venta-modal{display:flex;flex-direction:column;gap:12px}
+.cs .venta-modal p{margin:0}
+.cs .venta-modal .aviso{margin:4px 0 0;align-items:flex-start;flex-wrap:nowrap}
+.cs .venta-modal .aviso svg{flex:none;margin-top:2px}
+.cs .venta-modal .campo-caja input,.cs .venta-modal .campo-caja select,.cs .venta-modal .campo-caja textarea{width:100%}
+.cs .venta-modal .form-rejilla{gap:12px 16px}
+.cs .venta-resumen{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 14px;border-radius:var(--r-campo);background:var(--superficie-2)}
+.cs .venta-resumen strong{font-size:18px;color:var(--p-marca)}
+.cs .venta-lineas{list-style:none;margin:0;padding:0;border:1px solid var(--borde);border-radius:var(--r-campo)}
+.cs .venta-lineas li{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;font-size:14px}
+.cs .venta-lineas li + li{border-top:1px solid var(--p-linea)}
+.cs.panel .modal.modal-ancho{max-width:640px}
+.cs .metodos{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.cs .metodo{width:100%;box-sizing:border-box;margin:0;padding:14px;border:1px solid var(--borde);border-radius:var(--r-campo);background:#fff}
+.cs .metodo.inactivo{opacity:.7}
+.cs .metodo strong{display:flex;align-items:center;gap:8px}
+.cs .metodo p{margin:4px 0 0;font-size:14px;white-space:pre-line}
+.cs .metodo-cab{display:flex;align-items:flex-end;gap:8px}
+.cs .metodo-cab .campo-caja{flex:1}
+.cs .metodo .campo-caja input,.cs .metodo .campo-caja textarea{width:100%}
+.cs .metodos-vacio{width:100%;box-sizing:border-box;margin:0;padding:16px;border:1px dashed #C9D1DC;border-radius:var(--r-campo);color:var(--texto-suave)}
+/* Línea de tiempo con la venta: los pasos que haya, en columnas; vertical si la tarjeta es angosta */
+.cs .linea-tiempo{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.cs .tarjeta-tiempo{container-type:inline-size}
+@container (max-width:640px){
+  .cs .linea-tiempo.largo{grid-auto-flow:row;grid-auto-columns:auto;gap:16px}
+  .cs .linea-tiempo.largo li{padding:0 0 0 30px}
+  .cs .linea-tiempo.largo li::after{top:24px;bottom:-14px;left:8px;right:auto;width:2px;height:auto}
+}
+
 /* ---------- 8. Movimiento ---------- */
 @media (prefers-reduced-motion:no-preference){
   .cs.panel .esqueleto{animation:brillo 1.4s ease infinite}
@@ -575,7 +648,7 @@ body.cs.panel{
   .cs .buscador{margin:0}
   .cs .menu{position:fixed;top:64px;left:12px;right:12px;min-width:0}
   .cs .opciones{grid-template-columns:1fr}
-  .cs .linea-tiempo{grid-template-columns:1fr;gap:16px}
+  .cs .linea-tiempo{grid-template-columns:1fr;grid-auto-flow:row;gap:16px}
   .cs .linea-tiempo li{padding:0 0 0 30px}
   .cs .linea-tiempo li::after{top:24px;bottom:-14px;left:8px;right:auto;width:2px;height:auto}
   .cs .datos{grid-template-columns:1fr;gap:2px}
@@ -598,5 +671,13 @@ body.cs.panel{
   .cs .acciones-cab .select-ic{flex:1 1 100%;width:auto}
   .cs .acciones-cab{justify-content:flex-start}
   .cs .login-caja{padding:24px}
+  .cs .ventas-barra .crece{flex:1 1 100%}
+  .cs .ventas-tabs{width:100%}
+  .cs .ventas-tabs .segmento{padding:4px 6px;min-height:44px;white-space:normal;font-size:13px;line-height:1.25}
+  .cs .cuadricula.ventas-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .cs.panel .ventas-kpis .kpi{padding:14px;gap:4px}
+  .cs.panel .ventas-kpis .kpi .valor{font-size:21px}
+  .cs .ventas-kpis .kpi-ic{display:none}
+  .cs .ventas-buzon .aviso .btn{margin-left:0;width:100%}
   .cs.panel .tarjeta-grande{padding:20px}
 }
