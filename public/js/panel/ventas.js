@@ -39,8 +39,8 @@
     const { metodos } = await metodosPago(); const activos = metodos.filter((m) => m.activo !== false && m.activo !== 0);
     const metodo = activos.length
       ? el('select', { id: 'p-metodo', required: true }, el('option', { value: '' }, 'Seleccione el método'), activos.map((m) => el('option', { value: m.nombre }, m.nombre)), el('option', { value: 'Otro' }, 'Otro'))
-      : el('input', { id: 'p-metodo', type: 'text', maxlength: '60', required: true, placeholder: 'Ej.: transferencia bancaria' });
-    const ref = el('input', { id: 'p-ref', type: 'text', maxlength: '80', autocomplete: 'off', placeholder: 'Número de comprobante o de la transacción' });
+      : el('input', { id: 'p-metodo', type: 'text', maxlength: '80', required: true, placeholder: 'Ej.: transferencia bancaria' });
+    const ref = el('input', { id: 'p-ref', type: 'text', maxlength: '120', autocomplete: 'off', placeholder: 'Número de comprobante o de la transacción' });
     const nota = el('textarea', { id: 'p-nota', rows: '3', maxlength: '300' }); const msg = el('div', { class: 'espacio' });
     const ok = el('button', { type: 'button', class: 'btn' }, icono('check'), 'Confirmar pago'); const can = el('button', { type: 'button', class: 'btn btn-sec' }, 'Cancelar');
     const m = modal(`Confirmar el pago de ${v.codigo}`, el('div', { class: 'venta-modal' },
@@ -59,7 +59,7 @@
 
   function despachar(v, alTerminar) {
     const lista = el('datalist', { id: 'd-transportadoras' }, ['Servientrega', 'Coordinadora', 'Interrapidísimo', 'Envía', 'TCC', 'Mensajero propio'].map((t) => el('option', { value: t })));
-    const trans = el('input', { id: 'd-trans', type: 'text', maxlength: '60', list: 'd-transportadoras', required: true, autocomplete: 'off' });
+    const trans = el('input', { id: 'd-trans', type: 'text', maxlength: '80', list: 'd-transportadoras', required: true, autocomplete: 'off' });
     const guia = el('input', { id: 'd-guia', type: 'text', maxlength: '60', required: true, autocomplete: 'off' });
     const msg = el('div', { class: 'espacio' });
     const ls = lineasDe(v);
@@ -91,7 +91,7 @@
       filas.forEach((f, i) => {
         if (!esGerencia) return caja.append(el('div', { class: `metodo${f.activo ? '' : ' inactivo'}` }, el('strong', {}, f.nombre, f.activo ? null : el('span', { class: 'insignia' }, 'Inactivo')), el('p', {}, f.detalle)));
         const n = el('input', { id: `mp-n-${i}`, type: 'text', maxlength: '60', value: f.nombre, placeholder: 'Ej.: Transferencia a cuenta de ahorros' });
-        const d = el('textarea', { id: `mp-d-${i}`, rows: '3', maxlength: '400', placeholder: 'Banco, tipo y número de cuenta, titular y NIT. O el enlace de pago.' }); d.value = f.detalle;
+        const d = el('textarea', { id: `mp-d-${i}`, rows: '3', maxlength: '300', placeholder: 'Banco, tipo y número de cuenta, titular y NIT. O el enlace de pago.' }); d.value = f.detalle;
         const a = el('input', { id: `mp-a-${i}`, type: 'checkbox', checked: f.activo });
         const quitar = el('button', { type: 'button', class: 'btn btn-sec icono', 'aria-label': `Quitar el método ${i + 1}` }, icono('cerrar'));
         n.addEventListener('input', () => { f.nombre = n.value; }); d.addEventListener('input', () => { f.detalle = d.value; }); a.addEventListener('change', () => { f.activo = a.checked; });
@@ -126,13 +126,21 @@
       el('p', { class: 'aviso' }, icono('alerta'), el('span', {}, 'El cliente recibe un correo con los métodos de pago y la venta queda «Esperando pago».')), msg), [can, ok]);
     can.addEventListener('click', m.cerrar); nota.focus();
     ok.addEventListener('click', async () => {
-      vaciar(msg); if (nota.value.trim().length < 5) { nota.classList.add('campo-error'); return error(msg, new Error('Cuente brevemente cómo aceptó el cliente.')); }
+      vaciar(msg); if (nota.value.trim().length < 3) { nota.classList.add('campo-error'); return error(msg, new Error('Cuente brevemente cómo aceptó el cliente.')); }
       ok.disabled = true;
       try { await api(`/api/ventas/${c.id}/aceptar`, { metodo: 'POST', cuerpo: { nota: nota.value.trim() } }); m.cerrar(); toast(`Aceptación de ${c.codigo} registrada. El cliente recibió los métodos de pago.`); alTerminar(); }
       catch (e) { ok.disabled = false; error(msg, e); }
     });
   }
 
+  // Resultado del análisis de una respuesta de correo (el mismo del lector de Gmail).
+  const RESULTADO = {
+    aceptada: 'el cliente aceptó. Le enviamos los métodos de pago.', ya_aceptada: 'ya estaba aceptada; no se repite el correo.',
+    rechazo: 'el cliente dijo que no acepta. No se registró nada.', sin_acepto: 'la respuesta no dice «acepto». No se registró nada.',
+    sin_codigo: 'no se encontró el código de la cotización.', codigo_desconocido: 'ese código no existe.',
+    remitente_distinto: 'el correo no viene de la dirección del cliente.', no_aceptable: 'la cotización no se puede aceptar (pendiente, cerrada o vencida).',
+    autenticacion_fallida: 'el correo no pasó la verificación del remitente.', repetido: 'ese mensaje ya se había procesado.',
+  };
   // Simulación (solo con MAIL_MODE=log): hace de cuenta que el cliente respondió el correo, para probar la lectura del buzón.
   function simularRespuesta(alTerminar) {
     const cands = (estado.cotizaciones || []).filter((c) => c.estado === 'respondida_auto' || c.estado === 'respondida_asesor');
@@ -150,7 +158,7 @@
       vaciar(msg); ok.disabled = true;
       try {
         const r = await api('/api/ventas/simular-respuesta', { metodo: 'POST', cuerpo: { codigo: cod.value.trim(), texto: txt.value } });
-        m.cerrar(); toast(r && r.mensaje ? r.mensaje : (r && (r.aceptada || r.resultado === 'aceptada') ? 'Respuesta procesada: el cliente aceptó.' : `Respuesta procesada${r && r.resultado ? `: ${r.resultado}` : ''}.`)); alTerminar();
+        m.cerrar(); toast(`${r.codigo || cod.value}: ${RESULTADO[r.resultado] || 'respuesta procesada.'}`); alTerminar();
       } catch (e) { ok.disabled = false; error(msg, e); }
     });
   }
