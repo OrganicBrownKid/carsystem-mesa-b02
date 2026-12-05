@@ -17,6 +17,7 @@ const falla = []; const ok = (c, m) => { if (!c) { falla.push(m); console.error(
   try {
     for (const [nombre, w, h] of [['escritorio', 1280, 900], ['celular', 390, 844]]) {
       const ctx = await b.newContext({ viewport: { width: w, height: h } }); const p = await ctx.newPage();
+      await ctx.addCookies([{ name: 'cs_cookies', value: 'necesarias', url: BASE }]); // elección de cookies ya hecha: el aviso no tapa el widget
       const errores = []; p.on('console', (m) => { if (m.type() === 'error' && !/status of 40[134]/.test(m.text())) errores.push(m.text()); }); p.on('pageerror', (e) => errores.push(String(e)));
       const sinDesborde = async (t) => ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${nombre}: sin desborde horizontal en ${t}`);
 
@@ -31,7 +32,7 @@ const falla = []; const ok = (c, m) => { if (!c) { falla.push(m); console.error(
       await sinDesborde('portada con widget'); await p.screenshot({ path: `${sal}/carrito-${nombre}-portada.png` });
 
       // 2) Widget: lista, controles de cantidad y asistente
-      await p.click('.cw-burbuja'); await p.waitForSelector('#cw-panel:not(.oculto)');
+      await p.click('.rs-principal'); await p.click('.rs-chat'); await p.waitForSelector('#cw-panel:not(.oculto)'); await p.click('#cw-t-lista');
       await p.waitForSelector('#cw-v-lista li'); ok(await p.locator('#cw-v-lista li').count() === 2, `${nombre}: widget lista 2 referencias`);
       await p.click('#cw-v-lista li:first-child button[aria-label^="Agregar una unidad"]');
       await p.waitForFunction(() => document.querySelector('#cab-carrito .cab-n').textContent === '4'); ok(true, `${nombre}: subir cantidad desde el widget`);
@@ -64,6 +65,7 @@ const falla = []; const ok = (c, m) => { if (!c) { falla.push(m); console.error(
       await p.waitForSelector('#chat-pag .cw-m-cliente'); ok(true, `${nombre}: el cliente escribe en el chat`);
       await p.screenshot({ path: `${sal}/carrito-${nombre}-chat-cliente.png`, fullPage: true });
       const ctx2 = await b.newContext({ viewport: { width: 1280, height: 800 } }); const q = await ctx2.newPage();
+      await ctx2.addCookies([{ name: 'cs_cookies', value: 'necesarias', url: BASE }]);
       await q.goto(`${BASE}/equipo/`); await q.fill('#usuario', 'asesor1'); await q.fill('#clave', A); await q.click('#form-login button'); await q.waitForSelector('#lateral .item');
       await q.click('#lateral a[data-ruta=chats]'); await q.waitForSelector('#contenido .fila-lista');
       await q.locator('#contenido .fila-lista', { hasText: codigo }).click(); await q.waitForSelector(`#contenido h2:has-text("${codigo}")`); await q.waitForSelector('#chat-resp');
@@ -74,7 +76,7 @@ const falla = []; const ok = (c, m) => { if (!c) { falla.push(m); console.error(
       await q.click('text=Cerrar conversación'); await q.waitForSelector('.toast');
       await p.waitForSelector('#chat-pag button:has-text("Abrir una conversación nueva")', { timeout: 20000 }); ok(true, `${nombre}: el cliente ve la conversación cerrada`);
       // 5) Asistente -> «Hablar con un asesor» sin códigos ni correo; el chat llega destacado al panel
-      const p3 = await ctx.newPage(); await p3.goto(BASE); await p3.click('.cw-burbuja'); await p3.click('#cw-t-asistente');
+      const p3 = await ctx.newPage(); await p3.goto(BASE); await p3.click('.rs-principal'); await p3.click('.rs-chat'); await p3.click('#cw-t-asistente');
       ok(await p3.locator('input[type=file]').count() === 0, `${nombre}: sin campo para subir archivos`);
       await p3.fill('#cw-asist-q', 'quiero hablar con un asesor'); await p3.keyboard.press('Enter');
       await p3.waitForSelector('#cw-v-asistente button:has-text("Hablar con un asesor")'); await p3.click('#cw-v-asistente button:has-text("Hablar con un asesor")');

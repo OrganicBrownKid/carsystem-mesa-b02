@@ -1,0 +1,9 @@
+/* Aviso de cookies: franja al pie, no bloquea la página. Solo variables de tokens.css. */
+.ck{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--e3) var(--e6);
+  padding:var(--e4) clamp(16px,2vw,40px);background:var(--blanco);color:var(--tinta);border-top:2px solid var(--turquesa-boton);box-shadow:var(--sombra-3);font-size:var(--fs-cuerpo)}
+.ck-texto{flex:1 1 420px;margin:0;line-height:1.5}
+.ck-texto a{color:var(--turquesa-texto);font-weight:600;text-decoration:underline}
+.ck-acciones{display:flex;flex-wrap:wrap;gap:var(--e2);flex:none}
+.ck-btn{min-height:44px}
+.ck a:focus-visible,.ck button:focus-visible{outline:none;box-shadow:var(--foco)}
+@media (max-width:520px){.ck-acciones{width:100%}.ck-btn{flex:1 1 140px}}

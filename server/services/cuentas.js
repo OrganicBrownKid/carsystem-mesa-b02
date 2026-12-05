@@ -121,6 +121,19 @@ async function misCotizaciones(db, cliente) {
 }
 async function detalle(db, cliente, codigo) {
   const c = await db.get(`${SELECT} WHERE c.codigo = ? AND c.cliente_id = ?`, [codigo, cliente.id]);
+  return armarDetalle(db, c);
+}
+// Cotizaciones del dispositivo: solo los codigos que ya validó la cookie firmada (services/dispositivo.js). Misma forma que misCotizaciones.
+async function porCodigos(db, codigos) {
+  if (!codigos.length) return [];
+  const filas = await db.all(`${SELECT} WHERE c.codigo IN (${codigos.map(() => '?').join(',')})`, codigos);
+  filas.sort((a, b) => codigos.indexOf(a.codigo) - codigos.indexOf(b.codigo));
+  return Promise.all(filas.map(async (c) => ({ ...vista(c), lineas: await lineasVista(db, c) })));
+}
+async function detallePorCodigo(db, codigo) {
+  return armarDetalle(db, await db.get(`${SELECT} WHERE c.codigo = ?`, [codigo]));
+}
+async function armarDetalle(db, c) {
   if (!c) throw new ErrorHttp(404, 'Cotización no encontrada');
   const linea = [{ evento: 'solicitada', fecha: c.creada_en }];
   if (c.respondida_en) linea.push({ evento: 'respondida', fecha: c.respondida_en, origen: c.respuesta_auto ? 'automatica' : 'asesor' });
@@ -153,4 +166,4 @@ async function retirar(db, cliente, tipo, ip) {
   return consentimientos(db, cliente);
 }
 
-module.exports = { correo, registrar, iniciarSesion, clienteActual, perfil, actualizarPerfil, asegurarCliente, registrarSolicitud, misCotizaciones, detalle, consentimientos, retirar };
+module.exports = { correo, registrar, iniciarSesion, clienteActual, perfil, actualizarPerfil, asegurarCliente, registrarSolicitud, misCotizaciones, detalle, porCodigos, detallePorCodigo, consentimientos, retirar };

@@ -144,3 +144,15 @@ Cotización con varias referencias, asistente de IA y chat con el asesor. Migrac
 | `POST /api/chats/:id/cerrar` | asesor, gerencia | Cierra la conversación. Auditoría `cerrar_chat` |
 
 `GET /api/cotizaciones` y `/api/mis-cotizaciones[/:codigo]` incluyen `lineas`. Al cerrar como ganada se descuentan las existencias **por línea** en una sola transacción (si una línea no alcanza: 409 y no se descuenta nada). `tiempo de primera respuesta` de los chats queda en `conversaciones.primera_respuesta_en` (no se integró al tablero para no tocar sus indicadores).
+
+## claude/cotizaciones-dispositivo (cotizaciones de este dispositivo, sin sesión)
+Cookie firmada `cs_cot` (HttpOnly, SameSite=Strict, Secure en producción, 90 días) con hasta 20 códigos de cotización, la más reciente primero; nunca nombres, correos ni precios. **Solo existe con el consentimiento `cs_cookies=todas`** (cookie legible que fija el aviso de la tienda). Sin consentimiento o con cookie alterada, las rutas responden como si no hubiera nada. No se usa la IP. Para clientes con sesión sigue valiendo `GET /api/mis-cotizaciones` (por cuenta); no se mezclan.
+
+| Método y ruta | Descripción |
+|---|---|
+| `POST /api/solicitudes` | (existente) Si llega `cs_cookies=todas`, responde además `Set-Cookie: cs_cot=…` con el código nuevo al frente. Con `necesarias` o sin elección no crea ni actualiza `cs_cot` (y borra una vieja si existe); el resto no cambia |
+| `GET /api/mis-cotizaciones-dispositivo` | Misma forma que `GET /api/mis-cotizaciones` (`codigo, referencia, marca, linea, anio, cantidad, estado, creada_en, vigencia_hasta, precio_unitario, total, lineas[]`), solo con los códigos de la cookie válida y en su orden. `[]` si no hay cookie, consentimiento o firma válida |
+| `GET /api/mis-cotizaciones-dispositivo/:codigo` | Detalle con `linea_de_tiempo`, igual que `/api/mis-cotizaciones/:codigo`. **404** si el código no está en la cookie (o no hay consentimiento) |
+| `DELETE /api/mis-cotizaciones-dispositivo` | «Olvidar este dispositivo»: `Set-Cookie: cs_cot=; Max-Age=0`. Responde `{ok:true}`. Pasa por la verificación de origen (CSRF) y queda en auditoría (`olvidar_dispositivo`, solo el número de códigos) |
+
+Límites: GET 60/10 min, DELETE 20/10 min por IP. No requieren anti-bot. Las cotizaciones no se borran: siguen consultables por código (`GET /api/solicitudes/:codigo`) y por correo.

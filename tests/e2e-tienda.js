@@ -14,7 +14,7 @@ const falla = []; const ok = (c, m) => { if (!c) { falla.push(m); console.error(
   const b = await chromium.launch();
   try {
     for (const [nombre, w, h] of [['escritorio', 1280, 900], ['celular', 390, 844]]) {
-      const ctx = await b.newContext({ viewport: { width: w, height: h } }); const p = await ctx.newPage();
+      const ctx = await b.newContext({ viewport: { width: w, height: h } }); await ctx.addCookies([{ name: 'cs_cookies', value: 'necesarias', url: BASE }]); const p = await ctx.newPage();
       const errores = []; p.on('console', (m) => { if (m.type() === 'error' && !/status of 40[134]|status of 404/.test(m.text())) errores.push(m.text()); }); p.on('pageerror', (e) => errores.push(String(e)));
       const sinDesborde = async (t) => ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${nombre}: sin desborde horizontal en ${t}`);
       await p.goto(`${BASE}/?c=wa-cmp01`); await p.waitForSelector('.prod');
@@ -63,6 +63,20 @@ const falla = []; const ok = (c, m) => { if (!c) { falla.push(m); console.error(
       ok(/Solicitada/.test(await p.locator('.linea-tiempo').first().innerText()), `${nombre}: mis cotizaciones con línea de tiempo`); await sinDesborde('mis cotizaciones');
       await p.goto(`${BASE}/tienda/cuenta.html`); await p.waitForSelector('#zona .fila button:has-text("Retirar")'); await sinDesborde('cuenta');
       await p.locator('#zona .fila button:has-text("Retirar")').last().click(); await p.waitForFunction(() => document.querySelectorAll('#zona .fila .insignia').length >= 1); ok(true, `${nombre}: retirar autorización desde Mi cuenta`);
+      // Botón de redes sociales: abre/cierra, 4 redes + chat, enlaces seguros, Escape devuelve el foco
+      await p.goto(`${BASE}/`); await p.waitForSelector('.rs-principal');
+      ok(await p.locator('.cw-burbuja').isHidden(), `${nombre}: burbuja vieja oculta`);
+      ok(await p.locator('.rs-item:visible').count() === 0, `${nombre}: menú de redes cerrado al inicio`);
+      await p.click('.rs-principal'); ok(await p.getAttribute('.rs-principal', 'aria-expanded') === 'true', `${nombre}: menú de redes abierto`);
+      ok(await p.locator('.rs-item:visible').count() === 5 && await p.locator('a.rs-item:visible').count() === 4, `${nombre}: 4 redes + chat`);
+      for (const a of await p.locator('a.rs-item').all()) { ok(await a.getAttribute('target') === '_blank' && /noopener/.test(await a.getAttribute('rel')) && /\S/.test(await a.getAttribute('aria-label')), `${nombre}: enlace seguro ${await a.getAttribute('aria-label')}`); }
+      if (nombre === 'celular') { const c = await p.locator('.rs-item').first().boundingBox(); ok(c.width >= 44 && c.height >= 44, `${nombre}: items de redes ≥ 44 px`); await sinDesborde('menú de redes'); }
+      await p.screenshot({ path: `${sal}/redes-${nombre}-abierto.png` });
+      await p.keyboard.press('Escape'); ok(await p.locator('.rs-item:visible').count() === 0, `${nombre}: Escape cierra`);
+      ok(await p.evaluate(() => document.activeElement.classList.contains('rs-principal')), `${nombre}: foco vuelve al botón principal`);
+      await p.click('.rs-principal'); await p.mouse.click(5, 300); ok(await p.locator('.rs-item:visible').count() === 0, `${nombre}: clic fuera cierra`);
+      await p.click('.rs-principal'); await p.click('.rs-chat'); await p.waitForSelector('#cw-panel:not(.oculto)'); ok(true, `${nombre}: «Chat con el asistente» abre el widget`);
+      await p.click('.cw-cerrar');
       // Un cliente que entra al panel vuelve a la tienda
       await p.goto(`${BASE}/equipo/`); await p.waitForURL(`${BASE}/`); ok(true, `${nombre}: cliente en el panel va a /`);
       ok(errores.length === 0, `${nombre}: consola sin errores ${errores.join('|')}`);
