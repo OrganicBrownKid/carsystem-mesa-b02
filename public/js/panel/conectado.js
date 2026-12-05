@@ -5,7 +5,10 @@
   const { cop, fecha, vaciar, TIPOS } = CS;
   const err = (e) => el('div', { class: 'aviso-error', role: 'alert' }, e.message);
   const conMsg = (fn) => async (msg) => { vaciar(msg); try { await fn(); } catch (e) { msg.append(err(e)); } };
-  const campo = (id, et, ctl) => [el('label', { class: 'campo', for: id }, et), ctl];
+  // Campo con su etiqueta; dentro de .form-rejilla los textos largos ocupan toda la fila.
+  const campo = (id, et, ctl) => el('div', { class: `campo-caja${ctl.tagName === 'TEXTAREA' ? ' completo' : ''}` }, el('label', { class: 'campo', for: id }, et), ctl);
+  const rejilla = (...xs) => el('div', { class: 'form-rejilla' }, ...xs);
+  const json = (v) => (v == null ? '' : el('code', { class: 'json' }, JSON.stringify(v)));
   const SEG = { campeon: 'Campeón', leal: 'Leal', nuevo: 'Nuevo', en_riesgo: 'En riesgo', dormido: 'Dormido', ocasional: 'Ocasional' };
   const extender = (id, fn) => { const o = vistas[id].fn; vistas[id].fn = async (c, x) => { await o(c, x); try { await fn(c, x); } catch (e) { c.append(err(e)); } }; };
 
@@ -13,7 +16,7 @@
   vistas.cartera = { titulo: 'Cartera RFM', gerencia: true, fn: async (cont) => {
     cont.append(encabezado('Cartera RFM', 'Clientes por recencia, frecuencia y valor (compras ganadas).'));
     const r = await api('/api/rfm');
-    if (!r.clientes.length) return cont.append(vacio('Aún no hay ventas ganadas para segmentar.'));
+    if (!r.clientes.length) return cont.append(vacio('Aún no hay ventas ganadas para segmentar.', 'cartera'));
     cont.append(el('div', { class: 'cuadricula seccion' }, r.segmentos.map((s) => el('div', { class: 'kpi' }, el('div', { class: 'ref' }, SEG[s.segmento] || s.segmento), el('div', { class: 'valor' }, s.clientes), el('div', { class: 'ref' }, cop(s.valor)), el('div', { class: 'ref' }, s.regla)))),
       el('h2', { class: 'seccion' }, 'Clientes'), tabla(['Cliente', 'Correo', 'Segmento', 'Recencia (días)', 'Compras', 'Valor'], r.clientes.map((c) => [c.nombre, c.email, SEG[c.segmento] || c.segmento, c.recencia_dias, c.frecuencia, cop(c.valor)]), [3, 4, 5]));
   } };
@@ -25,7 +28,7 @@
     // Base de conocimiento
     const base = await api('/api/conocimiento');
     const pre = el('input', { type: 'text', id: 'k-pre', maxlength: '200' }); const res = el('textarea', { id: 'k-res', rows: '3', maxlength: '1000' });
-    const nueva = el('button', { type: 'button', class: 'btn' }, 'Agregar');
+    const nueva = el('button', { type: 'button', class: 'btn btn-sec' }, 'Agregar entrada');
     nueva.addEventListener('click', () => conMsg(async () => { await api('/api/conocimiento', { metodo: 'POST', cuerpo: { pregunta: pre.value, respuesta: res.value } }); toast('Entrada agregada'); P.recargar(); })(msg));
     const filas = base.map((k) => {
       const q = el('input', { type: 'text', value: k.pregunta, maxlength: '200', 'aria-label': `Pregunta ${k.id}` }); const a = el('textarea', { rows: '2', maxlength: '1000', 'aria-label': `Respuesta ${k.id}` }); a.value = k.respuesta;
@@ -36,7 +39,7 @@
       return [q, a, ac, el('div', { class: 'acciones' }, g, d)];
     });
     cont.append(el('h2', { class: 'seccion' }, 'Base de conocimiento'), tabla(['Pregunta', 'Respuesta', 'Activa', ''], filas),
-      el('div', { class: 'tarjeta' }, el('h3', {}, 'Nueva entrada'), campo('k-pre', 'Pregunta', pre), campo('k-res', 'Respuesta (sin cifras de dinero)', res), el('div', { class: 'acciones' }, nueva)));
+      el('div', { class: 'tarjeta' }, el('h3', {}, 'Nueva entrada'), rejilla(campo('k-pre', 'Pregunta', pre), campo('k-res', 'Respuesta (sin cifras de dinero)', res)), el('div', { class: 'acciones' }, nueva)));
     // Prompts versionados
     const ps = await api('/api/prompts'); const out = el('div', { 'aria-live': 'polite' });
     const filasP = ps.map((p) => {
@@ -56,7 +59,7 @@
       await api('/api/prompts', { metodo: 'POST', cuerpo: { texto: texto.value, casos_prueba: copia.casos_prueba } }); toast('Versión creada (inactiva)'); P.recargar();
     })(msg));
     cont.append(el('h2', { class: 'seccion' }, 'Instrucciones de la IA (versiones)'), tabla(['Versión', 'Estado', 'Texto', ''], filasP), out,
-      el('div', { class: 'tarjeta' }, el('h3', {}, 'Nueva versión'), el('p', { class: 'suave' }, 'Parte de la última versión y conserva sus ocho casos de prueba. Pruébela antes de activarla.'), campo('p-texto', 'Texto de las instrucciones', texto), el('div', { class: 'acciones' }, crear)));
+      el('div', { class: 'tarjeta' }, el('h3', {}, 'Nueva versión'), el('p', { class: 'suave' }, 'Parte de la última versión y conserva sus ocho casos de prueba. Pruébela antes de activarla.'), rejilla(campo('p-texto', 'Texto de las instrucciones', texto)), el('div', { class: 'acciones' }, crear)));
   } };
 
   // ---------- Administración ----------
@@ -75,10 +78,10 @@
       return [u.usuario, u.nombre, rol, ac, g];
     });
     const nu = { usuario: el('input', { type: 'text', id: 'u-usuario', maxlength: '30' }), nombre: el('input', { type: 'text', id: 'u-nombre', maxlength: '80' }), clave: el('input', { type: 'password', id: 'u-clave', autocomplete: 'new-password' }), rol: el('select', { id: 'u-rol' }, el('option', { value: 'asesor' }, 'Asesor'), el('option', { value: 'gerencia' }, 'Gerencia')) };
-    const crearU = el('button', { type: 'button', class: 'btn' }, 'Crear usuario');
+    const crearU = el('button', { type: 'button', class: 'btn btn-sec' }, 'Crear usuario');
     crearU.addEventListener('click', () => conMsg(async () => { await api('/api/admin/usuarios', { metodo: 'POST', cuerpo: { usuario: nu.usuario.value, nombre: nu.nombre.value, clave: nu.clave.value, rol: nu.rol.value } }); toast('Usuario creado'); P.recargar(); })(msg));
     cont.append(el('h2', { class: 'seccion' }, 'Usuarios'), tabla(['Usuario', 'Nombre', 'Rol', 'Activo', ''], filasU),
-      el('div', { class: 'tarjeta' }, el('h3', {}, 'Nuevo usuario'), campo('u-usuario', 'Usuario', nu.usuario), campo('u-nombre', 'Nombre', nu.nombre), campo('u-clave', 'Clave (mínimo 8 caracteres)', nu.clave), campo('u-rol', 'Rol', nu.rol), el('div', { class: 'acciones' }, crearU)));
+      el('div', { class: 'tarjeta' }, el('h3', {}, 'Nuevo usuario'), rejilla(campo('u-usuario', 'Usuario', nu.usuario), campo('u-nombre', 'Nombre', nu.nombre), campo('u-clave', 'Clave (mínimo 8 caracteres)', nu.clave), campo('u-rol', 'Rol', nu.rol)), el('div', { class: 'acciones' }, crearU)));
     // Auditoría con filtros del servidor
     const f = { usuario: el('select', { 'aria-label': 'Usuario' }, el('option', { value: '' }, 'Todos los usuarios'), us.map((u) => el('option', { value: u.usuario }, u.usuario))),
       accion: el('input', { type: 'text', 'aria-label': 'Acción', placeholder: 'Acción', maxlength: '60' }), desde: el('input', { type: 'date', 'aria-label': 'Desde' }), hasta: el('input', { type: 'date', 'aria-label': 'Hasta' }) };
@@ -87,7 +90,7 @@
       const mi = ++seq; const q = new URLSearchParams(); for (const [k, c] of Object.entries(f)) if (c.value.trim()) q.set(k, c.value.trim());
       try {
         const filas = await api(`/api/admin/auditoria?${q}`); if (mi !== seq) return;
-        vaciar(cuerpo).append(tabla(['Fecha', 'Usuario', 'Acción', 'Registro', 'Antes', 'Después'], filas.map((x) => [fecha(x.fecha), x.usuario, x.accion, `${x.entidad} ${x.entidad_id ?? ''}`, x.antes == null ? '' : JSON.stringify(x.antes), x.despues == null ? '' : JSON.stringify(x.despues)])));
+        vaciar(cuerpo).append(tabla(['Fecha', 'Usuario', 'Acción', 'Registro', 'Antes', 'Después'], filas.map((x) => [fecha(x.fecha), x.usuario, x.accion, `${x.entidad} ${x.entidad_id ?? ''}`, json(x.antes), json(x.despues)])));
       } catch (e) { vaciar(cuerpo).append(err(e)); }
     };
     for (const c of Object.values(f)) c.addEventListener(c.tagName === 'INPUT' && c.type === 'text' ? 'input' : 'change', pinta);
@@ -108,7 +111,7 @@
     })(msg));
     const ej = el('button', { type: 'button', class: 'btn btn-sec' }, 'Ejecutar tareas ahora');
     ej.addEventListener('click', () => conMsg(async () => { const r = await api('/api/admin/tareas/ejecutar', { metodo: 'POST' }); toast(`Recordatorios enviados: ${r.seguimientos_enviados ?? 0}`); })(msg));
-    cont.append(el('h2', { class: 'seccion' }, 'Configuración'), el('div', { class: 'tarjeta' }, ins.map(([k, et, i]) => campo(`cf-${k}`, et, i)), el('div', { class: 'acciones' }, gc, ej)));
+    cont.append(el('h2', { class: 'seccion' }, 'Configuración'), el('div', { class: 'tarjeta' }, el('p', { class: 'suave' }, 'Las claves de Gemini, del correo y de la base no se muestran aquí: viven en variables de entorno.'), rejilla(ins.map(([k, et, i]) => campo(`cf-${k}`, et, i))), el('div', { class: 'acciones' }, ej, gc)));
   } };
 
   // ---------- Precios y reglas: reglas, parámetros y simulador (después de la tabla de precios) ----------
@@ -135,21 +138,21 @@
     const pins = Object.entries(PN).map(([k, et]) => [k, et, el('input', { type: 'number', step: 'any', id: `pm-${k}`, value: par[k] })]);
     const gp = el('button', { type: 'button', class: 'btn' }, 'Guardar parámetros');
     gp.addEventListener('click', () => conMsg(async () => { const c = {}; for (const [k, , i] of pins) c[k] = Number(i.value); await api('/api/parametros', { metodo: 'PUT', cuerpo: c }); toast('Parámetros guardados'); P.recargar(); })(msg));
-    cont.append(el('h2', { class: 'seccion' }, 'Parámetros'), el('div', { class: 'tarjeta' }, pins.map(([k, et, i]) => campo(`pm-${k}`, et, i)), el('div', { class: 'acciones' }, gp)));
+    cont.append(el('h2', { class: 'seccion' }, 'Parámetros'), el('div', { class: 'tarjeta' }, rejilla(pins.map(([k, et, i]) => campo(`pm-${k}`, et, i))), el('div', { class: 'acciones' }, gp)));
     // Simulador
     const refs = await api('/api/inventario');
     const sr = el('select', { id: 'sm-ref' }, refs.map((r) => el('option', { value: r.id }, `${r.codigo} · ${r.nombre}`)));
     const st = el('select', { id: 'sm-tipo' }, el('option', { value: '' }, 'Sin tipo'), Object.entries(TIPOS).map(([k, n]) => el('option', { value: k }, n)));
     const sg = el('input', { type: 'text', id: 'sm-seg', maxlength: '40', placeholder: 'campeon, leal…' }); const sf = el('input', { type: 'date', id: 'sm-fecha' });
-    const sal = el('div', { 'aria-live': 'polite' }); const sb = el('button', { type: 'button', class: 'btn' }, 'Simular');
+    const sal = el('div', { class: 'simulacion', 'aria-live': 'polite' }); const sb = el('button', { type: 'button', class: 'btn btn-sec' }, 'Simular');
     sb.addEventListener('click', () => conMsg(async () => {
       const q = new URLSearchParams({ referencia_id: sr.value }); if (st.value) q.set('tipo_cliente', st.value); if (sg.value.trim()) q.set('segmento', sg.value.trim()); if (sf.value) q.set('fecha', sf.value);
       const r = await api(`/api/precio/simular?${q}`);
-      vaciar(sal).append(el('p', {}, el('strong', {}, `Precio final: ${cop(r.precio)}`), r.piso_aplicado ? el('span', { class: 'insignia i-alerta' }, 'Se aplicó el margen mínimo') : null),
+      vaciar(sal).append(el('p', { class: 'sim-precio' }, el('strong', {}, `Precio final: ${cop(r.precio)}`), r.piso_aplicado ? el('span', { class: 'insignia i-alerta' }, 'Se aplicó el margen mínimo') : null),
         el('p', { class: 'suave' }, `Base ${cop(r.precio_base)} · costo ${cop(r.costo)} · piso ${cop(r.piso)} (margen mínimo ${r.margen_minimo} %)`),
         el('ul', {}, (r.pasos || []).map((p) => el('li', {}, typeof p === 'string' ? p : `${p.etapa || ""}${p.porcentaje != null ? ` ${p.porcentaje} %` : ''}${p.precio != null ? ` → ${cop(p.precio)}` : ''}`))));
     })(sal));
-    cont.append(el('h2', { class: 'seccion' }, 'Simulador de precio'), el('div', { class: 'tarjeta' }, campo('sm-ref', 'Referencia', sr), campo('sm-tipo', 'Tipo de cliente', st), campo('sm-seg', 'Segmento', sg), campo('sm-fecha', 'Fecha', sf), el('div', { class: 'acciones' }, sb), sal));
+    cont.append(el('h2', { class: 'seccion' }, 'Simulador de precio'), el('div', { class: 'tarjeta' }, rejilla(campo('sm-ref', 'Referencia', sr), campo('sm-tipo', 'Tipo de cliente', st), campo('sm-seg', 'Segmento', sg), campo('sm-fecha', 'Fecha', sf)), el('div', { class: 'acciones' }, sb), sal));
   });
 
   // ---------- Campañas: ROAS, costo por venta, escenario −20 % y parámetros ----------
@@ -179,6 +182,6 @@
   extender('clientes', async (cont) => {
     if (P.estado.sesion.rol !== 'gerencia') return;
     const r = await api('/api/rfm'); const m = new Map(r.clientes.map((c) => [c.email, c]));
-    cont.append(el('h2', { class: 'seccion' }, 'Segmento RFM de clientes con compras'), m.size ? tabla(['Cliente', 'Segmento', 'Compras', 'Valor'], r.clientes.map((c) => [c.nombre, SEG[c.segmento] || c.segmento, c.frecuencia, cop(c.valor)]), [2, 3]) : vacio('Aún no hay compras ganadas.'));
+    cont.append(el('h2', { class: 'seccion' }, 'Segmento RFM de clientes con compras'), m.size ? tabla(['Cliente', 'Segmento', 'Compras', 'Valor'], r.clientes.map((c) => [c.nombre, SEG[c.segmento] || c.segmento, c.frecuencia, cop(c.valor)]), [2, 3]) : vacio('Aún no hay compras ganadas.', 'cartera'));
   });
 })();

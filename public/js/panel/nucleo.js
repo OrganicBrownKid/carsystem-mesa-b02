@@ -15,6 +15,10 @@ window.PANEL = (() => {
     menu: 'M4 6h16M4 12h16M4 18h16', plegar: 'M4 4h16v16H4zM9 4v16', campana: 'M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4',
     chats: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
     vacio: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',
+    doc: 'M5 4.5A1.5 1.5 0 016.5 3H19v15H6.5A1.5 1.5 0 005 19.5zM5 19.5A1.5 1.5 0 006.5 21H19v-3M9 7h6M9 10.5h4',
+    salir: 'M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9', flecha: 'M9 6l6 6-6 6', atras: 'M15 6l-6 6 6 6',
+    reloj: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2', check: 'M20 6L9 17l-5-5', cerrar: 'M18 6L6 18M6 6l12 12',
+    alerta: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 8v5M12 16.5v.01',
   };
   const icono = (n) => {
     const s = document.createElementNS(NS, 'svg');
@@ -30,15 +34,15 @@ window.PANEL = (() => {
   const estado = { sesion: null, motivos: [], contadores: {}, ruta: 'inicio' };
 
   const toast = (texto) => {
-    const t = el('div', { class: 'toast', role: 'status' }, texto); $('toast-zona').append(t); setTimeout(() => t.remove(), 4000);
+    const t = el('div', { class: 'toast', role: 'status' }, icono('check'), el('span', {}, texto)); $('toast-zona').append(t); setTimeout(() => t.remove(), 4000);
   };
-  const vacio = (frase, nombre) => el('div', { class: 'vacio' }, icono(nombre || 'vacio'), el('p', {}, frase));
-  const esqueleto = () => el('div', {}, [1, 2, 3].map(() => el('div', { class: 'esqueleto', style: null, 'aria-hidden': 'true' }, ' ')));
+  const vacio = (frase, nombre) => el('div', { class: 'vacio' }, el('span', { class: 'vacio-ic' }, icono(nombre || 'vacio')), el('p', {}, frase));
+  const esqueleto = () => el('div', { class: 'carga', 'aria-busy': 'true' }, [1, 2, 3].map(() => el('div', { class: 'esqueleto', 'aria-hidden': 'true' }, ' ')));
   const tabla = (cab, filas, numericas = []) => el('div', { class: 'tabla-scroll' }, el('table', {},
     el('thead', {}, el('tr', {}, cab.map((c, i) => el('th', { scope: 'col', class: numericas.includes(i) ? 'num' : null }, c)))),
     el('tbody', {}, filas.length ? filas.map((f) => el('tr', {}, f.map((x, i) => el('td', { class: numericas.includes(i) ? 'num' : null }, x)))) : el('tr', {}, el('td', { colspan: cab.length, class: 'suave' }, 'Sin datos todavía.')))));
   const encabezado = (titulo, sub, boton) => el('div', { class: 'encabezado' }, el('div', {}, el('h1', {}, titulo), sub && el('p', { class: 'suave' }, sub)), boton);
-  const urgenciaInsignia = (u) => el('span', { class: `insignia ${u === 'alta' ? 'i-error' : u === 'media' ? 'i-alerta' : 'i-exito'}` }, u ? `Urgencia ${u}` : 'Sin clasificar');
+  const urgenciaInsignia = (u) => el('span', { class: `insignia ${u === 'alta' ? 'i-error' : u === 'media' ? 'i-alerta' : u === 'baja' ? 'i-exito' : ''}` }, u ? `Urgencia ${u}` : 'Sin clasificar');
   const hace = (iso) => {
     const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
     return m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} d`;
@@ -74,34 +78,61 @@ window.PANEL = (() => {
     estado.sesion = sesion;
     try { estado.motivos = await api('/api/motivos'); } catch { estado.motivos = []; }
     $('login').classList.add('oculto'); $('app').classList.remove('oculto');
-    $('btn-menu').replaceChildren(icono('plegar')); $('btn-campana').replaceChildren(icono('campana'), el('span', { class: 'punto oculto', id: 'punto' }));
-    $('btn-usuario').textContent = (sesion.nombre || sesion.usuario || '?').trim().slice(0, 1).toUpperCase();
-    await datosCont(); pintarLateral(); pintarMenus(); irRuta();
+    const icMovil = icono('menu'); icMovil.classList.add('ic-movil'); const icEscritorio = icono('plegar'); icEscritorio.classList.add('ic-escritorio');
+    $('btn-menu').replaceChildren(icEscritorio, icMovil); $('btn-campana').replaceChildren(icono('campana'), el('span', { class: 'punto oculto', id: 'punto' }));
+    $('btn-usuario').textContent = inicial(sesion);
+    await datosCont(); pintarLateral(); pintarMenus(); sincronizarMenu(); irRuta();
   }
+  const ROL = (s) => (s.rol === 'gerencia' ? 'Gerencia' : 'Asesor');
+  const inicial = (s) => (s.nombre || s.usuario || '?').trim().slice(0, 1).toUpperCase();
+  const CONTADOR = { bandeja: ['pendientes', true], chats: ['sin responder', true], cotizaciones: ['abiertas', false] }; // [texto para lector de pantalla, pide atención]
   function pintarLateral() {
-    const s = estado.sesion; const lat = vaciar($('lateral'));
-    const item = ([id, nombre]) => el('a', { class: 'item', href: `#/${id}`, 'data-ruta': id, 'aria-current': estado.ruta === id ? 'page' : null },
-      icono(id), el('span', { class: 'texto' }, nombre), estado.contadores[id] ? el('span', { class: 'contador' }, estado.contadores[id]) : null);
-    lat.append(el('div', { class: 'nombre' }, 'Carsystem 360'), ...MENU_ASESOR.map(item));
-    if (s.rol === 'gerencia') lat.append(el('div', { class: 'grupo' }, 'GERENCIA'), ...MENU_GERENCIA.map(item));
-    lat.append(el('div', { class: 'abajo' },
-      el('div', { class: 'aviso-lat' }, 'Prueba del jurado: el plazo de seguimiento puede bajarse a 2 minutos en Administración.'),
-      el('div', { class: 'yo' }, el('span', { class: 'avatar' }, (s.nombre || '?').slice(0, 1).toUpperCase()), el('span', { class: 'quien' }, el('strong', {}, s.nombre), el('br'), el('span', { class: 'suave' }, s.rol === 'gerencia' ? 'Gerencia' : 'Asesor')))));
+    const s = estado.sesion; const lat = $('lateral'); const navAntes = lat.querySelector('.nav-lat'); const y = navAntes ? navAntes.scrollTop : 0;
+    const item = ([id, nombre]) => {
+      const n = estado.contadores[id]; const [txt, urgente] = CONTADOR[id] || ['', false];
+      return el('a', { class: 'item', href: `#/${id}`, 'data-ruta': id, title: nombre, 'aria-label': n ? `${nombre}: ${n} ${txt}` : nombre, 'aria-current': estado.ruta === id ? 'page' : null },
+        icono(id), el('span', { class: 'texto' }, nombre), n ? el('span', { class: `contador${urgente ? ' urgente' : ''}` }, n) : null);
+    };
+    const nav = el('nav', { class: 'nav-lat', 'aria-label': 'Secciones' }, MENU_ASESOR.map(item));
+    if (s.rol === 'gerencia') nav.append(el('div', { class: 'grupo' }, 'Gerencia'), ...MENU_GERENCIA.map(item));
+    vaciar(lat).append(
+      el('a', { class: 'marca', href: '#/inicio', 'aria-label': 'Carsystem 360: ir al inicio' }, el('span', { class: 'marca-sello', 'aria-hidden': 'true' }, 'C'),
+        el('span', { class: 'marca-texto', 'aria-hidden': 'true' }, el('strong', {}, 'Carsystem ', el('span', {}, '360')), el('small', {}, 'Panel del equipo'))),
+      nav,
+      el('div', { class: 'abajo' },
+        el('div', { class: 'aviso-lat' }, icono('reloj'), el('div', {}, el('strong', {}, 'Prueba del jurado'), 'El plazo de seguimiento puede bajarse a 2 minutos en Administración.',
+          s.rol === 'gerencia' ? el('a', { href: '#/admin' }, 'Ir a Administración ›') : null)),
+        el('div', { class: 'yo' }, el('span', { class: 'avatar', 'aria-hidden': 'true' }, inicial(s)), el('span', { class: 'quien' }, el('strong', {}, s.nombre), el('span', {}, ROL(s))))));
+    nav.scrollTop = y;
   }
   function pintarMenus() {
     const s = estado.sesion;
-    vaciar($('m-usuario')).append(el('p', {}, el('strong', {}, s.nombre), el('br'), el('span', { class: 'suave' }, `Usuario ${s.usuario} · ${s.rol === 'gerencia' ? 'Gerencia' : 'Asesor'}`)),
-      el('button', { type: 'button', id: 'salir' }, 'Cerrar sesión'));
+    vaciar($('m-usuario')).append(
+      el('p', { class: 'menu-perfil' }, el('span', { class: 'avatar', 'aria-hidden': 'true' }, inicial(s)), el('span', {}, el('strong', {}, s.nombre), el('small', {}, `Usuario ${s.usuario} · ${ROL(s)}`))),
+      el('button', { type: 'button', id: 'salir' }, icono('salir'), 'Cerrar sesión'));
     $('salir').addEventListener('click', async () => { await api('/api/auth/logout', { metodo: 'POST' }).catch(() => {}); location.hash = ''; mostrarLogin(); });
-    const avisos = []; const n = estado.contadores.bandeja || 0;
-    if (n) avisos.push(`${n} cotización${n === 1 ? '' : 'es'} esperando respuesta en la bandeja`);
-    vaciar($('m-avisos')).append(...(avisos.length ? avisos.map((a) => el('p', {}, a)) : [ el('p', { class: 'suave' }, 'No tiene avisos nuevos.')]));
+    const avisos = []; const n = estado.contadores.bandeja || 0; const ch = estado.contadores.chats || 0;
+    if (n) avisos.push(['#/bandeja', 'bandeja', `${n} cotización${n === 1 ? '' : 'es'} esperando respuesta en la bandeja`]);
+    if (ch) avisos.push(['#/chats', 'chats', `${ch} chat${ch === 1 ? '' : 's'} con clientes esperando respuesta`]);
+    vaciar($('m-avisos')).append(el('p', { class: 'menu-titulo' }, 'Avisos'),
+      ...(avisos.length ? avisos.map(([h, ic, t]) => el('a', { href: h, onclick: () => cerrarMenus() }, icono(ic), t)) : [el('p', { class: 'suave' }, 'No tiene avisos nuevos.')]));
     $('punto').classList.toggle('oculto', !avisos.length);
+    $('btn-campana').setAttribute('aria-label', avisos.length ? `Avisos: ${avisos.length} nuevo${avisos.length === 1 ? '' : 's'}` : 'Avisos');
   }
   function migas(id) {
     const v = vistas[id]; const g = v && v.gerencia;
-    vaciar($('migas')).append(g ? 'Gerencia › ' : '', el('b', {}, v ? v.titulo : ''));
+    vaciar($('migas')).append(g ? [el('span', {}, 'Gerencia'), el('span', { class: 'sep', 'aria-hidden': 'true' }, '›')] : null, el('b', { 'aria-current': 'page' }, v ? v.titulo : ''));
   }
+
+  // ---- menú lateral: plegado en escritorio, cajón con ☰ en celular ----
+  const movil = matchMedia('(max-width:760px)');
+  function sincronizarMenu() {
+    const app = $('app'); const abierto = movil.matches ? app.classList.contains('menu-abierto') : !app.classList.contains('plegado');
+    $('btn-menu').setAttribute('aria-expanded', String(abierto));
+    $('lateral').inert = movil.matches && !abierto; // cerrado en celular: fuera del orden de tabulación
+    $('velo').classList.toggle('oculto', !(movil.matches && abierto));
+  }
+  const cerrarMenuMovil = () => { $('app').classList.remove('menu-abierto'); sincronizarMenu(); };
 
   // ---- rutas ----
   async function irRuta() {
@@ -110,7 +141,7 @@ window.PANEL = (() => {
     const v = vistas[id] && (!vistas[id].gerencia || estado.sesion.rol === 'gerencia') ? vistas[id] : null;
     if (!v) { location.hash = '#/inicio'; return; }
     estado.ruta = id; migas(id); document.title = `${v.titulo} · Carsystem 360`;
-    document.querySelector('.app').classList.remove('menu-abierto'); $('velo').classList.add('oculto');
+    cerrarMenuMovil();
     const cont = vaciar($('contenido')); cont.append(esqueleto());
     try { await datosCont(); pintarLateral(); pintarMenus(); const c2 = vaciar($('contenido')); await v.fn(c2, { parametro: resto[0] }); } catch (e) { falla($('contenido'), e); }
     $('contenido').focus({ preventScroll: true });
@@ -122,23 +153,29 @@ window.PANEL = (() => {
   const cerrarMenus = () => { for (const id of ['resultados', 'm-avisos', 'm-usuario']) $(id).classList.add('oculto'); $('btn-campana').setAttribute('aria-expanded', 'false'); $('btn-usuario').setAttribute('aria-expanded', 'false'); };
   function iniciarCabecera() {
     const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent); $('atajo').textContent = mac ? '⌘ K' : 'Ctrl K';
-    document.addEventListener('keydown', (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); $('buscar').focus(); $('buscar').select(); } if (ev.key === 'Escape') cerrarMenus(); });
+    $('btn-doc').prepend(icono('doc'));
+    document.addEventListener('keydown', (ev) => {
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); $('buscar').focus(); $('buscar').select(); }
+      if (ev.key === 'Escape') { cerrarMenus(); if ($('app').classList.contains('menu-abierto')) { cerrarMenuMovil(); $('btn-menu').focus(); } }
+    });
     $('buscar').addEventListener('input', () => {
       const q = $('buscar').value.trim().toLowerCase(); const caja = vaciar($('resultados'));
       if (q.length < 2) return caja.classList.add('oculto');
       const hay = (estado.cotizaciones || []).filter((c) => [c.codigo, c.nombre, c.referencia, c.email].some((x) => String(x || '').toLowerCase().includes(q))).slice(0, 8);
       caja.classList.remove('oculto');
       if (!hay.length) return caja.append(el('p', { class: 'suave' }, 'Sin coincidencias entre las cotizaciones abiertas.'));
-      for (const c of hay) caja.append(el('a', { href: c.estado === 'pendiente_asesor' ? `#/bandeja/${c.id}` : `#/cotizaciones/${c.id}`, onclick: () => { $('buscar').value = ''; cerrarMenus(); } }, `${c.codigo} · ${c.nombre} · ${c.referencia}`));
+      for (const c of hay) caja.append(el('a', { href: c.estado === 'pendiente_asesor' ? `#/bandeja/${c.id}` : `#/cotizaciones/${c.id}`, onclick: () => { $('buscar').value = ''; cerrarMenus(); } }, icono(c.estado === 'pendiente_asesor' ? 'bandeja' : 'cotizaciones'), `${c.codigo} · ${c.nombre} · ${c.referencia}`));
     });
     $('btn-campana').addEventListener('click', () => { const abrir = $('m-avisos').classList.contains('oculto'); cerrarMenus(); $('m-avisos').classList.toggle('oculto', !abrir); $('btn-campana').setAttribute('aria-expanded', String(abrir)); });
     $('btn-usuario').addEventListener('click', () => { const abrir = $('m-usuario').classList.contains('oculto'); cerrarMenus(); $('m-usuario').classList.toggle('oculto', !abrir); $('btn-usuario').setAttribute('aria-expanded', String(abrir)); });
     document.addEventListener('click', (ev) => { if (!ev.target.closest('.menu-caja') && !ev.target.closest('.buscador')) cerrarMenus(); });
     $('btn-menu').addEventListener('click', () => {
-      const app = document.querySelector('.app');
-      if (matchMedia('(max-width:760px)').matches) { const a = app.classList.toggle('menu-abierto'); $('velo').classList.toggle('oculto', !a); } else app.classList.toggle('plegado');
+      const app = $('app');
+      if (movil.matches) { const a = app.classList.toggle('menu-abierto'); sincronizarMenu(); if (a) { const actual = $('lateral').querySelector('.item[aria-current=page]') || $('lateral').querySelector('.item'); if (actual) actual.focus(); } }
+      else { app.classList.toggle('plegado'); sincronizarMenu(); }
     });
-    $('velo').addEventListener('click', () => { document.querySelector('.app').classList.remove('menu-abierto'); $('velo').classList.add('oculto'); });
+    $('velo').addEventListener('click', cerrarMenuMovil);
+    movil.addEventListener('change', sincronizarMenu);
     $('btn-doc').addEventListener('click', () => {
       const m = modal('Documentación', el('div', {}, el('p', {}, 'Guía rápida del panel:'), el('ul', {},
         el('li', {}, 'Bandeja: revise el borrador de IA, edítelo si es necesario y confirme el envío. El precio lo calcula la regla de precios y no se edita.'),

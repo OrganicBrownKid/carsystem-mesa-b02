@@ -15,7 +15,7 @@
     for (const i of t.indicadores) {
       const ins = i.cumple == null ? el('span', { class: 'insignia' }, 'Sin meta') : i.cumple ? el('span', { class: 'insignia i-exito' }, 'En meta') : el('span', { class: 'insignia i-alerta' }, 'Bajo meta');
       const u = (n) => (n == null ? 'n/d' : `${n} ${i.unidad}`);
-      g.append(el('div', { class: 'kpi' }, el('div', { class: 'ref' }, i.nombre), el('div', { class: 'valor' }, i.valor == null ? '—' : `${i.valor} ${i.unidad}`), el('div', { class: 'ref' }, `Base ${u(i.linea_base)} · Meta ${u(i.meta)}`), ins));
+      g.append(el('div', { class: 'kpi' }, el('div', { class: 'kpi-cab' }, el('span', { class: 'ref' }, i.nombre), ins), el('div', { class: 'valor' }, i.valor == null ? '—' : `${i.valor} ${i.unidad}`), el('div', { class: 'ref' }, `Base ${u(i.linea_base)} · Meta ${u(i.meta)}`)));
     }
     cont.append(g, el('h2', { class: 'seccion' }, 'Conversión por segmento'), tabla(['Segmento', 'Cotizaciones', 'Cerradas', 'Ganadas', 'Conversión %'], t.por_segmento.map((s) => [TIPOS[s.segmento], s.cotizaciones, s.cerradas, s.ganadas, s.conversion ?? '—']), [1, 2, 3, 4]),
       el('h2', { class: 'seccion' }, 'ROAS por campaña'), tabla(['Campaña', 'Costo', 'Cotizaciones', 'Ventas', 'Ingresos', 'ROAS'], t.por_campana.map((c) => [c.campana, cop(c.costo), c.cotizaciones, c.ventas, cop(c.ingresos), c.roas ?? '—']), [1, 2, 3, 4, 5]));
