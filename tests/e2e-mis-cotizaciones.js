@@ -38,7 +38,7 @@ const falla = []; const ok = (c, m) => { if (!c) { falla.push(m); console.error(
       // 3) Lista
       await p.goto(`${BASE}/tienda/mis-cotizaciones.html`); await p.waitForSelector('.mc-item');
       const api = await p.evaluate(() => fetch('/api/mis-cotizaciones').then((r) => r.json()));
-      const c = api[0]; const totalEsperado = c.total + Math.round(c.total * 0.19);
+      const c = api[0]; const totalEsperado = c.total; /* precios con IVA incluido */
       const fmt = (n) => `$${Math.round(n).toLocaleString('es-CO')}`;
       ok(await p.locator('.mc-item').count() === api.length, `${nombre}: una tarjeta por cotización (${api.length})`);
       ok((await p.locator('.mc-item').first().innerText()).includes(fmt(totalEsperado)), `${nombre}: total con IVA en la tarjeta ${fmt(totalEsperado)}`);
@@ -51,7 +51,7 @@ const falla = []; const ok = (c, m) => { if (!c) { falla.push(m); console.error(
       ok(await p.locator('.mc-pasos-lista li.hecho').count() === 3, `${nombre}: pasos hechos Cotización, Carrito y Confirmación`);
       ok(/CS-/.test(await p.locator('#mc-num').innerText()) && /Pendiente/.test(await p.locator('.mc-chip-pago').innerText()), `${nombre}: número y chip de pago Pendiente`);
       ok(await p.locator('.mc-tabla tbody tr').count() >= 1 && /SKU/.test(await p.locator('.mc-tabla').innerText()), `${nombre}: tabla de productos con SKU`);
-      ok((await p.locator('.mc-total dd').innerText()).trim() === fmt(totalEsperado), `${nombre}: Total final = subtotal + IVA 19 %`);
+      ok((await p.locator('.mc-total dd').innerText()).trim() === fmt(totalEsperado), `${nombre}: Total final = precio con IVA incluido`);
       ok(/Solicitada/.test(await p.locator('.mc-lateral .linea-tiempo').innerText()), `${nombre}: línea de tiempo en la columna derecha`);
       ok(/Precio confirmado/.test(await p.locator('.mc-verif').innerText()), `${nombre}: chip Precio confirmado`);
       ok(/Se coordina con su asesor/.test(await p.locator('.mc-principal').innerText()), `${nombre}: entrega sin datos inventados`);

@@ -147,3 +147,12 @@ test('procesar seguimiento vencido: con token o gerencia, respeta autorizacion y
   assert.equal((await db.get('SELECT COUNT(*) n FROM seguimientos WHERE cotizacion_id=?', [sin.id])).n, 0);
   assert.equal((await api('/api/seguimiento/procesar', { headers: { Authorization: 'Bearer tok-reporte' } })).estado, 200);
 });
+
+test('tick publico: envia solo lo vencido y permitido, sin devolver datos', async () => {
+  const ok = await nueva({ email: 'tick1@example.com' }); const sin = await nueva({ email: 'tick2@example.com', acepta_seguimiento: false });
+  await db.run("UPDATE cotizaciones SET respondida_en='2000-01-01T00:00:00.000Z' WHERE id IN (?,?)", [ok.id, sin.id]);
+  const r = await api('/api/seguimiento/tick', { metodo: 'POST' });
+  assert.equal(r.estado, 202); assert.deepEqual(r.j, { ok: true });
+  assert.equal((await db.get('SELECT COUNT(*) n FROM seguimientos WHERE cotizacion_id=?', [ok.id])).n, 1);
+  assert.equal((await db.get('SELECT COUNT(*) n FROM seguimientos WHERE cotizacion_id=?', [sin.id])).n, 0);
+});

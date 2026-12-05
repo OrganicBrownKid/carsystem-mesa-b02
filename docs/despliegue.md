@@ -28,6 +28,7 @@ La guía propone Make (webhook) para correos, seguimiento y alerta de ROAS. Este
 ## Seguimiento a 2 minutos sin temporizadores
 Vercel no ejecuta procesos en segundo plano ni temporizadores. Se resolvió así:
 - `POST|GET /api/seguimiento/procesar` envía los recordatorios cuyo plazo (`plazo_seguimiento_min`) ya venció, con las mismas reglas del envío manual: autorización de seguimiento, sin baja y **máximo 2 por cotización**. Acepta gerencia con sesión o un token (`X-Report-Token` / `Authorization: Bearer`, valor de `REPORT_TOKEN` o `CRON_SECRET`).
+- **Disparador automático sin servicios externos:** `POST /api/seguimiento/tick` (público, limitado a 10 por minuto y sin devolver datos). Las páginas de la tienda lo llaman como máximo una vez por minuto por navegador y envía solo lo que ya venció y está permitido. Así el seguimiento sale aunque no haya cron externo, mientras alguien use el sitio.
 - Respaldo diario con **Vercel Cron** (`vercel.json`, `crons`).
 - Para la **prueba del jurado**: gerencia pone `plazo_seguimiento_min = 2` (Administración → configuración, o `PUT /api/admin/configuracion`) y un disparador externo gratuito (p. ej. cron-job.org) llama cada minuto a la URL con la cabecera del token. También se puede ejecutar a mano:
 ```

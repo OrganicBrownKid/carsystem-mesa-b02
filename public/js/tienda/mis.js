@@ -4,7 +4,7 @@
 // Pagos: SOLO demostración. No se llama a ninguna pasarela ni se guarda nada.
 (() => {
   const { el, cop, dia, fecha, vaciar, mensaje } = CS; const zona = T.$('zona'); const h1 = T.$('mc-h1'); const bajada = T.$('mc-bajada');
-  const IVA = 0.19; // mismo cálculo que carrito-previa.js: precios antes de IVA + 19 %
+  const IVA = 0.19; // los precios ya incluyen IVA: se desglosa (mismo cálculo que carrito-previa.js)
 
   // Íconos propios de esta pantalla (constantes, armadas con DOMParser como en base.js).
   const NS = 'http://www.w3.org/2000/svg';
@@ -24,7 +24,7 @@
   // Estados de la API de cliente: en_revision | respondida | vencida | ganada | perdida (| cerrada).
   const confirmada = (c) => c.estado === 'respondida' || c.estado === 'ganada';
   const pagable = (c) => c.total != null && c.estado === 'respondida';
-  const totales = (c) => { const sub = c.total; const iva = Math.round(sub * IVA); return { sub, iva, total: sub + iva }; };
+  const totales = (c) => { const total = c.total; const iva = Math.round(total - total / (1 + IVA)); return { sub: total - iva, iva, total }; };
   const TITULO = { en_revision: ['Cotización en revisión', 'reloj'], respondida: ['Cotización confirmada', 'check'], ganada: ['Cotización confirmada', 'check'],
     vencida: ['Cotización vencida', 'alerta'], perdida: ['Cotización cerrada', 'alerta'], cerrada: ['Cotización cerrada', 'alerta'] };
   const lineasDe = (c) => (c.lineas && c.lineas.length ? c.lineas

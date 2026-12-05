@@ -6,7 +6,7 @@
   const disparador = document.getElementById('cab-carrito');
   if (!disparador || !window.Carrito || location.pathname.endsWith('mi-cotizacion.html')) return;
 
-  // IVA mostrado sobre precios antes de IVA (pendiente de confirmar con la rama de precios: docs/pendientes-ui-marca.md).
+  // Los precios del catálogo YA incluyen IVA (confirmado por el equipo): se desglosa, no se suma.
   const IVA = 0.19;
   // Número de WhatsApp de Carsystem en formato internacional sin "+" (p. ej. 573001234567). Vacío = el botón se ve deshabilitado.
   const WHATSAPP = (window.CSRedes && window.CSRedes.WHATSAPP_NUMERO) || ''; // el número se cambia en redes.js
@@ -67,7 +67,7 @@
     const partes = [ul];
     if (aviso) partes.push(CS.mensaje('error', aviso));
     if (r) {
-      const sub = r.total; const iva = Math.round(sub * IVA); const total = sub + iva;
+      const total = r.total; const iva = Math.round(total - total / (1 + IVA)); const sub = total - iva;
       partes.push(el('dl', { class: 'cp-totales' },
         el('div', {}, el('dt', {}, 'Subtotal'), el('dd', {}, cop(sub))),
         el('div', {}, el('dt', {}, 'IVA (19 %)'), el('dd', {}, cop(iva))),
@@ -77,7 +77,7 @@
       partes.push(WHATSAPP
         ? el('a', { class: 'btn cp-btn cp-whatsapp', href: `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensajeWhatsapp(r.lineas, sub, iva, total))}`, target: '_blank', rel: 'noopener' }, T.icono('chat', 20, 1.75), 'Enviar cotización por WhatsApp')
         : el('button', { type: 'button', class: 'btn cp-btn cp-whatsapp', disabled: true }, T.icono('chat', 20, 1.75), 'Enviar cotización por WhatsApp'));
-      partes.push(el('p', { class: 'cp-nota' }, 'Precios en COP, antes de IVA, para cliente particular. El asesor confirma la cotización final.'));
+      partes.push(el('p', { class: 'cp-nota' }, 'Precios en COP con IVA incluido, para cliente particular. El asesor confirma la cotización final.'));
     } else {
       partes.push(el('a', { class: 'btn cp-btn', href: '/tienda/mi-cotizacion.html' }, T.icono('escudo', 20, 2), 'Confirmar cotización'));
     }

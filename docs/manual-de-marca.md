@@ -167,7 +167,7 @@ section#cp-panel.cp[role=dialog]                 debajo del ícono, con flecha; 
     dl.cp-totales                                Subtotal, IVA (19 %), .cp-total en --naranja-cifra
     a.btn.cp-btn                                 «Confirmar cotización», escudo, lleva a Mi cotización
     .btn.cp-btn.cp-whatsapp                      enlace si hay número en WHATSAPP; si no, botón deshabilitado
-    p.cp-nota                                    «Precios en COP, antes de IVA…»
+    p.cp-nota                                    «Precios en COP con IVA incluido…»
 ```
 
 - **Precios:** los calcula el servidor (`POST /api/carrito/cotizar`, cliente particular). Se piden al abrir y, con una pausa de 350 ms, al cambiar cantidades.
