@@ -1,7 +1,11 @@
-Mesa: carsystem-mesa-b02
+Mesa: carsystem-mesa-b02 (Car System Mesa B02)
 
 Integrantes:
-- (completar nombres)
+1. Andrés Felipe Arbeláez Díez — Curso: IA Generativa
+2. Danelly Andrea Mira Agudelo — Curso: Análisis y Visualización de Datos
+3. Andrés Felipe Gutiérrez Castaño
+4. Johnnatan Alzate Isaza — Contenidos digitales
+5. Juan José Mira Álvarez — Curso: IA Generativa y Automatización
 
 URL del MVP:  https://carsystem-mesa-b02-bio-frame.vercel.app
 URL de la API: https://carsystem-mesa-b02-bio-frame.vercel.app/api

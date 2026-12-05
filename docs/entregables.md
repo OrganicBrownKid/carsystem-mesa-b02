@@ -13,13 +13,13 @@ Fecha límite: **12-dic-2026**. Estado: ✅ listo · 🟡 parcial · ⬜ pendien
 | Archivo | Qué debe decir | Estado |
 |---|---|---|
 | `README.md` | Cómo probar (URL/arranque), scripts, evidencias, aportes por integrante, nota de IA | ✅ |
-| `integrantes.txt` | Nombres, URL MVP, URL API, repo | 🟡 faltan nombres |
+| `integrantes.txt` | Nombres, URL MVP, URL API, repo | ✅ |
 | `docs/despliegue.md` | Dónde corre (Vercel + Supabase), variables, desviación Gmail vs Make | 🟡 completar |
 | `docs/negocio.md` | Frente de negocio (KPIs, impacto, plan) | ⬜ (equipo de negocio) |
 | `docs/ia.md` | Nota de IA: **3 ejemplos declarados y corregidos** + precisión/ataques | 🟡 verificar los 3 ejemplos |
 | `docs/seguridad.md` | Evidencia de los **8 controles** + pentest simulado + revocación | ✅ |
 | `docs/api.md` | Contrato de endpoints | ✅ |
-| Tabla de aportes | Quién hizo qué (commits por rol) | 🟡 en README, completar nombres |
+| Tabla de aportes | Quién hizo qué | ✅ en el README |
 | `.pbix` Power BI | Tablero conectado a `GET /api/reporte` (cabecera `X-Report-Token`) | ⬜ (negocio/datos) |
 
 ## C. Carpeta de Drive de los organizadores (MESA B-02)

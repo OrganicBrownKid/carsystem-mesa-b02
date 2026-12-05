@@ -48,7 +48,7 @@ Con el prompt v1 y el medidor `scripts/medir-ia.js`: **10 de 10 PQR** con urgenc
 
 ## 5. Recomendaciones (firmadas por cada disciplina)
 - **Marketing — presupuesto:** pausar CMP-01 (ROAS 0,09) y mover su inversión a baterías/lluvias (CMP-02) o a difusión por WhatsApp a talleres, que vendió $2,86 M sin inversión. Usar siempre `?c=` en enlaces y WhatsApp para medir de verdad. Firma: ______________________
-- **Contenidos — mensaje:** el mensaje que más convierte es la **rapidez y la disponibilidad real** ("precio en segundos, existencias confirmadas"), no el descuento; el 33 % de las pérdidas (17 de 52) son por tardanza o falta de seguimiento. Probar A/B del recordatorio durante dos semanas y quedarse con la versión que más cierre. Firma: ______________________
+- **Contenidos — mensaje:** el mensaje que más convierte es la **rapidez y la disponibilidad real** ("precio en segundos, existencias confirmadas"), no el descuento; el 33 % de las pérdidas (17 de 52) son por tardanza o falta de seguimiento. Probar A/B del recordatorio durante dos semanas y quedarse con la versión que más cierre. Firma: Johnnatan Alzate Isaza (Contenidos digitales)
 - **E-Commerce — segmento:** priorizar **taller recurrente** (volumen y recompra) con regla de descuento por volumen que respete el margen mínimo, y activar la oferta de inauguración con vigencia; reponer los SKU con mayor brecha de inventario (284 registrado vs 127 físico) antes de promocionarlos. Firma: ______________________
 
 Piezas de lanzamiento: ver `docs/redes-sociales.md`. Diagramas y plantillas se diseñan a mano en Canva/Figma (sin imágenes generadas por IA).
