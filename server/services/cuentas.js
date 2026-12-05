@@ -4,6 +4,12 @@ const v = require('../validate');
 const ai = require('../ai');
 const { ahora, ErrorHttp, auditar } = require('../util');
 
+// Mismas reglas de correo que la solicitud de cotización (validate.js no lo exporta).
+function correo(x) {
+  const t = v.texto(x, 'email', 5, 120);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t)) throw new ErrorHttp(400, 'email invalido');
+  return t.toLowerCase();
+}
 const HASH_FALSO = bcrypt.hashSync('no-existe', 10);
 
 function validarRegistro(b = {}) {
@@ -12,7 +18,7 @@ function validarRegistro(b = {}) {
   if (!/[A-Za-z]/.test(clave) || !/\d/.test(clave)) throw new ErrorHttp(400, 'La clave debe tener letras y números');
   return {
     nombre: v.texto(b.nombre, 'nombre', 2, 80),
-    email: v.email(b.email),
+    email: correo(b.email),
     clave,
     telefono: b.telefono == null || b.telefono === '' ? null : v.texto(b.telefono, 'telefono', 7, 20),
     tipo: b.tipo_cliente == null ? null : v.opcion(b.tipo_cliente, 'tipo_cliente', v.TIPOS),
@@ -49,7 +55,7 @@ async function registrar(db, body, ip) {
 }
 
 async function iniciarSesion(db, body) {
-  const usuario = v.email(body.email);
+  const usuario = correo(body.email);
   const clave = v.texto(body.clave, 'clave', 1, 100);
   const u = await db.get("SELECT * FROM usuarios WHERE usuario = ? AND rol = 'cliente'", [usuario]);
   const ok = bcrypt.compareSync(clave, u ? u.hash : HASH_FALSO) && !!u && u.activo === 1;
@@ -139,4 +145,4 @@ async function retirar(db, cliente, tipo, ip) {
   return consentimientos(db, cliente);
 }
 
-module.exports = { registrar, iniciarSesion, clienteActual, perfil, actualizarPerfil, asegurarCliente, registrarSolicitud, misCotizaciones, detalle, consentimientos, retirar };
+module.exports = { correo, registrar, iniciarSesion, clienteActual, perfil, actualizarPerfil, asegurarCliente, registrarSolicitud, misCotizaciones, detalle, consentimientos, retirar };

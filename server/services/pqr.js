@@ -2,14 +2,14 @@
 const v = require('../validate');
 const ai = require('../ai');
 const mail = require('../mail');
-const { asegurarCliente } = require('./cuentas');
+const { asegurarCliente, correo } = require('./cuentas');
 const { ahora, ErrorHttp, auditar } = require('../util');
 
 const TIPOS = ['peticion', 'queja', 'reclamo', 'sugerencia'];
 
 async function crear(db, b = {}, ip) {
   if (b.acepta_ley1581 !== true) throw new ErrorHttp(400, 'Debe aceptar el tratamiento de datos (Ley 1581)');
-  const i = { nombre: v.texto(b.nombre, 'nombre', 2, 80), email: v.email(b.email), tipo: v.opcion(b.tipo, 'tipo', TIPOS), texto: v.texto(b.texto, 'texto', 10, 1000) };
+  const i = { nombre: v.texto(b.nombre, 'nombre', 2, 80), email: correo(b.email), tipo: v.opcion(b.tipo, 'tipo', TIPOS), texto: v.texto(b.texto, 'texto', 10, 1000) };
   const cliente = await asegurarCliente(db, { nombre: i.nombre, email: i.email });
   // A la IA solo le llega el tipo y el texto: nunca el nombre ni el correo.
   const a = await ai.clasificarPqr({ tipo: i.tipo, texto: i.texto });
