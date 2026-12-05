@@ -1,0 +1,19 @@
+{
+  "name": "carsystem-mesa-b02",
+  "version": "0.1.0",
+  "description": "Carsystem 360 - MVP nivel avanzado (API + frontend en un solo proceso)",
+  "main": "server/index.js",
+  "private": true,
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test --disable-warning=ExperimentalWarning tests/*.test.js",
+    "respaldo": "node scripts/respaldo.js",
+    "restaurar": "node scripts/restaurar.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "express": "^5.1.0",
+    "nodemailer": "^7.0.0"
+  }
+}

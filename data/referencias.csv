@@ -1,0 +1,14 @@
+codigo,marca,linea,anio,nombre,precio,existencias,punto_reorden
+# DATOS DE EJEMPLO: reemplazar por el CSV real del expediente (mismas columnas).
+CS-001,Chevrolet,Spark GT,2018,Pastillas de freno delanteras,98000,14,5
+CS-002,Chevrolet,Spark GT,2018,Filtro de aceite,24000,30,10
+CS-003,Chevrolet,Onix,2021,Amortiguador delantero,265000,6,4
+CS-004,Renault,Logan,2019,Kit de embrague,520000,0,3
+CS-005,Renault,Logan,2019,Bateria 12V 45Ah,310000,9,4
+CS-006,Renault,Duster,2020,Disco de freno delantero,189000,0,4
+CS-007,Mazda,Mazda 3,2017,Correa de distribucion,176000,11,4
+CS-008,Mazda,Mazda 3,2017,Bujias (juego x4),132000,18,6
+CS-009,Kia,Picanto,2020,Rotula de suspension,87000,7,3
+CS-010,Kia,Rio,2019,Filtro de aire,41000,22,8
+CS-011,Toyota,Hilux,2018,Bomba de agua,298000,2,3
+CS-012,Toyota,Corolla,2021,Faro delantero derecho,640000,1,2

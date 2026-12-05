@@ -1,0 +1,36 @@
+// Carga inicial: referencias y campanas desde data/*.csv y usuarios de prueba (solo si las tablas estan vacias).
+const path = require('node:path');
+const crypto = require('node:crypto');
+const bcrypt = require('bcryptjs');
+const cfg = require('./config');
+const { leerCsv, ahora } = require('./util');
+
+const DATA = path.join(__dirname, '..', 'data');
+const clave = () => crypto.randomBytes(9).toString('base64url');
+
+async function sembrar(db) {
+  const creadas = [];
+  if (!(await db.get('SELECT 1 x FROM referencias LIMIT 1'))) {
+    for (const r of leerCsv(path.join(DATA, 'referencias.csv'))) {
+      await db.run('INSERT INTO referencias (codigo,marca,linea,anio,nombre,precio,existencias,punto_reorden) VALUES (?,?,?,?,?,?,?,?)',
+        [r.codigo, r.marca, r.linea, Number(r.anio), r.nombre, Number(r.precio), Number(r.existencias), Number(r.punto_reorden || 0)]);
+    }
+  }
+  if (!(await db.get('SELECT 1 x FROM campanas LIMIT 1'))) {
+    for (const c of leerCsv(path.join(DATA, 'campanas.csv'))) {
+      await db.run('INSERT INTO campanas (codigo,nombre,costo) VALUES (?,?,?)', [c.codigo.toUpperCase(), c.nombre, Number(c.costo)]);
+    }
+  }
+  if (!(await db.get('SELECT 1 x FROM usuarios LIMIT 1'))) {
+    for (const [usuario, nombre, rol, fija] of [
+      ['asesor1', 'Asesor de prueba', 'asesor', cfg.seed.asesor],
+      ['gerencia1', 'Gerencia de prueba', 'gerencia', cfg.seed.gerencia],
+    ]) {
+      const pass = fija || clave();
+      await db.run('INSERT INTO usuarios (usuario,nombre,rol,hash,creado_en) VALUES (?,?,?,?,?)', [usuario, nombre, rol, bcrypt.hashSync(pass, 10), ahora()]);
+      creadas.push({ usuario, rol, pass: fija ? '(definida en .env)' : pass });
+    }
+  }
+  return creadas;
+}
+module.exports = { sembrar };
