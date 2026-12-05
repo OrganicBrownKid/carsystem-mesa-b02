@@ -174,6 +174,9 @@ test('lectura de respuestas: acepto, no acepto, citado, otro remitente, sin codi
 test('simular respuesta (solo MAIL_MODE=log) y revisar buzon sin IMAP', async () => {
   const c = await cotizacion();
   assert.equal((await api('/api/ventas/simular-respuesta', { metodo: 'POST', cuerpo: { codigo: c.codigo, texto: 'ACEPTO' } })).estado, 401);
+  // La simulación conserva los saltos de línea: un ACEPTO solo en el texto citado no acepta (igual que un correo real).
+  const citado = await api('/api/ventas/simular-respuesta', { metodo: 'POST', cookie: ases, cuerpo: { codigo: c.codigo, texto: 'Lo pienso.\n\nEl vie, 4 dic 2026, Carsystem escribió:\n> responda con la palabra ACEPTO' } });
+  assert.equal(citado.j.resultado, 'sin_acepto'); assert.ok(!(await ventaDe(c)));
   const r = await api('/api/ventas/simular-respuesta', { metodo: 'POST', cookie: ases, cuerpo: { codigo: c.codigo, texto: 'Hola, ACEPTO la cotización' } });
   assert.equal(r.estado, 200); assert.equal(r.j.resultado, 'aceptada');
   assert.equal((await ventaDe(c)).aceptada_via, 'correo');

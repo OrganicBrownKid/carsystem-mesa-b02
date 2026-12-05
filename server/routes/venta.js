@@ -9,6 +9,11 @@ const { ErrorHttp, codigoAleatorio } = require('../util');
 const { limitar, asesor, gerencia, id } = require('./_comun');
 
 const opcional = (x, campo, max) => (x == null || x === '' ? null : v.texto(x, campo, 1, max));
+// Texto de una respuesta de correo: conserva los saltos de línea (de ellos depende quitar el texto citado con «>» y «… escribió:»).
+const textoCorreo = (x) => {
+  if (typeof x !== 'string' || !x.trim() || x.length > 2000) throw new ErrorHttp(400, 'texto debe tener entre 1 y 2000 caracteres');
+  return x.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ').trim();
+};
 const codigo = (x) => { const c = v.texto(x, 'codigo', 3, 20).toUpperCase(); if (!/^[A-Z]{2,4}-[A-Z0-9]{3,12}$/.test(c)) throw new ErrorHttp(400, 'codigo invalido'); return c; };
 function token(t) {
   const d = venta.leerToken(t);
@@ -74,7 +79,7 @@ module.exports = (db) => {
     const de = req.body.de == null || req.body.de === '' ? c.email : v.texto(req.body.de, 'de', 5, 120);
     res.json(await buzon.procesarMensaje(db, {
       messageId: `<simulado-${codigoAleatorio('M', 12)}@carsystem.local>`, de, asunto: `Re: Tu cotizacion ${cod} - Carsystem`,
-      texto: v.texto(req.body.texto, 'texto', 1, 2000), fecha: new Date().toISOString(),
+      texto: textoCorreo(req.body.texto), fecha: new Date().toISOString(),
     }));
   });
   r.get('/ventas/metodos-pago', asesor, async (_req, res) => res.json({ modo: cfg.mail.mode, metodos: await venta.metodosTodos(db) }));

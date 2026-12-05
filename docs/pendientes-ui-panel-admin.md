@@ -42,6 +42,9 @@ La rama parte de `claude/keen-hamilton-2q3qkp` y ya incluye `claude/carrito-chat
 - **Detalle de la cotización:** con venta, la línea de tiempo muestra Aceptada, Pago confirmado y Despachada (el cierre como ganada va en el paso del pago). Sin venta y con la cotización respondida, aparece «Registrar aceptación» (nota obligatoria, queda como evidencia).
 - **Abierto:** con una venta en curso se oculta «Cerrar cotización», porque cerrarla como perdida dejaría la venta trabada y no hay ruta para cancelar una venta (`cancelada` existe en la tabla, pero sin endpoint). Falta decidir quién cancela y si se avisa al cliente.
 
+- **Prueba de punta a punta:** `node tests/e2e-venta.js` recorre con la interfaz real la casilla de la política, el correo de la cotización con el enlace, la aceptación por botón, por respuesta (simulada) y por el asesor, el correo de pagos, la confirmación del pago, el despacho con guía y el estado público. Está en verde.
+  Se corrigió que la simulación de respuesta borraba los saltos de línea: un «ACEPTO» que solo estaba en el texto citado contaba como aceptación. La lectura real de Gmail no tenía el problema.
+
 ## Política de datos e ingreso de la tienda
 - `public/tienda/legal.html#politica` tiene el texto completo de la versión 1.0, cotejado palabra por palabra con el que entregó el usuario. Solo se agregaron el índice y las anclas `#politica-1` … `#politica-15` y `#politica-aceptacion`.
 - El cuadro «Ingresar» de la tienda (`public/js/tienda/base.js`) tiene la casilla obligatoria «He leído y acepto la Política de tratamiento de datos personales», debajo del botón. Sin marcarla no se intenta el ingreso. Al ingresar, `POST /api/politica/aceptar` guarda el consentimiento con la versión.
