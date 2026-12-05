@@ -154,3 +154,12 @@ body.cs.inicio{background:url(/img/circuito.svg) no-repeat right 0 top 95px,var(
   .cs .menu-usuario{right:16px}
   .cs .ficha > div:last-child,.cs .form-col form{padding:var(--e4)}
 }
+
+/* ---- Ajustes de páginas internas ---- */
+body.cs:has(> #pie){min-height:100vh;display:flex;flex-direction:column}
+body.cs:has(> #pie) > main{flex:1 0 auto;width:100%}
+.cs #ficha .cw-mas-txt{background:var(--turquesa-boton);border-color:var(--turquesa-boton);color:#fff;font-size:14px;min-height:44px}
+.cs #ficha .cw-mas-txt:hover{background:var(--turquesa-boton-hover)}
+.cs #ficha .cw-mas-signo{font-size:18px}
+.cs main > p:first-child > a{font-weight:600;text-decoration:none}
+.cs main > p:first-child > a:hover{text-decoration:underline}

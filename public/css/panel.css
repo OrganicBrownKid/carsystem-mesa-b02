@@ -1,68 +1,76 @@
-/* Panel interno (parte 3 de la skill). Solo CSS propio; tokens y componentes vienen de los archivos compartidos. */
+/* Panel interno con la marca Carsystem: sobrio y denso. Solo variables de tokens.css; componentes en componentes.css. */
 .cs .oculto{display:none!important}
 .cs .ancho{width:100%;justify-content:center}
 .cs .espacio{margin:12px 0}
 .cs .login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
 .cs .login-caja{width:100%;max-width:400px}
-.cs .marca{font-weight:600;margin:0 0 24px}
+.cs .marca{margin:0 0 20px;line-height:0}
+.cs .login-caja .logo{width:140px;height:auto}
 .cs .app{display:flex;min-height:100vh}
 .cs .columna{flex:1;min-width:0;display:flex;flex-direction:column}
 .cs .lateral{width:240px;flex:none;border-right:1px solid var(--borde);background:#fff;display:flex;flex-direction:column;padding:16px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
-.cs .lateral .nombre{font-weight:600;font-size:16px;padding:8px 12px 16px}
-.cs .grupo{font-size:11px;letter-spacing:.06em;color:var(--texto-tenue);padding:16px 12px 4px}
-.cs .item{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border-radius:var(--r-campo);color:var(--texto);text-decoration:none;font-size:14px}
-.cs .item:hover{background:var(--superficie-2)}
-.cs .item[aria-current=page]{background:var(--superficie);font-weight:500}
+.cs .lateral .nombre{padding:4px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.cs .lateral .nombre .logo{width:120px;height:auto}
+.cs .nombre-sub{font-size:var(--fs-etiqueta);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--texto-2)}
+.cs .grupo{font-size:var(--fs-etiqueta);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--texto-2);padding:16px 12px 4px}
+.cs .item{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border-radius:var(--r-campo);color:var(--texto-2);text-decoration:none;font-size:14px;font-weight:600}
+.cs .item:hover{background:var(--fondo-pagina);color:var(--azul)}
+.cs .item[aria-current=page]{background:var(--verde-agua);color:var(--azul);font-weight:700;box-shadow:inset 3px 0 0 var(--turquesa)}
 .cs .item .texto{flex:1}
-.cs .contador{font-size:12px;color:var(--texto-suave);background:var(--superficie-2);border-radius:99px;padding:0 8px}
+.cs .contador{font-size:var(--fs-mini);font-weight:800;color:var(--azul);background:var(--hundido);border-radius:var(--r-pildora);padding:0 8px;min-width:22px;text-align:center}
 .cs .lateral .abajo{margin-top:auto;padding-top:16px}
-.cs .aviso-lat{border:1px solid var(--borde);border-radius:var(--r-tarjeta);padding:12px;font-size:13px;color:var(--texto-suave);margin-bottom:12px}
+.cs .aviso-lat{background:var(--naranja-suave);border:1px solid var(--borde);border-radius:var(--r-tarjeta);padding:12px;font-size:13px;color:var(--texto-suave);margin-bottom:12px}
 .cs .yo{display:flex;align-items:center;gap:10px;padding:4px 12px}
-.cs .avatar{width:32px;height:32px;border-radius:50%;background:var(--primario);color:#fff;border:0;font:500 13px var(--fuente);cursor:pointer;flex:none}
+.cs .avatar{width:36px;height:36px;border-radius:50%;background:var(--azul);color:#fff;border:0;font:700 13px var(--fuente);cursor:pointer;flex:none}
 .cs .yo .avatar{cursor:default;display:flex;align-items:center;justify-content:center}
 .cs .plegado .lateral{width:64px}
 .cs .plegado .lateral .texto,.cs .plegado .lateral .contador,.cs .plegado .lateral .grupo,.cs .plegado .lateral .nombre,.cs .plegado .lateral .aviso-lat,.cs .plegado .lateral .yo .quien{display:none}
 .cs .plegado .item{justify-content:center;padding:0}
-.cs .cabecera{height:56px;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--borde);background:#fff;position:sticky;top:0;z-index:5}
+.cs .cabecera{height:60px;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--borde);background:#fff;position:sticky;top:0;z-index:5}
 .cs .icono{padding:0;width:40px;justify-content:center;position:relative}
-.cs .punto{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--primario)}
+.cs .punto{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--naranja);border:2px solid #fff}
 .cs .migas{font-size:14px;color:var(--texto-suave);white-space:nowrap}
-.cs .migas b{color:var(--texto);font-weight:500}
+.cs .migas b{color:var(--azul);font-weight:700}
 .cs .buscador{flex:1;max-width:480px;margin:0 auto;position:relative}
+.cs .cabecera .buscador input{background:var(--fondo-pagina);border-color:var(--linea)}
 .cs .buscador input{padding-right:64px}
 .cs .buscador kbd{position:absolute;right:10px;top:9px;font:12px var(--fuente);color:var(--texto-suave);border:1px solid var(--borde);border-radius:6px;padding:0 6px}
-.cs .resultados,.cs .menu{position:absolute;background:#fff;border:1px solid var(--borde);border-radius:var(--r-tarjeta);box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:20;min-width:240px}
+.cs .resultados,.cs .menu{position:absolute;background:#fff;border:1px solid var(--borde);border-radius:var(--r-tarjeta);box-shadow:var(--sombra-2);z-index:20;min-width:240px;padding:4px}
 .cs .resultados{top:44px;left:0;right:0}
 .cs .resultados a,.cs .menu a,.cs .menu button,.cs .menu p{display:block;width:100%;text-align:left;padding:10px 14px;margin:0;color:var(--texto);text-decoration:none;background:none;border:0;font:14px var(--fuente);cursor:pointer}
-.cs .resultados a:hover,.cs .menu a:hover,.cs .menu button:hover{background:var(--superficie-2)}
+.cs .resultados a:hover,.cs .menu a:hover,.cs .menu button:hover{background:var(--fondo-pagina);color:var(--azul)}
+.cs .resultados a,.cs .menu a,.cs .menu button{border-radius:var(--r-campo)}
 .cs .menu-caja{position:relative}
 .cs .menu{top:44px;right:0}
 .cs .contenido{width:100%;max-width:1200px;margin:0 auto;padding:32px 24px 48px}
 .cs .encabezado{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:8px}
 .cs .encabezado h1{margin:0}
+.cs .contenido h1{font-size:26px}
+.cs .contenido h2{font-size:17px}
 .cs .seccion{margin-top:32px}
 .cs .cuadricula{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .cs .cuadricula.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .cs .acceso{display:block;text-decoration:none;color:inherit}
-.cs .acceso .valor,.cs .kpi .valor{font-size:30px;font-weight:600;display:block}
+.cs .acceso .valor,.cs .kpi .valor{font-size:30px;font-weight:800;color:var(--azul);display:block;letter-spacing:-.01em}
+.cs .acceso:hover{box-shadow:var(--sombra-2)}
 .cs .dos{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:24px;align-items:start}
 .cs .lista{display:flex;flex-direction:column;gap:8px}
-.cs .fila-lista{display:block;width:100%;text-align:left;border:1px solid var(--borde);border-radius:var(--r-tarjeta);background:#fff;padding:12px 16px;cursor:pointer;font:14px var(--fuente);color:var(--texto);min-height:40px}
-.cs .fila-lista:hover{border-color:#bdbdbd}
-.cs .fila-lista[aria-pressed=true]{border-color:var(--primario);background:var(--superficie)}
-.cs .fila-lista strong{font-weight:600}
+.cs .fila-lista{display:block;width:100%;text-align:left;border:1px solid var(--borde);border-radius:var(--r-tarjeta);background:#fff;padding:12px 16px;cursor:pointer;font:14px var(--fuente);color:var(--texto);min-height:40px;box-shadow:var(--sombra-1)}
+.cs .fila-lista:hover{border-color:var(--azul)}
+.cs .fila-lista[aria-pressed=true]{border-color:var(--turquesa-boton);background:var(--turquesa-suave);box-shadow:inset 3px 0 0 var(--turquesa)}
+.cs .fila-lista strong{font-weight:800;color:var(--azul)}
 .cs .fila-lista .sub{display:block;color:var(--texto-suave);font-size:13px}
 .cs .detalle{position:sticky;top:72px}
 .cs .detalle textarea{min-height:180px;resize:vertical}
 .cs .precio-caja{background:var(--superficie);border:1px solid var(--borde);border-radius:var(--r-campo);padding:12px 16px;margin:16px 0}
-.cs .precio-caja .valor{font-size:22px;font-weight:700}
+.cs .precio-caja .valor{font-size:22px;font-weight:800;color:var(--azul)}
 .cs .datos{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:12px 0}
 .cs .datos dt{color:var(--texto-suave);font-size:13px}.cs .datos dd{margin:0}
 .cs .barra{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
 .cs .barra .crece{flex:1;min-width:200px}
 .cs .opciones{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
-.cs .opcion{border:1px solid var(--borde);border-radius:var(--r-tarjeta);background:#fff;padding:16px;font:500 15px var(--fuente);cursor:pointer;min-height:40px}
-.cs .opcion[aria-pressed=true]{border:2px solid var(--primario)}
+.cs .opcion{color:var(--azul);border:1px solid var(--borde);border-radius:var(--r-tarjeta);background:#fff;padding:16px;font:500 15px var(--fuente);cursor:pointer;min-height:40px}
+.cs .opcion[aria-pressed=true]{border:2px solid var(--turquesa-boton);background:var(--turquesa-suave)}
 .cs .acciones{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 .cs .vacio svg{width:40px;height:40px;stroke:var(--texto-tenue);margin-bottom:8px}
 .cs .vacio p{margin:0}
@@ -71,7 +79,7 @@
 .cs .antes-despues{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 16px;margin:12px 0}
 .cs #toast-zona{position:fixed;right:16px;bottom:16px;z-index:50}
 .cs #toast-zona .toast{position:static;margin-top:8px}
-.cs .velo{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:9}
+.cs .velo{position:fixed;inset:0;background:rgba(8,20,47,.45);z-index:9}
 .cs td .campo-num{width:120px}
 @media (max-width:1000px){.cs .cuadricula,.cs .cuadricula.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.cs .dos{grid-template-columns:1fr}.cs .detalle{position:static}}
 @media (max-width:760px){
@@ -86,7 +94,12 @@
 }
 /* Chats del panel */
 .chat-log{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;padding:8px 0;margin:8px 0}
-.chat-msg{display:flex;flex-direction:column;gap:4px;max-width:90%;padding:8px 12px;border-radius:12px;background:#F2F2F2;white-space:pre-wrap;word-break:break-word}
-.chat-asesor{align-self:flex-end;background:#000;color:#fff}
-.chat-sistema{align-self:center;background:transparent;color:#6B6B6B;font-size:13px}
+.chat-msg{display:flex;flex-direction:column;gap:4px;max-width:90%;padding:8px 12px;border-radius:12px;background:var(--hundido);white-space:pre-wrap;word-break:break-word}
+.chat-asesor{align-self:flex-end;background:var(--azul);color:#fff}
+.chat-sistema{align-self:center;background:transparent;color:var(--texto-2);font-size:13px}
 .chat-quien{font-size:12px;opacity:.8}
+
+/* Densidad del panel: tablas y tarjetas más compactas que en la tienda */
+.cs .app .tarjeta{box-shadow:none}
+.cs .app td{height:40px}
+.cs .app .kpi{box-shadow:none}
