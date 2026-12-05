@@ -4,7 +4,7 @@
   "description": "Carsystem 360 - MVP nivel avanzado (API + frontend en un solo proceso)",
   "main": "server/index.js",
   "private": true,
-  "engines": { "node": ">=22.5" },
+  "engines": { "node": "22.x" },
   "scripts": {
     "start": "node server/index.js",
     "test": "node --test --disable-warning=ExperimentalWarning tests/*.test.js",
