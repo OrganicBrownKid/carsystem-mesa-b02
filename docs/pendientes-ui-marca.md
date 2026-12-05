@@ -21,12 +21,13 @@ Comparación lado a lado: `docs/referencia/capturas/comparacion-referencia-vs-ac
   - deje que el texto visible sea el nombre accesible.
 - **Orden del catálogo.** Las tarjetas se ordenan por categoría solo con códigos del expediente (FR-, MO-…). Con `DATOS_EJEMPLO=1` (códigos CS-…) se conserva el orden de la API, porque `e2e-carrito` pulsa botones por posición.
 - **Ícono del widget.** La burbuja flotante usa el ícono «pieza» (engranaje). Se sugiere el ícono `carrito` o un globo de chat de `T.icono`.
-- **Estilos del carrito.** `carrito.css` es de esa rama: se dejó intacto y toma los colores de los tokens. La cabecera y la tarjeta tienen reglas más específicas en `tienda.css` (`.cs .cab .cab-der`, `.cs .tarjeta .btn-carrito`).
+- **Estilos del carrito.** Se usan sus nombres reales (`.cw-mas`, `#cab-carrito` con `.cab-n`, `.cw`); están documentados en el manual. `carrito.css` toma los colores de los tokens. El aspecto de marca de la tarjeta y la cabecera está en `tienda.css` con reglas más específicas.
 
 ## Pruebas y revisión
 
 - `npm test`: 104/104. Son más de las 86 iniciales porque se integró la rama del carrito.
 - Los e2e `e2e-tienda`, `e2e-panel` y `e2e-carrito` pasan con `DATOS_EJEMPLO=1`. No se cambió ningún selector de prueba.
+- **Panel.** Por indicación del coordinador, esta rama no toca el panel: se revirtieron los cambios en `public/equipo/`, `public/js/panel/` y `panel.css`. El panel solo recibe los cambios de `tokens.css` y `componentes.css` (fondo, tipografía, componentes). Las reglas para llevarle la marca están en la sección 10 del manual.
 - **Accesibilidad.**
   - Hecho: contraste calculado par por par (tabla en `docs/manual-de-marca.md`) y revisión manual del foco y de los objetivos táctiles.
   - Pendiente: correr axe-core en el navegador. En esta sesión no se pudo, porque inyectarlo exige saltarse la CSP de la página. Sugerencia: añadirlo como prueba e2e con `@axe-core/playwright`.

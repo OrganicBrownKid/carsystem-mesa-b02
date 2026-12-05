@@ -1,8 +1,8 @@
 # Manual de marca web · Carsystem
 
-Este manual aplica la marca Carsystem a la tienda y al panel del equipo. Parte de la referencia `docs/referencia/ui-referencia-tienda.png` (1366 px de ancho) y respeta el manual de marca del equipo (PDF «Manual de marca · Carsystem Confirma») en lo que toca al logo.
+Este manual aplica la marca Carsystem a la tienda del cliente y da las reglas para llevarla al panel del equipo (sección 10). Parte de la referencia `docs/referencia/ui-referencia-tienda.png` (1366 px de ancho) y respeta el manual de marca del equipo (PDF «Manual de marca · Carsystem Confirma») en lo que toca al logo.
 
-La única fuente de verdad son las variables de `public/css/tokens.css`. Los componentes están en `public/css/componentes.css`, lo propio de la tienda en `public/css/tienda.css` y lo propio del panel en `public/css/panel.css`. Ninguna pantalla debe usar colores, tamaños ni sombras escritos a mano: siempre `var(--token)`.
+La única fuente de verdad son las variables de `public/css/tokens.css`. Los componentes compartidos están en `public/css/componentes.css`, lo propio de la tienda en `public/css/tienda.css` y lo del carrito y el widget en `public/css/carrito.css`. El panel (`public/css/panel.css`) es de otra rama. Ninguna pantalla debe usar colores, tamaños ni sombras escritos a mano: siempre `var(--token)`.
 
 Capturas de control: `docs/referencia/capturas/`.
 
@@ -10,7 +10,7 @@ Capturas de control: `docs/referencia/capturas/`.
 
 - **Archivo:** `public/img/logo-carsystem.png`, extraído sin cambios del manual del equipo. Es el logo del expediente: ícono más «Car» en azul y «system» en turquesa.
 - **Siempre completo:** ícono y nombre juntos. No se redibuja, no se recolorea, no se recorta, no se estira y no lleva sombras ni texto encima.
-- **Tamaño mínimo:** 120 px de ancho en pantalla (es el que usan la cabecera de la tienda y el menú del panel) y 30 mm impreso.
+- **Tamaño mínimo:** 120 px de ancho en pantalla (es el que usa la cabecera de la tienda) y 30 mm impreso.
 - **Espacio libre:** como mínimo, la altura de la «a» alrededor de todo el logo.
 - **Fondo:** directo sobre `#FFFFFF` o `#F3F5F9`. Sobre azul, fondos oscuros o fotos va dentro de una placa blanca con radio de 14 px y 16 px de margen.
 - **Marcado:** `<a class="marca" href="/"><img class="logo" src="/img/logo-carsystem.png" alt="Carsystem, ir al inicio" width="120" height="78"></a>`
@@ -87,7 +87,7 @@ La bajada usa 18 px en `--texto-2`, con la parte importante en `<strong>` azul 8
   - `--sombra-2`: tarjetas al pasar el puntero y menús.
   - `--sombra-3`: modales.
   - `--foco`: anillo turquesa de 3 px en campos.
-  - En el panel, tarjetas y KPI van sin sombra para que se vea más denso.
+  - En el panel conviene quitar la sombra de tarjetas y KPI para que se vea más denso (sección 10).
 
 ## 5. Iconografía
 
@@ -138,13 +138,17 @@ article.tarjeta.prod[data-cat]
     .prod-pie > .prod-precio (.precio + .precio-nota) + botón del carrito
 ```
 
-Puntos de conexión para la lógica del carrito (rama `claude/carrito-chat`):
+Clases del carrito (rama `claude/carrito-chat`, lógica en `public/js/tienda/carrito.js`, estilos base en `public/css/carrito.css`). **No se renombran.**
 
-- `.btn-carrito[data-id]` es el botón de la tarjeta. Conserva `.cw-mas` y el `aria-label` «Agregar a mi cotización», que usan sus pruebas.
-- `.en-carrito` es el estado activo: fondo turquesa suave y texto «En el carrito».
-- `#cab-carrito .cab-n` es el contador de la cabecera.
+| Elemento | Clase / id real | Aspecto de marca |
+|---|---|---|
+| Botón de la tarjeta | `.cw-mas` (lo crea `Carrito.boton`; `aria-label` «Agregar a mi cotización») | `catalogo.js` le agrega `.btn-turquesa.btn-carrito[data-id]`, el ícono `carrito` y el texto «Añadir al carrito» |
+| Estado «ya está en la lista» | `.en-carrito` sobre `.cw-mas.btn-carrito` | Fondo `--turquesa-suave`, texto `--turquesa-texto` y «En el carrito». Se repinta con el evento `carrito:cambio` |
+| Botón de la ficha | `.cw-mas.cw-mas-txt` dentro de `#ficha` | Turquesa, 44 px |
+| Carrito de la cabecera | `#cab-carrito` (`.cab-carrito`) con `.cab-n` | Botón de 48 px con ícono; `.cab-n` es la insignia naranja (`.contador-naranja`), número azul |
+| Widget flotante | `.cw`, `.cw-burbuja`, `.cw-panel`, `.cw-tabs`, `.cw-msg`… | Hereda los tokens: azul para la burbuja y los mensajes del cliente, `--hundido` para los demás |
 
-`catalogo.js` repinta los botones con el evento `carrito:cambio`.
+Las reglas de marca que pisan a `carrito.css` están en `tienda.css` con mayor especificidad (`.cs .tarjeta .btn-carrito`, `.cs .cab .cab-n`, `.cs .cab .cab-der`), así `carrito.css` puede seguir cambiando sin romper el aspecto.
 
 ### Insignias y etiquetas
 
@@ -177,14 +181,6 @@ Encabezado en estilo etiqueta sobre `--superficie`, filas de 44 px (40 px en el 
 - **Carga:** `.esqueleto`, con brillo que se apaga si el usuario pide reducir movimiento.
 - **Error:** el mensaje de la API dentro de `.error`.
 
-### Panel del equipo
-
-- **Menú lateral:** `.lateral`, con logo, «Panel del equipo» y `.item`. El ítem activo lleva fondo verde agua y trazo turquesa a la izquierda.
-- **Cabecera:** `.cabecera` de 60 px.
-- **Tablero:** `.kpi`, con `.valor` azul 800.
-- **Listas:** `.fila-lista`; la seleccionada tiene fondo turquesa suave.
-- **Chats:** `.chat-asesor` en azul.
-
 ## 7. Tono de voz
 
 - **Trato:** «usted» con el cliente (regla del equipo en `docs/PARALELO.md`, que manda sobre el tuteo del manual en PDF), en español de Colombia.
@@ -211,3 +207,51 @@ Encabezado en estilo etiqueta sobre `--superficie`, filas de 44 px (40 px en el 
 2. Use solo las clases de la sección 6. Si falta una, créela en el CSS de su área usando solo tokens.
 3. Mantenga un solo acento naranja por vista y el turquesa para confirmar.
 4. Revise el contraste y el foco, y que no haya desborde a 390 px, antes de subir.
+
+## 10. Cómo aplicarlo al panel del administrador
+
+El panel (`public/equipo/`, `public/js/panel/`, `public/css/panel.css`) lo rediseña otra rama. Ya recibe la marca por los archivos compartidos: el fondo `--fondo-pagina`, la tipografía Manrope, los botones, campos, tablas, insignias, modales y toasts de `componentes.css`. Lo que falta va en `panel.css`, solo con tokens.
+
+**Debe mantenerse sobrio y denso:** es una herramienta de trabajo, no una vitrina.
+
+- **Sin decoración.** Nada de circuito, título display ni fotos. Un solo acento naranja por vista: el punto de avisos (`.punto`) o una alerta.
+- **Tipografía.**
+  - H1 de 24 a 26 px (`.contenido h1`) y H2 de 16 a 17 px. `--fs-display` no se usa en el panel.
+  - Cuerpo de 14 px y etiquetas de tabla en estilo `--fs-etiqueta`.
+- **Densidad.**
+  - Filas de tabla de 40 px (`.cs .app td{height:40px}`) y relleno de tarjeta de 16 px.
+  - Tarjetas y KPI sin sombra (`box-shadow:none`): solo el borde `--linea`.
+  - Separación entre bloques de 16 px y entre secciones de 32 px.
+
+**Logo y menú lateral**
+
+- Logo `public/img/logo-carsystem.png` a 120 px de ancho en la parte alta de `.lateral` y a 140 px en el ingreso (`.login-caja`). Debajo, «Panel del equipo» en estilo etiqueta (`--fs-etiqueta`, 800, mayúsculas, `--texto-2`).
+- Con el menú plegado se oculta el logo, porque el manual no permite separar el ícono del nombre.
+
+**Navegación (`.item`)**
+
+| Estado | Aspecto |
+|---|---|
+| Reposo | `--texto-2`, peso 600 |
+| Puntero encima | Fondo `--fondo-pagina`, texto `--azul` |
+| Activo (`[aria-current=page]`) | Fondo `--verde-agua`, texto `--azul` 700 y trazo izquierdo de 3 px en `--turquesa` (`box-shadow: inset 3px 0 0 var(--turquesa)`) |
+
+Es el mismo lenguaje que `.nav-item` de la tienda.
+
+**Cabecera.** `.cabecera` blanca con borde `--linea`. Las migas van en `--texto-2` y la página actual en `--azul` 700. El buscador va sobre `--fondo-pagina`.
+
+**Datos**
+
+- `.kpi .valor` en `--azul` 800, de 28 a 30 px, con `.ref` en `--texto-2` debajo. Una cifra nunca va sola: lleva qué mide y su fuente.
+- Ganada se muestra con `--ok`/`--turquesa` y perdida con `--peligro`, siempre con texto.
+
+**Listas y selección.** `.fila-lista` blanca con borde `--linea`. Al pasar el puntero, borde `--azul`. Seleccionada (`[aria-pressed=true]`): fondo `--turquesa-suave` y trazo turquesa. `.opcion[aria-pressed=true]` usa la misma regla.
+
+**Chats.** `.chat-asesor` sobre `--azul`, `.chat-msg` sobre `--hundido` y `.chat-sistema` en `--texto-2`. Reemplazar los colores escritos a mano (`#000`, `#F2F2F2`, `#6B6B6B`) que hoy quedan en `panel.css`.
+
+**Velos y menús.** El velo del menú móvil usa `rgba(8,20,47,.45)`. Menús y resultados usan `--sombra-2` y radio `--r-tarjeta`.
+
+**Qué no cambiar**
+
+- Los ids y clases que usan `tests/e2e-panel.js` y la lógica de `public/js/panel/`.
+- Los alias de `tokens.css` (`--primario`, `--texto-suave`, `--borde`…). El panel los usa hoy.
