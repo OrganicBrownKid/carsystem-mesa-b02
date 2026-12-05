@@ -1,6 +1,7 @@
 # Pendientes · UI del panel del administrador (rama `claude/lucid-darwin-37ta5g`)
 
-Alcance: solo el panel interno (`/equipo/`). Archivos tocados: `public/equipo/index.html`, `public/css/panel.css`, `public/js/panel/*`. **No se tocó la tienda** ni `tokens.css` / `componentes.css`.
+Alcance: el panel interno (`/equipo/`): `public/equipo/index.html`, `public/css/panel.css`, `public/js/panel/*`. No se tocó `tokens.css` ni `componentes.css`.
+Por pedido expreso del usuario, esta rama también trae la política de datos y el ingreso de la tienda, y el flujo de venta (servidor y página de aceptación). Se hicieron en ramas locales aparte y se unieron aquí; ver las secciones del final y `docs/pendientes-flujo-venta.md`.
 La rama parte de `claude/keen-hamilton-2q3qkp` y ya incluye `claude/carrito-chat` (sección «Chats» del panel), según el orden de unión de `PARALELO.md`.
 
 ## Qué quedó
@@ -32,3 +33,18 @@ La rama parte de `claude/keen-hamilton-2q3qkp` y ya incluye `claude/carrito-chat
 - **Cartera, no incluido:** las minigráficas de tendencia de los indicadores, porque `/api/rfm` no trae historia por periodo. El filtro «Compraron en 30/90 días» filtra clientes por días desde la última compra; no cambia la ventana del cálculo.
 - **Mapa de segmentos:** las celdas siguen las reglas de `server/services/rfm.js` (`SEG_MAPA` en `public/js/panel/conectado.js`). Si cambian las reglas, hay que cambiar ese mapa.
 - **Textos de la API:** las reglas de cada segmento llegan sin tildes («Compro en los ultimos 30 dias…»); se muestran en el aviso del filtro y en la ayuda de cada barra. Conviene corregirlas en el servicio.
+
+## Ventas (flujo después de la cotización)
+- **Panel «Ventas»** (`public/js/panel/ventas.js`), entre Cotizaciones y Chats. El contador suma las ventas esperando pago y las pagadas por despachar; la campana avisa las pagadas por despachar.
+  Tiene indicadores (por cobrar, por despachar, despachadas, vendido), pestañas por etapa con búsqueda y filas anchas que se reacomodan. Cada fila muestra cliente y código, productos, total, cómo aceptó, el avance en 3 pasos y la acción («Confirmar pago» o «Despachar»).
+- **Buzón:** al abrir «Ventas» se revisa Gmail (como máximo cada 2 minutos, en memoria) y con el botón «Revisar correo». El cron de Vercel gratuito solo corre una vez al día. Con `MAIL_MODE=log` aparece «Simular respuesta del cliente».
+- **Métodos de pago:** gerencia los edita y el asesor solo los ve. Empiezan vacíos; si no hay ninguno, el cliente recibe «Un asesor le enviará los datos de pago».
+- **Detalle de la cotización:** con venta, la línea de tiempo muestra Aceptada, Pago confirmado y Despachada (el cierre como ganada va en el paso del pago). Sin venta y con la cotización respondida, aparece «Registrar aceptación» (nota obligatoria, queda como evidencia).
+- **Abierto:** con una venta en curso se oculta «Cerrar cotización», porque cerrarla como perdida dejaría la venta trabada y no hay ruta para cancelar una venta (`cancelada` existe en la tabla, pero sin endpoint). Falta decidir quién cancela y si se avisa al cliente.
+
+## Política de datos e ingreso de la tienda
+- `public/tienda/legal.html#politica` tiene el texto completo de la versión 1.0, cotejado palabra por palabra con el que entregó el usuario. Solo se agregaron el índice y las anclas `#politica-1` … `#politica-15` y `#politica-aceptacion`.
+- El cuadro «Ingresar» de la tienda (`public/js/tienda/base.js`) tiene la casilla obligatoria «He leído y acepto la Política de tratamiento de datos personales», debajo del botón. Sin marcarla no se intenta el ingreso. Al ingresar, `POST /api/politica/aceptar` guarda el consentimiento con la versión.
+- **Para completar antes de publicar:** «[Fecha de aprobación]» y «[Número Corporativo]» siguen como marcadores en la política. Falta decidir si se quita el aviso «Texto provisional» de la página legal.
+- El ingreso del panel (`/equipo/`) no pide la casilla: es para el equipo, no para clientes.
+- `tests/e2e-tienda.js` falla en la línea 27 (espera una tarjeta sin existencias). Ya fallaba antes de estos cambios, en `d5b1e41`.
