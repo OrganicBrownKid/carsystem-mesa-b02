@@ -15,6 +15,9 @@
     suspension: '<path d="M12 2.5v3M12 18.5v3"/><rect x="9.5" y="5.5" width="5" height="4" rx="1"/><path d="M8 11l8 1.5M8 13.5l8 1.5M8 16l8 1.5"/><rect x="10.5" y="9.5" width="3" height="9" rx="1"/>',
     electrico: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M7 7V5h3v2M14 7V5h3v2M7.5 13.5h3M15 12v3M13.5 13.5h3"/>',
     refrigeracion: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v16M12 4v16M16 4v16"/>',
+    escudo: '<path d="M12 3 5 6v5.5c0 4.3 3 7.9 7 9.5 4-1.6 7-5.2 7-9.5V6Z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
+    papelera: '<path d="M4 7h16M10 7V4.5h4V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
+    chat: '<path d="M4 18.5 5.3 15A7.5 7.5 0 1 1 8.5 18Z"/><path d="M9.5 9.5c0 2.5 2.5 5 5 5l1.2-1.4-1.8-1-.9.8c-.9-.4-1.7-1.2-2.1-2.1l.8-.9-1-1.8Z"/>',
     filtros: '<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/><path d="M8.5 9v9M12 9.2v9.3M15.5 9v9"/>',
   };
   // Los iconos son constantes propias (no datos), se arman con DOMParser sin tocar innerHTML.
@@ -165,6 +168,18 @@
   const ESTADOS = { en_revision: ['En revisión', 'i-alerta'], respondida: ['Respondida', 'i-exito'], pendiente_asesor: ['En revisión', 'i-alerta'], respondida_auto: ['Respondida', 'i-exito'], respondida_asesor: ['Respondida', 'i-exito'], cerrada: ['Cerrada', ''], ganada: ['Ganada', 'i-exito'], perdida: ['Perdida', 'i-error'], vencida: ['Vencida', 'i-error'] };
   const insigniaEstado = (e) => { const [t, c] = ESTADOS[e] || [e || '—', '']; return el('span', { class: `insignia ${c}` }, t); };
 
-  window.T = { icono, sesion, opcional, filtros, campana, esInicio, tarjetaVacia, cargando, insigniaEstado, $ };
+  // Categoría por prefijo del código del expediente (FR-, MO-…) o, si no, por palabras del nombre. Lo usan la tarjeta y el resumen del carrito.
+  const PREFIJOS = { FR: 'Frenos', MO: 'Motor', SU: 'Suspensión', EL: 'Eléctrico', RE: 'Refrigeración', FI: 'Filtros' };
+  const PALABRAS = [[/fren|pastilla|disco/i, 'Frenos'], [/filtro/i, 'Filtros'], [/amortigu|r[oó]tula|suspensi/i, 'Suspensión'],
+    [/bater|alternador|faro|buj[ií]a|el[eé]ctric/i, 'Eléctrico'], [/radiador|termostato|bomba de agua|refrig/i, 'Refrigeración'], [/.*/, 'Motor']];
+  const categoria = (r) => PREFIJOS[String(r.codigo || '').slice(0, 2).toUpperCase()] || PALABRAS.find(([re]) => re.test(r.nombre || ''))[1];
+  const ICONO_CAT = { Frenos: 'frenos', Motor: 'motor', 'Suspensión': 'suspension', 'Eléctrico': 'electrico', 'Refrigeración': 'refrigeracion', Filtros: 'filtros' };
+  // Fotos propias en /img/repuestos/<codigo>.webp: se listan aquí solo las que existen (ver public/img/CREDITOS.md).
+  const FOTOS = new Set([]);
+  const fotoDe = (r) => (/^\/[\w\/.-]+$/.test(r.foto || '') ? r.foto : FOTOS.has(r.codigo) ? `/img/repuestos/${r.codigo}.webp` : null);
+  // Miniatura: foto si existe; si no, el ícono de la categoría sobre fondo neutro.
+  const miniatura = (r, clase, tam = 24) => { const f = fotoDe(r); return el('span', { class: clase, 'aria-hidden': 'true' }, f ? el('img', { src: f, alt: '', loading: 'lazy' }) : icono(ICONO_CAT[categoria(r)], tam, 1.5)); };
+
+  window.T = { icono, PREFIJOS, categoria, ICONO_CAT, fotoDe, miniatura, sesion, opcional, filtros, campana, esInicio, tarjetaVacia, cargando, insigniaEstado, $ };
   montarCabecera(); montarPie();
 })();

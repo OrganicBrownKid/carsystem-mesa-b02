@@ -17,15 +17,7 @@
     $('f-disp').setAttribute('aria-pressed', String(estado.disp));
   };
   // ---- Tarjeta de producto (marca: docs/manual-de-marca.md §Tarjeta de producto) ----
-  // Categoría: por prefijo del código del expediente; si no, por palabras del nombre.
-  const PREFIJOS = { FR: 'Frenos', MO: 'Motor', SU: 'Suspensión', EL: 'Eléctrico', RE: 'Refrigeración', FI: 'Filtros' };
-  const PALABRAS = [[/fren|pastilla|disco/i, 'Frenos'], [/filtro/i, 'Filtros'], [/amortigu|r[oó]tula|suspensi/i, 'Suspensión'],
-    [/bater|alternador|faro|buj[ií]a|el[eé]ctric/i, 'Eléctrico'], [/radiador|termostato|bomba de agua|refrig/i, 'Refrigeración'], [/.*/, 'Motor']];
-  const categoria = (r) => PREFIJOS[String(r.codigo || '').slice(0, 2).toUpperCase()] || PALABRAS.find(([re]) => re.test(r.nombre || ''))[1];
-  const ICONO_CAT = { Frenos: 'frenos', Motor: 'motor', 'Suspensión': 'suspension', 'Eléctrico': 'electrico', 'Refrigeración': 'refrigeracion', Filtros: 'filtros' };
-  // Fotos propias en /img/repuestos/<codigo>.webp: se listan aquí solo las que existen (ver public/img/CREDITOS.md).
-  const FOTOS = new Set([]);
-  const fotoDe = (r) => (/^\/[\w\/.-]+$/.test(r.foto || '') ? r.foto : FOTOS.has(r.codigo) ? `/img/repuestos/${r.codigo}.webp` : null);
+  const { PREFIJOS, categoria, ICONO_CAT, fotoDe } = T;
 
   // La ficha (/api/catalogo/:id) trae especificación y compatibilidad en `descripcion`: se pide una vez por referencia.
   const detalles = new Map();
