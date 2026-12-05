@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estado de una cotización — Carsystem 360</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/componentes.css">
+<link rel="stylesheet" href="/css/tienda.css">
+</head>
+<body class="cs">
+<header id="cabecera"></header>
+<main id="contenido">
+  <h1>Consultar una cotización</h1>
+  <div class="form-col">
+    <form id="form" novalidate>
+      <label class="campo" for="codigo">Código de la cotización</label>
+      <input type="text" id="codigo" autocomplete="off" required>
+      <p class="ayuda-texto">Lo encuentra en el correo que le enviamos, por ejemplo CS-ABC123.</p>
+      <p><button class="btn" type="submit">Consultar</button></p>
+    </form>
+    <div id="res" aria-live="polite"></div>
+  </div>
+</main>
+<footer id="pie"></footer>
+<script src="/js/comun.js"></script>
+<script src="/js/tienda/base.js"></script>
+<script src="/js/tienda/estado.js"></script>
+</body></html>
