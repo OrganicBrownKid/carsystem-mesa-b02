@@ -8,7 +8,7 @@
 
   // IVA mostrado sobre precios antes de IVA (pendiente de confirmar con la rama de precios: docs/pendientes-ui-marca.md).
   const IVA = 0.19;
-  // Número de WhatsApp de Carsystem en formato internacional sin "+" (p. ej. 573001234567). Vacío = el botón se ve desactivado con «Próximamente».
+  // Número de WhatsApp de Carsystem en formato internacional sin "+" (p. ej. 573001234567). Vacío = el botón se ve deshabilitado.
   const WHATSAPP = '';
 
   const cuerpo = el('div', { class: 'cp-cuerpo' });
@@ -73,11 +73,10 @@
         el('div', {}, el('dt', {}, 'IVA (19 %)'), el('dd', {}, cop(iva))),
         el('div', { class: 'cp-total' }, el('dt', {}, 'Total'), el('dd', {}, cop(total)))));
       partes.push(el('a', { class: 'btn cp-btn', href: '/tienda/mi-cotizacion.html' }, T.icono('escudo', 20, 2), 'Confirmar cotización'));
-      // Con número: enlace a WhatsApp con la lista escrita. Sin número: el mismo botón, desactivado, con «Próximamente».
+      // Con número: enlace a WhatsApp con la lista escrita. Sin número: el mismo botón, deshabilitado.
       partes.push(WHATSAPP
         ? el('a', { class: 'btn cp-btn cp-whatsapp', href: `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensajeWhatsapp(r.lineas, sub, iva, total))}`, target: '_blank', rel: 'noopener' }, T.icono('chat', 20, 1.75), 'Enviar cotización por WhatsApp')
-        : el('button', { type: 'button', class: 'btn cp-btn cp-whatsapp', disabled: true, 'aria-describedby': 'cp-wa-pronto' }, T.icono('chat', 20, 1.75), 'Enviar cotización por WhatsApp',
-          el('span', { class: 'cp-pronto', id: 'cp-wa-pronto' }, 'Próximamente')));
+        : el('button', { type: 'button', class: 'btn cp-btn cp-whatsapp', disabled: true }, T.icono('chat', 20, 1.75), 'Enviar cotización por WhatsApp'));
       partes.push(el('p', { class: 'cp-nota' }, 'Precios en COP, antes de IVA, para cliente particular. El asesor confirma la cotización final.'));
     } else {
       partes.push(el('a', { class: 'btn cp-btn', href: '/tienda/mi-cotizacion.html' }, T.icono('escudo', 20, 2), 'Confirmar cotización'));

@@ -159,7 +159,7 @@
       el('nav', { 'aria-label': 'Información legal', class: 'fila' },
         el('a', { href: '/tienda/legal.html#politica' }, 'Política de datos'), el('a', { href: '/tienda/legal.html#terminos' }, 'Términos'),
         el('a', { href: '/tienda/legal.html#contacto' }, 'Contacto'), el('a', { href: '/baja.html' }, 'Darme de baja'),
-        el('a', { href: '/tienda/estado.html' }, 'Consultar una cotización')),
+        el('a', { href: '/tienda/estado.html' }, 'Consultar una cotización'), el('a', { href: '/tienda/creditos.html' }, 'Créditos de imágenes')),
       el('span', {}, '© Carsystem 360')));
   }
 
@@ -175,7 +175,7 @@
   const categoria = (r) => PREFIJOS[String(r.codigo || '').slice(0, 2).toUpperCase()] || PALABRAS.find(([re]) => re.test(r.nombre || ''))[1];
   const ICONO_CAT = { Frenos: 'frenos', Motor: 'motor', 'Suspensión': 'suspension', 'Eléctrico': 'electrico', 'Refrigeración': 'refrigeracion', Filtros: 'filtros' };
   // Fotos propias en /img/repuestos/<codigo>.webp: se listan aquí solo las que existen (ver public/img/CREDITOS.md).
-  const FOTOS = new Set([]);
+  const FOTOS = new Set(['FR-101', 'FR-102', 'MO-201', 'MO-202', 'SU-301', 'SU-302', 'EL-401', 'EL-402', 'RE-501', 'RE-502', 'FI-601', 'FI-602']);
   const fotoDe = (r) => (/^\/[\w\/.-]+$/.test(r.foto || '') ? r.foto : FOTOS.has(r.codigo) ? `/img/repuestos/${r.codigo}.webp` : null);
   // Miniatura: foto si existe; si no, el ícono de la categoría sobre fondo neutro.
   const miniatura = (r, clase, tam = 24) => { const f = fotoDe(r); return el('span', { class: clase, 'aria-hidden': 'true' }, f ? el('img', { src: f, alt: '', loading: 'lazy' }) : icono(ICONO_CAT[categoria(r)], tam, 1.5)); };

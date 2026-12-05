@@ -4,7 +4,7 @@
 
 Comparación lado a lado: `docs/referencia/capturas/comparacion-referencia-vs-actual.webp`.
 
-1. **Fotos de repuestos.** No se pudieron descargar porque la red de la sesión bloquea Wikimedia Commons, Unsplash y Pexels. Cada tarjeta muestra el ícono de su categoría sobre un bloque neutro. La lista de fotos por código y cómo agregarlas está en `public/img/CREDITOS.md`.
+1. **Fotos de repuestos (resuelto en parte).** Ya están las 12, aprobadas por el usuario. Seis quedaron provisionales y conviene cambiarlas: FR-101 son pastillas de bicicleta, FR-102 es un disco de cuatrimoto, SU-301 son coilovers, RE-501 muestra solo el tapón del radiador, RE-502 se ve con el empaque y en FI-602 se ve la marca Hastings. Antes: No se pudieron descargar porque la red de la sesión bloquea Wikimedia Commons, Unsplash y Pexels. Cada tarjeta muestra el ícono de su categoría sobre un bloque neutro. La lista de fotos por código y cómo agregarlas está en `public/img/CREDITOS.md`.
 2. **Cabecera de 94 px (la referencia tiene 72 px).** El logo del expediente se muestra a 120 px de ancho, el mínimo que fija el manual. Todo baja unos 22 px.
 3. **Navegación.** La referencia tiene «Cotizaciones · Inventario · Mis pedidos». La tienda usa las páginas que existen: «Inicio · Cotizar · Mis cotizaciones · Ayuda». No hay inventario público.
 4. **Filtros de vehículo.** Marca, línea, año, «Solo disponibles» y «Limpiar filtros» no aparecen en la referencia. Se conservan porque los usan la tienda y las pruebas, y van en la misma fila de «Resultados de cotización».
@@ -16,7 +16,7 @@ Comparación lado a lado: `docs/referencia/capturas/comparacion-referencia-vs-ac
 
 ## Resumen flotante del carrito
 
-- **Número de WhatsApp.** Falta el número de Carsystem. Se pone en la constante `WHATSAPP` de `public/js/tienda/carrito-previa.js`, en formato internacional sin «+» (p. ej. `573001234567`). Mientras esté vacía, el botón verde se ve desactivado con «Próximamente».
+- **Número de WhatsApp.** Falta el número de Carsystem. Se pone en la constante `WHATSAPP` de `public/js/tienda/carrito-previa.js`, en formato internacional sin «+» (p. ej. `573001234567`). Mientras esté vacía, el botón verde se ve deshabilitado.
 - **IVA.** El resumen suma un IVA del 19 % sobre el total del servidor, siguiendo el diseño del equipo («antes de IVA»). **Para la rama de precios:** confirmar que los precios son antes de IVA y, mejor, que `/api/carrito/cotizar` devuelva `iva` y `total_con_iva`, para que el resumen y la cotización enviada no muestren cifras distintas. Hoy «Mi cotización» muestra el total sin IVA.
 - **«Confirmar compra».** El botón del diseño dice «Confirmar cotización», porque no hay compra en línea; lleva a «Mi cotización».
 
