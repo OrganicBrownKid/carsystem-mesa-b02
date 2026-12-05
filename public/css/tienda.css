@@ -1,0 +1,68 @@
+/* Web publica tipo tienda (parte 3 §4). Usa tokens.css y componentes.css; aqui solo lo propio de la tienda. */
+.cs .cab{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--borde)}
+.cs .cab-fila{display:flex;align-items:center;gap:16px;max-width:1200px;margin:0 auto;padding:12px 24px}
+.cs .marca{font-size:18px;font-weight:700;text-decoration:none;white-space:nowrap}
+.cs .buscador{flex:1 1 auto;max-width:600px;margin:0 auto;position:relative}
+.cs .buscador input{padding-left:38px;min-height:44px}
+.cs .buscador svg{position:absolute;left:12px;top:13px;color:var(--texto-suave)}
+.cs .cab-der{display:flex;align-items:center;gap:8px}
+.cs .enlace{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:var(--r-campo);text-decoration:none;font-weight:500;color:var(--texto);background:none;border:0;font-family:var(--fuente);font-size:14px;cursor:pointer}
+.cs .enlace:hover{background:var(--superficie-2)}
+.cs .franja{border-top:1px solid var(--borde);background:#fff}
+.cs .franja-in{display:flex;gap:4px;max-width:1200px;margin:0 auto;padding:0 20px;overflow-x:auto;white-space:nowrap}
+.cs .franja .enlace{color:var(--texto-suave)}
+.cs .franja .enlace[aria-expanded=true],.cs .franja .enlace[aria-current=page]{color:var(--texto)}
+.cs .panel-menu{position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid var(--borde);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.cs .panel-menu ul{list-style:none;margin:0 auto;padding:12px 24px;max-width:1200px;display:flex;flex-wrap:wrap;gap:4px}
+.cs .avatar{width:40px;height:40px;border-radius:50%;background:var(--primario);color:#fff;border:0;font:600 14px var(--fuente);cursor:pointer}
+.cs .menu-usuario{position:absolute;right:24px;top:100%;background:#fff;border:1px solid var(--borde);border-radius:var(--r-tarjeta);box-shadow:0 8px 24px rgba(0,0,0,.12);padding:8px;display:flex;flex-direction:column;min-width:200px}
+.cs .menu-usuario .enlace{justify-content:flex-start;width:100%}
+.cs main{max-width:1200px;margin:0 auto;padding:32px 24px 64px}
+.cs .portada{padding:32px 0 24px}
+.cs .portada h1{font-size:44px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0 0 12px;max-width:700px}
+.cs .portada p{font-size:17px;color:var(--texto-suave);margin:0 0 20px}
+.cs .oferta{margin:16px 0 0;font-weight:500}
+.cs .filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:24px 0 16px}
+.cs .chip-sel{position:relative}
+.cs .chip-sel select{width:auto;min-height:40px;border-radius:var(--r-campo);padding:0 12px;cursor:pointer}
+.cs .chip{min-height:40px}
+.cs .rejilla{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.cs .prod{display:flex;flex-direction:column;gap:8px}
+.cs .prod h3{font-size:15px;font-weight:600;margin:4px 0 0}
+.cs .prod h3 a{text-decoration:none}
+.cs .prod h3 a:hover{text-decoration:underline}
+.cs .prod .acciones{margin-top:auto;padding-top:8px}
+.cs .prod .insignia{align-self:flex-start}
+.cs .foto svg{width:44px;height:44px}
+.cs .foto-grande{aspect-ratio:1/1;border-radius:var(--r-tarjeta)}
+.cs .foto-grande svg{width:72px;height:72px}
+.cs .ficha{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+.cs .ficha h1{font-size:28px}
+.cs .form-col{max-width:560px}
+.cs .dos{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cs .resultado{text-align:center;padding:32px 20px}
+.cs .resultado .precio{font-size:44px;font-weight:700;margin:8px 0}
+.cs .resultado svg{width:40px;height:40px;color:var(--texto-suave)}
+.cs details.faq{border-bottom:1px solid var(--borde);padding:12px 0}
+.cs details.faq summary{cursor:pointer;font-weight:600;min-height:24px}
+.cs details.faq p{margin:8px 0 0;color:var(--texto-suave)}
+.cs .linea-tiempo{list-style:none;margin:12px 0 0;padding:0;border-left:2px solid var(--borde)}
+.cs .linea-tiempo li{padding:0 0 12px 16px}
+.cs .pie{border-top:1px solid var(--borde);padding:24px;color:var(--texto-suave)}
+.cs .pie-in{display:flex;flex-wrap:wrap;gap:8px 24px;max-width:1200px;margin:0 auto;justify-content:space-between}
+.cs .pie a{color:var(--texto-suave)}
+.cs .lista{display:flex;flex-direction:column;gap:12px}
+.cs .ayuda-texto{font-size:13px;color:var(--texto-suave);margin:4px 0 0}
+.cs .cols{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+@media (max-width:1000px){.cs .rejilla{grid-template-columns:repeat(2,1fr)}.cs .ficha,.cs .cols{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .cs .cab-fila{flex-wrap:wrap;padding:8px 16px;gap:8px}
+  .cs .buscador{order:3;flex:1 1 100%;max-width:none;margin:0}
+  .cs .cab-der{margin-left:auto}
+  .cs main{padding:20px 16px 48px}
+  .cs .portada h1{font-size:32px}
+  .cs .rejilla,.cs .dos{grid-template-columns:1fr}
+  .cs .franja-in{padding:0 8px}
+  .cs .panel-menu ul{padding:12px 16px}
+  .cs .menu-usuario{right:16px}
+}

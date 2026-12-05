@@ -3,20 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Darme de baja — Carsystem</title>
-<link rel="stylesheet" href="/css/app.css">
+<title>Darme de baja — Carsystem 360</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/componentes.css">
+<link rel="stylesheet" href="/css/tienda.css">
 </head>
-<body>
-<header class="top"><div class="in"><h1>Carsystem</h1></div></header>
-<main>
-  <section class="card">
-    <h2>Darme de baja de los recordatorios</h2>
-    <p>No recibirás más mensajes de seguimiento sobre tu cotización.</p>
-    <button id="baja" class="acento" type="button">Confirmar baja</button>
+<body class="cs">
+<header id="cabecera"></header>
+<main id="contenido">
+  <section class="form-col">
+    <h1>Darme de baja de los recordatorios</h1>
+    <p>Si confirma, no le enviaremos más recordatorios sobre sus cotizaciones.</p>
+    <div id="manual" class="oculto">
+      <label class="campo" for="codigo">Código de la cotización</label>
+      <input type="text" id="codigo" autocomplete="off">
+    </div>
+    <p><button id="baja" class="btn" type="button">Confirmar baja</button></p>
     <div id="msg" aria-live="polite"></div>
   </section>
 </main>
+<footer id="pie"></footer>
 <script src="/js/comun.js"></script>
-<script src="/js/baja.js"></script>
-</body>
-</html>
+<script src="/js/tienda/base.js"></script>
+<script src="/js/tienda/baja.js"></script>
+</body></html>

@@ -3,73 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Carsystem — Cotiza tu repuesto</title>
-<link rel="stylesheet" href="/css/app.css">
+<title>Repuestos con precio en segundos — Carsystem 360</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/componentes.css">
+<link rel="stylesheet" href="/css/tienda.css">
 </head>
-<body>
-<header class="top"><div class="in">
-  <h1>Carsystem · Cotiza tu repuesto</h1>
-  <a href="/equipo/">Acceso equipo Carsystem</a>
-</div></header>
-<main>
-  <section class="card" aria-labelledby="t1">
-    <h2 id="t1">1. Busca tu repuesto</h2>
-    <p class="suave">Elige marca, línea y año del vehículo. Verás el precio y si lo tenemos disponible.</p>
-    <div class="grid g3">
-      <div><label for="f-marca">Marca</label><select id="f-marca"><option value="">Todas</option></select></div>
-      <div><label for="f-linea">Línea</label><select id="f-linea"><option value="">Todas</option></select></div>
-      <div><label for="f-anio">Año</label><select id="f-anio"><option value="">Todos</option></select></div>
+<body class="cs">
+<header id="cabecera"></header>
+<main id="contenido">
+  <section class="portada">
+    <h1>Repuestos con precio en segundos.</h1>
+    <p>Cotice en línea y reciba el precio en su correo.</p>
+    <a class="btn" href="/tienda/cotizar.html">Cotizar ahora</a>
+    <p id="ofertas" class="oferta"></p>
+  </section>
+  <section id="catalogo" aria-labelledby="t-cat">
+    <h2 id="t-cat">Catálogo</h2>
+    <div class="filtros" role="group" aria-label="Filtros del catálogo">
+      <div class="chip-sel"><label class="visually-hidden" for="f-marca">Marca</label><select id="f-marca"></select></div>
+      <div class="chip-sel"><label class="visually-hidden" for="f-linea">Línea</label><select id="f-linea"></select></div>
+      <div class="chip-sel"><label class="visually-hidden" for="f-anio">Año</label><select id="f-anio"></select></div>
+      <button class="chip" type="button" id="f-disp" aria-pressed="false">Solo disponibles</button>
+      <button class="btn btn-fantasma" type="button" id="f-limpiar">Limpiar filtros</button>
     </div>
-    <label for="f-q">O escribe el nombre del repuesto</label>
-    <input id="f-q" type="text" maxlength="40" placeholder="Ej.: pastillas de freno" autocomplete="off">
-  </section>
-
-  <section aria-labelledby="t2">
-    <h2 id="t2">Resultados</h2>
-    <div id="resultados" class="grid g2" aria-live="polite"></div>
-  </section>
-
-  <section id="cotizar" class="card oculto" aria-labelledby="t3">
-    <h2 id="t3">2. Pide tu cotización</h2>
-    <p id="ref-elegida" class="aviso"></p>
-    <form id="form" novalidate>
-      <div class="grid g2">
-        <div><label for="nombre">Nombre completo</label><input id="nombre" type="text" maxlength="80" autocomplete="name" required></div>
-        <div><label for="email">Correo electrónico (aquí te respondemos)</label><input id="email" type="email" maxlength="120" autocomplete="email" required></div>
-        <div><label for="cantidad">Cantidad</label><input id="cantidad" type="number" min="1" max="1000" value="1" required></div>
-        <div><label for="canal">¿Por dónde nos contactas?</label>
-          <select id="canal"><option value="web">Página web</option><option value="whatsapp">WhatsApp</option><option value="telefono">Teléfono</option><option value="presencial">En el almacén</option><option value="otro">Otro</option></select></div>
-      </div>
-      <fieldset class="card">
-        <legend><strong>¿Quién compra?</strong></legend>
-        <div class="opciones">
-          <label class="opcion"><input type="radio" name="tipo" value="taller_recurrente" checked> <span><strong>Taller recurrente</strong><br><span class="suave pequeno">Compro con frecuencia</span></span></label>
-          <label class="opcion"><input type="radio" name="tipo" value="taller_credito"> <span><strong>Taller a crédito</strong><br><span class="suave pequeno">Compro a plazo</span></span></label>
-          <label class="opcion"><input type="radio" name="tipo" value="particular"> <span><strong>Particular</strong><br><span class="suave pequeno">Una compra para mi vehículo</span></span></label>
-        </div>
-      </fieldset>
-      <label for="notas">Notas (opcional)</label>
-      <textarea id="notas" maxlength="500" placeholder="Algo que debamos saber: urgencia, referencia alterna…"></textarea>
-      <label class="chk"><input id="ley" type="checkbox" required> <span>Autorizo el tratamiento de mis datos personales para atender esta cotización (Ley 1581 de 2012).</span></label>
-      <label class="chk"><input id="seg" type="checkbox"> <span>Autorizo que Carsystem me envíe hasta dos recordatorios sobre esta cotización. Puedo darme de baja cuando quiera. (Opcional)</span></label>
-      <div class="fila"><button class="acento" type="submit" id="enviar">Cotizar ahora</button><button type="button" class="sec" id="cancelar">Cancelar</button></div>
-      <div id="form-msg"></div>
-    </form>
-  </section>
-
-  <section id="resultado" class="card oculto" aria-live="polite" tabindex="-1"></section>
-
-  <section class="card" aria-labelledby="t4">
-    <h2 id="t4">¿Ya cotizaste? Consulta el estado</h2>
-    <form id="form-estado" class="fila" novalidate>
-      <div><label for="codigo" class="visually-hidden">Código de cotización</label><input id="codigo" type="text" maxlength="20" placeholder="Ej.: CS-AB12CD"></div>
-      <button type="submit" class="sec">Consultar</button>
-    </form>
-    <div id="estado-msg" aria-live="polite"></div>
+    <p id="conteo" class="suave" role="status"></p>
+    <div id="rejilla" class="rejilla"></div>
   </section>
 </main>
-<footer>Carsystem · MVP del Bootcamp 2 · Datos tratados conforme a la Ley 1581 de 2012.</footer>
+<footer id="pie"></footer>
 <script src="/js/comun.js"></script>
-<script src="/js/cliente.js"></script>
-</body>
-</html>
+<script src="/js/tienda/base.js"></script>
+<script src="/js/tienda/catalogo.js"></script>
+</body></html>
