@@ -144,3 +144,12 @@ Cotización con varias referencias, asistente de IA y chat con el asesor. Migrac
 | `POST /api/chats/:id/cerrar` | asesor, gerencia | Cierra la conversación. Auditoría `cerrar_chat` |
 
 `GET /api/cotizaciones` y `/api/mis-cotizaciones[/:codigo]` incluyen `lineas`. Al cerrar como ganada se descuentan las existencias **por línea** en una sola transacción (si una línea no alcanza: 409 y no se descuenta nada). `tiempo de primera respuesta` de los chats queda en `conversaciones.primera_respuesta_en` (no se integró al tablero para no tocar sus indicadores).
+
+## politica
+Casilla obligatoria «He leído y acepto la Política de tratamiento de datos personales» en el cuadro «Ingresar» de la tienda (texto completo en `/tienda/legal.html#politica`, con anclas `#politica-1` … `#politica-15` y `#politica-aceptacion`). Migración `710_politica.sql` (SQLite y Postgres): columna `consentimientos.version` (las filas anteriores quedan en `NULL`).
+
+| Método y ruta | Rol | Descripción |
+|---|---|---|
+| `POST /api/politica/aceptar` | cualquier sesión (20/15 min) | `{version: '1.0'}` → `{ok: true, registrado, version}`. Con cliente: guarda un consentimiento `datos` aceptado con `version`, IP y fecha, y audita `aceptar_politica`; si la última autorización de datos ya es esa versión y sigue vigente, no repite la fila (`registrado: false`). Equipo (asesor, gerencia) sin ficha de cliente: `registrado: false`, sin guardar. 401 sin sesión; 400 si la versión no es una publicada |
+
+El navegador llama a esta ruta **después** de un ingreso correcto y no espera más de 4 s: si falla, el ingreso sigue. Sin la casilla marcada el cuadro no llama a `/api/auth/login` (mensaje de error, foco en la casilla y `aria-invalid`). Si la política cambia, subir la versión en `server/routes/politica.js` (`VERSIONES`) y en `public/js/tienda/base.js` (`POLITICA`).
