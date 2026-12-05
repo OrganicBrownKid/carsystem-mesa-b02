@@ -10,6 +10,8 @@ const clave = () => crypto.randomBytes(9).toString('base64url');
 
 async function sembrar(db) {
   const creadas = [];
+  // Datos reales del expediente primero: si cargan, los CSV de ejemplo de data/ ya no se usan.
+  await require('./seeds/expediente')(db);
   if (!(await db.get('SELECT 1 x FROM referencias LIMIT 1'))) {
     for (const r of leerCsv(path.join(DATA, 'referencias.csv'))) {
       await db.run('INSERT INTO referencias (codigo,marca,linea,anio,nombre,precio,existencias,punto_reorden) VALUES (?,?,?,?,?,?,?,?)',

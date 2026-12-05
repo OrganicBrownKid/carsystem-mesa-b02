@@ -8,17 +8,33 @@ const cop = (n) => `$${Math.round(n).toLocaleString('es-CO')}`;
 const fecha = (iso) => new Date(iso).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
 const detalleRef = (r) => `${r.nombre} (${r.marca} ${r.linea} ${r.anio})`;
 
+// marca/linea/anio filtran por vehiculo compatible (tabla compatibilidad: una fila por vehiculo, anio dentro de [desde, hasta]);
+// una referencia sin filas de compatibilidad se filtra por sus columnas marca/linea/anio.
 async function catalogo(db, { marca, linea, anio, q } = {}) {
   const w = []; const p = [];
-  if (marca) { w.push('marca = ?'); p.push(String(marca)); }
-  if (linea) { w.push('linea = ?'); p.push(String(linea)); }
-  if (anio) { w.push('anio = ?'); p.push(Number(anio) || 0); }
+  const compat = []; const cp = []; const legado = []; const lp = [];
+  if (marca) { compat.push('c.marca = ?'); cp.push(String(marca)); legado.push('marca = ?'); lp.push(String(marca)); }
+  if (linea) { compat.push('c.linea = ?'); cp.push(String(linea)); legado.push('linea = ?'); lp.push(String(linea)); }
+  if (anio) { const a = Number(anio) || 0; compat.push('(c.anio_desde IS NULL OR (c.anio_desde <= ? AND c.anio_hasta >= ?))'); cp.push(a, a); legado.push('anio = ?'); lp.push(a); }
+  if (compat.length) {
+    w.push(`(id IN (SELECT c.referencia_id FROM compatibilidad c WHERE ${compat.join(' AND ')}) OR (NOT EXISTS (SELECT 1 FROM compatibilidad c WHERE c.referencia_id = referencias.id) AND ${legado.join(' AND ')}))`);
+    p.push(...cp, ...lp);
+  }
   if (q) { w.push('(nombre LIKE ? OR codigo LIKE ?)'); p.push(`%${String(q).slice(0, 40)}%`, `%${String(q).slice(0, 40)}%`); }
   const rows = await db.all(`SELECT id,codigo,marca,linea,anio,nombre,precio,existencias FROM referencias ${w.length ? 'WHERE ' + w.join(' AND ') : ''} ORDER BY marca,linea,anio,nombre`, p);
   // El publico solo ve disponibilidad, no el inventario exacto.
   return rows.map(({ existencias, ...r }) => ({ ...r, disponible: existencias > 0, existencias_bajas: existencias > 0 && existencias <= 3 }));
 }
-const filtros = (db) => db.all('SELECT DISTINCT marca, linea, anio FROM referencias ORDER BY marca, linea, anio');
+// Vehiculos del catalogo: uno por marca/linea/anio de compatibilidad (los rangos se expanden por anio).
+async function filtros(db) {
+  const set = new Map();
+  const add = (marca, linea, anio) => set.set(`${marca}|${linea}|${anio}`, { marca, linea, anio });
+  for (const c of await db.all('SELECT marca, linea, anio_desde, anio_hasta FROM compatibilidad')) {
+    if (c.anio_desde == null) add(c.marca, c.linea, 0); else for (let a = c.anio_desde; a <= c.anio_hasta; a++) add(c.marca, c.linea, a);
+  }
+  for (const r of await db.all('SELECT DISTINCT marca, linea, anio FROM referencias WHERE id NOT IN (SELECT referencia_id FROM compatibilidad)')) add(r.marca, r.linea, r.anio);
+  return [...set.values()].sort((a, b) => a.marca.localeCompare(b.marca) || a.linea.localeCompare(b.linea) || a.anio - b.anio);
+}
 
 async function crear(db, i) {
   const ref = await db.get('SELECT * FROM referencias WHERE id = ?', [i.referencia_id]);

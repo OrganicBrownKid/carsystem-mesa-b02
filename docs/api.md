@@ -102,3 +102,14 @@ Correo en modo log por defecto (`MAIL_MODE=log`). Enlaces de baja: `/baja.html?t
 | `GET /api/admin/respaldos` · `GET /api/admin/respaldos/:archivo` | gerencia | Listar y descargar (crear: `POST /api/admin/respaldo`) |
 | `GET/PUT /api/admin/configuracion` | gerencia | `plazo_seguimiento_min` (def. 1440), `umbral_roas`, `costo_max_venta`, `correo_gerencia`, `meta_<indicador>`. Claves secretas: nunca |
 | `POST /api/admin/tareas/ejecutar` | gerencia | Envía recordatorios vencidos y evalúa alertas de ROAS (invocable también desde un cron externo) |
+
+## carga-datos-reales
+Al arrancar, `server/seeds/expediente.js` carga los 9 CSV de `data/expediente/` solo en las tablas vacías (idempotente). `DATOS_EJEMPLO=1` conserva los CSV de ejemplo de `data/` (lo usa `npm test` para las pruebas antiguas).
+
+- **Referencias:** `sku`→`codigo`, `precio_cop`→`precio`, `costo_promedio_cop`→`costo`, `stock_fisico`→`existencias`, `stock_minimo`→`punto_reorden`. `marca` es la del repuesto; el texto de compatibilidad queda en `descripcion`.
+- **Compatibilidad:** tabla `compatibilidad` (una fila por vehículo: `marca, linea, anio_desde, anio_hasta`). `GET /api/catalogo?marca&linea&anio` y `GET /api/catalogo/filtros` operan sobre los **vehículos** compatibles (el año cuenta si cae en el rango). Una referencia sin filas (p. ej. «Varios modelos») se filtra por sus columnas `marca/linea/anio`.
+- **Inventario:** tabla `inventario_conteo` (`stock_registrado` 284, `stock_fisico` 127, `diferencia` −157, ubicación, reposición, proveedor).
+- **Clientes:** `clientes` (Taller con crédito → `taller_credito`; Taller de contado → `taller_recurrente`; Particular → `particular`; correo `cNNN@expediente.invalid`, el expediente no trae correo) + `clientes_expediente`. `autoriza_tratamiento_datos = Sí` crea el consentimiento `datos`; «No registrado» no crea ninguno.
+- **Campañas:** `campanas` (`codigo`=`campana_id`, `costo`=`inversion_cop`) + `historico_campanas` (métricas de plataforma).
+- **Históricos:** `historico_cotizaciones|ventas|interacciones|publicaciones|pqr`.
+- **`GET /api/tablero` → `linea_base_historica`** (separada de `indicadores`, que siguen midiendo lo actual): `cotizaciones {total, ganadas, perdidas, tasa_cierre (45,8), con_canal, mediana_horas_respuesta}`, `interacciones {mediana_minutos_primera_respuesta, mediana_minutos_envio_precio, con_campana}`, `conversion_por_segmento[]`, `por_campana[] {inversion, ingresos, roas, nota}` (ROAS nulo si la inversión es 0), `origen {cotizaciones_con_origen, ventas_con_origen}`, `inventario {stock_registrado, stock_fisico, diferencia}`.

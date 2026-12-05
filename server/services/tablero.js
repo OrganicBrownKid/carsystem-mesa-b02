@@ -2,6 +2,7 @@ const cfg = require('../config');
 const { mediana, ahora } = require('../util');
 const seg = require('./seguimiento');
 const campanas = require('./campanas');
+const expediente = require('./expediente');
 
 const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : null);
 const redondo = (x) => (x == null ? null : Math.round(x * 10) / 10);
@@ -62,6 +63,7 @@ async function calcular(db) {
   return {
     generado_en: ahora(),
     totales: { cotizaciones: cs.length, pendientes: cs.filter((c) => c.estado === 'pendiente_asesor').length, cerradas: cerradas.length },
+    linea_base_historica: await expediente.lineaBase(db),
     indicadores, por_segmento: porSegmento, por_campana: porCampana, ab: { versiones: porVersion, ganadora },
     inventario: { unidades_sistema: refs.reduce((x, r) => x + r.existencias, 0), referencias: refs.length, bajo_reorden: refs.filter((r) => r.existencias <= r.punto_reorden) },
   };
