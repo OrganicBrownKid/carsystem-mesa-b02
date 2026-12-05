@@ -1,0 +1,33 @@
+/* Botón de redes sociales (lógica en js/tienda/redes.js). Colores y medidas de tokens.css. */
+.cs .cw-burbuja{display:none}
+/* El panel del asistente queda por encima del botón de redes (56 px + 16 + holgura). */
+.cs .cw{bottom:84px}
+.cs .cw-panel{max-height:min(620px,calc(100vh - 180px))}
+.cs .rs{position:fixed;right:16px;bottom:16px;z-index:41;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.cs .rs-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;align-items:flex-end}
+.cs .rs-lista[hidden]{display:none}
+.cs .rs-li{display:flex;justify-content:flex-end;opacity:0;transform:translateY(12px);animation:rs-sube .22s ease-out forwards}
+.cs .rs-li:nth-last-child(2){animation-delay:.03s}.cs .rs-li:nth-last-child(3){animation-delay:.06s}
+.cs .rs-li:nth-last-child(4){animation-delay:.09s}.cs .rs-li:nth-last-child(5){animation-delay:.12s}
+@keyframes rs-sube{to{opacity:1;transform:none}}
+.cs .rs-principal,.cs .rs-item{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-pildora);cursor:pointer;text-decoration:none;font:600 var(--fs-cuerpo)/1 var(--fuente);box-shadow:var(--sombra-3)}
+.cs .rs-principal{width:56px;height:56px;background:var(--turquesa-boton);color:#fff}
+.cs .rs-principal:hover{background:var(--turquesa-boton-hover)}
+.cs .rs-item{min-width:48px;height:48px;padding:0;gap:8px;background:var(--azul);color:#fff;position:relative}
+.cs .rs-item:hover{background:var(--azul-hover)}
+.cs .rs-chat{background:var(--turquesa-boton);outline:2px solid #fff}
+.cs .rs-chat:hover{background:var(--turquesa-boton-hover)}
+.cs .rs-principal:focus-visible,.cs .rs-item:focus-visible{outline:3px solid var(--naranja);outline-offset:3px}
+/* Etiqueta emergente a la izquierda del círculo (hover y foco); el nombre accesible está en aria-label. */
+.cs .rs-etiqueta{position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;background:#fff;color:var(--tinta);padding:8px 12px;border-radius:var(--r-campo);box-shadow:var(--sombra-2);font-size:var(--fs-peq);opacity:0;pointer-events:none;transition:opacity .15s}
+.cs .rs-item:hover .rs-etiqueta,.cs .rs-item:focus-visible .rs-etiqueta{opacity:1}
+.cs .rs-chat .rs-etiqueta{opacity:1}
+@media (max-width:480px){
+  .cs .rs{right:12px;bottom:12px}
+  .cs .cw{right:12px;bottom:80px}
+  .cs .cw-aviso{bottom:80px;right:80px;left:12px;max-width:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .cs .rs-li{animation:none;opacity:1;transform:none}
+  .cs .rs-etiqueta{transition:none}
+}

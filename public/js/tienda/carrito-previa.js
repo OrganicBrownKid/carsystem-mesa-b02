@@ -9,7 +9,7 @@
   // IVA mostrado sobre precios antes de IVA (pendiente de confirmar con la rama de precios: docs/pendientes-ui-marca.md).
   const IVA = 0.19;
   // Número de WhatsApp de Carsystem en formato internacional sin "+" (p. ej. 573001234567). Vacío = el botón se ve deshabilitado.
-  const WHATSAPP = '';
+  const WHATSAPP = (window.CSRedes && window.CSRedes.WHATSAPP_NUMERO) || ''; // el número se cambia en redes.js
 
   const cuerpo = el('div', { class: 'cp-cuerpo' });
   const titulo = el('h2', { class: 'cp-titulo', id: 'cp-titulo', tabindex: '-1' }, T.icono('carrito', 22, 2), 'Resumen del carrito');
