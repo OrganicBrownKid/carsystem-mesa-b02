@@ -31,7 +31,7 @@ const falla = []; const ok = (c, m) => { if (!c) { falla.push(m); console.error(
       await sinDesborde('portada con widget'); await p.screenshot({ path: `${sal}/carrito-${nombre}-portada.png` });
 
       // 2) Widget: lista, controles de cantidad y asistente
-      await p.click('.cw-burbuja'); await p.waitForSelector('#cw-panel:not(.oculto)');
+      await p.click('#cab-carrito'); await p.waitForSelector('#cw-panel:not(.oculto)');
       await p.waitForSelector('#cw-v-lista li'); ok(await p.locator('#cw-v-lista li').count() === 2, `${nombre}: widget lista 2 referencias`);
       await p.click('#cw-v-lista li:first-child button[aria-label^="Agregar una unidad"]');
       await p.waitForFunction(() => document.querySelector('#cab-carrito .cab-n').textContent === '4'); ok(true, `${nombre}: subir cantidad desde el widget`);
@@ -74,7 +74,7 @@ const falla = []; const ok = (c, m) => { if (!c) { falla.push(m); console.error(
       await q.click('text=Cerrar conversación'); await q.waitForSelector('.toast');
       await p.waitForSelector('#chat-pag button:has-text("Abrir una conversación nueva")', { timeout: 20000 }); ok(true, `${nombre}: el cliente ve la conversación cerrada`);
       // 5) Asistente -> «Hablar con un asesor» sin códigos ni correo; el chat llega destacado al panel
-      const p3 = await ctx.newPage(); await p3.goto(BASE); await p3.click('.cw-burbuja'); await p3.click('#cw-t-asistente');
+      const p3 = await ctx.newPage(); await p3.goto(BASE); await p3.click('#cab-carrito'); await p3.click('#cw-t-asistente');
       ok(await p3.locator('input[type=file]').count() === 0, `${nombre}: sin campo para subir archivos`);
       await p3.fill('#cw-asist-q', 'quiero hablar con un asesor'); await p3.keyboard.press('Enter');
       await p3.waitForSelector('#cw-v-asistente button:has-text("Hablar con un asesor")'); await p3.click('#cw-v-asistente button:has-text("Hablar con un asesor")');
