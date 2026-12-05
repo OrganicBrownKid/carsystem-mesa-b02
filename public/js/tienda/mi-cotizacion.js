@@ -30,14 +30,14 @@
     if (!lineas.length) { vaciar(zona).append(T.tarjetaVacia('Las referencias de su lista ya no están disponibles en el catálogo.', el('a', { class: 'btn', href: '/#catalogo' }, 'Ver el catálogo'))); return false; }
     const cuerpo = lineas.map((l) => el('tr', {},
       el('td', {}, el('strong', {}, l.nombre), el('br'), el('span', { class: 'suave' }, `${l.marca} · ${l.linea} · ${l.anio}`)),
-      el('td', {}, l.disponible ? el('span', { class: 'insignia i-exito' }, 'Con existencias') : el('span', { class: 'insignia i-error' }, 'Sin existencias: el asesor cotiza')),
-      el('td', { class: 'mc-cant' },
+      el('td', { 'data-et': 'Disponibilidad' }, l.disponible ? el('span', { class: 'insignia i-exito' }, 'Con existencias') : el('span', { class: 'insignia i-error' }, 'Sin existencias: el asesor cotiza')),
+      el('td', { class: 'mc-cant', 'data-et': 'Cantidad' },
         el('button', { type: 'button', class: 'btn btn-sec cw-paso', 'aria-label': `Quitar una unidad de ${l.nombre}`, onclick: () => Carrito.fijar(l.referencia_id, l.cantidad - 1) }, '−'),
         el('span', { 'aria-label': `${l.cantidad} unidades` }, String(l.cantidad)),
         el('button', { type: 'button', class: 'btn btn-sec cw-paso', 'aria-label': `Agregar una unidad de ${l.nombre}`, onclick: () => Carrito.fijar(l.referencia_id, l.cantidad + 1) }, '+')),
-      el('td', { class: 'num' }, cop(l.precio_unitario)), el('td', { class: 'num' }, cop(l.subtotal)),
+      el('td', { class: 'num', 'data-et': 'Precio unitario' }, cop(l.precio_unitario)), el('td', { class: 'num', 'data-et': 'Subtotal' }, cop(l.subtotal)),
       el('td', {}, el('button', { type: 'button', class: 'btn btn-fantasma cw-paso', 'aria-label': `Quitar ${l.nombre} de la lista`, onclick: () => Carrito.quitar(l.referencia_id) }, '×'))));
-    vaciar(tabla).append(el('table', {}, el('caption', { class: 'visually-hidden' }, 'Referencias de su cotización'),
+    vaciar(tabla).append(el('table', { class: 'mc-tabla' }, el('caption', { class: 'visually-hidden' }, 'Referencias de su cotización'),
       el('thead', {}, el('tr', {}, ['Referencia', 'Disponibilidad', 'Cantidad', 'Precio unitario', 'Subtotal', ''].map((h, i) => el('th', { scope: 'col', class: i === 3 || i === 4 ? 'num' : null }, h)))),
       el('tbody', {}, cuerpo)));
     total.textContent = `Total: ${cop(ultima.total)}`;
@@ -96,7 +96,7 @@
     const hay = await pintar();
     if (hay) vaciar(zona).append(el('section', { 'aria-labelledby': 'mc-t' }, el('h2', { id: 'mc-t', class: 'visually-hidden' }, 'Referencias'), tabla, total,
       el('div', { class: 'fila' }, el('button', { type: 'button', class: 'btn btn-sec', onclick: () => { Carrito.vaciar(); pintar(); } }, 'Vaciar la lista'), el('a', { class: 'btn btn-fantasma', href: '/#catalogo' }, 'Agregar más repuestos'),
-        el('button', { type: 'button', class: 'btn btn-sec', onclick: () => window.CarritoWidget && CarritoWidget.abrir('asesor') }, 'Hablar con un asesor')), form);
+        el('button', { type: 'button', class: 'btn btn-sec', onclick: () => window.CarritoWidget && CarritoWidget.abrir('asesor') }, 'Hablar con un asesor')), form));
   })().catch((e) => vaciar(zona).append(mensaje('error', e.message)));
   document.addEventListener('carrito:cambio', () => { if (!enviado && zona.contains(tabla)) pintar(); });
 })();

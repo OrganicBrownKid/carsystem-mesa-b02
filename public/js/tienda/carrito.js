@@ -168,7 +168,7 @@
     function cerrar() { abierto = false; panel.classList.add('oculto'); burbuja.setAttribute('aria-expanded', 'false'); burbuja.focus(); }
     burbuja.addEventListener('click', () => (abierto ? cerrar() : abrir()));
     cerrarBtn.addEventListener('click', cerrar);
-    panel.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); cerrar(); } });
+    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && abierto) cerrar(); });
     document.addEventListener('carrito:cambio', () => { const n = cantidadTotal(); const c = burbuja.querySelector('.cw-cuenta'); c.textContent = n ? String(n) : ''; c.classList.toggle('oculto', !n); if (abierto && actual === 'lista') pintarLista(); });
     const n0 = cantidadTotal(); if (n0) { const c = burbuja.querySelector('.cw-cuenta'); c.textContent = String(n0); c.classList.remove('oculto'); }
     window.addEventListener('storage', (ev) => { if (ev.key === CLAVE) { refrescarContador(); document.dispatchEvent(new CustomEvent('carrito:cambio')); } });

@@ -7,6 +7,10 @@
   const CANALES = { web: 'Web', whatsapp: 'WhatsApp', telefono: 'Teléfono', presencial: 'Presencial', otro: 'Otro' };
   const insEstado = (e) => el('span', { class: `insignia ${(ESTADOS[e] || [])[1] || ''}` }, (ESTADOS[e] || [e])[0]);
   const todas = async () => [...(estado.cotizaciones || []), ...(await api('/api/cotizaciones?estado=cerrada'))];
+  // Cotizaciones con varias referencias: la bandeja y el detalle muestran todas las lineas.
+  const multi = (c) => c.lineas && c.lineas.length > 1;
+  const refTxt = (c) => (multi(c) ? `${c.lineas.length} referencias` : c.referencia);
+  const cantTxt = (c) => (multi(c) ? c.lineas.map((l) => `${l.cantidad} x ${l.nombre}${l.disponible ? '' : ' (sin existencias)'}`).join(' · ') : `${c.cantidad} un.`);
   const dato = (k, v) => [el('dt', {}, k), el('dd', {}, v)];
   const aviso = (cont, e) => cont.prepend(el('div', { class: 'aviso-error', role: 'alert' }, e.message));
   const chip = (txt, activo, fn) => { const b = el('button', { type: 'button', class: 'chip', 'aria-pressed': String(!!activo) }, txt); b.addEventListener('click', fn); return b; };
@@ -42,7 +46,7 @@
     cont.append(encabezado(`Buenos días, ${estado.sesion.nombre}`, 'Lo urgente de hoy.'),
       el('div', { class: 'cuadricula seccion' }, tarj(pend.length, 'En bandeja esperando respuesta', '#/bandeja'), tarj(vencen.length, 'Vencen en menos de 2 días', '#/cotizaciones'), tarj(segs.length, 'Con seguimiento posible', '#/seguimiento')),
       el('h2', { class: 'seccion' }, 'Urgentes ›'));
-    cont.append(pend.length ? el('div', { class: 'lista' }, pend.slice(0, 5).map((c) => el('a', { class: 'fila-lista', href: `#/bandeja/${c.id}` }, el('strong', {}, `${c.codigo} · ${c.referencia}`), el('span', { class: 'sub' }, `${c.nombre} · esperando hace ${hace(c.creada_en)}`), urgenciaInsignia(c.urgencia)))) : vacio('No hay cotizaciones pendientes. Todo al día.'));
+    cont.append(pend.length ? el('div', { class: 'lista' }, pend.slice(0, 5).map((c) => el('a', { class: 'fila-lista', href: `#/bandeja/${c.id}` }, el('strong', {}, `${c.codigo} · ${refTxt(c)}`), el('span', { class: 'sub' }, `${c.nombre} · esperando hace ${hace(c.creada_en)}`), urgenciaInsignia(c.urgencia)))) : vacio('No hay cotizaciones pendientes. Todo al día.'));
   } };
 
   // ---------- Bandeja ----------
@@ -69,9 +73,9 @@
       function detalle(c) {
         vaciar(colD);
         const area = el('textarea', { id: 'borrador', maxlength: '1500', 'aria-label': 'Borrador de IA' }); area.value = (c.borrador || '').replaceAll('{{nombre}}', c.nombre);
-        const caja = el('div', { class: 'tarjeta tarjeta-grande' }, el('div', { class: 'fila' }, el('h2', {}, `${c.codigo} · ${c.referencia}`), urgenciaInsignia(c.urgencia)),
-          el('dl', { class: 'datos' }, dato('Cliente', `${c.nombre} (${c.email})`), dato('Tipo y canal', `${TIPOS[c.tipo_cliente]} · ${CANALES[c.canal]}${c.campana ? ' · ' + c.campana : ''}`), dato('Cantidad', `${c.cantidad} un.`), dato('Existencias', c.existencias), c.razon_ia ? dato("Razón de la urgencia", c.razon_ia) : [], c.notas ? dato('Nota del cliente', c.notas) : []),
-          el('div', { class: 'precio-caja' }, el('div', { class: 'suave' }, 'Precio unitario'), el('div', { class: 'valor', 'data-precio': '' }, cop(c.precio_unitario)), el('div', { class: 'suave' }, `Total ${cop(c.total)} · Calculado por la regla de precios`)));
+        const caja = el('div', { class: 'tarjeta tarjeta-grande' }, el('div', { class: 'fila' }, el('h2', {}, `${c.codigo} · ${refTxt(c)}`), urgenciaInsignia(c.urgencia)),
+          el('dl', { class: 'datos' }, dato('Cliente', `${c.nombre} (${c.email})`), dato('Tipo y canal', `${TIPOS[c.tipo_cliente]} · ${CANALES[c.canal]}${c.campana ? ' · ' + c.campana : ''}`), dato(multi(c) ? 'Referencias' : 'Cantidad', cantTxt(c)), dato('Existencias', c.existencias), c.razon_ia ? dato("Razón de la urgencia", c.razon_ia) : [], c.notas ? dato('Nota del cliente', c.notas) : []),
+          el('div', { class: 'precio-caja' }, el('div', { class: 'suave' }, multi(c) ? 'Primera referencia (unitario)' : 'Precio unitario'), el('div', { class: 'valor', 'data-precio': '' }, cop(c.precio_unitario)), el('div', { class: 'suave' }, `Total ${cop(c.total)} · Calculado por la regla de precios`)));
         if (pestana === 'pendientes') {
           const msg = el('div'); const bt = el('button', { type: 'button', class: 'btn' }, 'Confirmar y enviar');
           bt.addEventListener('click', async () => { bt.disabled = true; vaciar(msg); try { await api(`/api/cotizaciones/${c.id}/responder`, { metodo: 'POST', cuerpo: { mensaje: area.value } }); toast('Cotización enviada'); P.recargar(); } catch (e) { bt.disabled = false; msg.append(el('div', { class: 'aviso-error', role: 'alert' }, e.message)); } });
@@ -94,11 +98,11 @@
     const cuerpo = el('div'); cont.append(cuerpo);
     function pinta() {
       const r = lista.filter((c) => (!f.estado || c.estado === f.estado) && (!f.canal || c.canal === f.canal) && (!f.tipo || c.tipo_cliente === f.tipo));
-      vaciar(cuerpo).append(r.length ? tabla(['Código', 'Cliente', 'Referencia', 'Estado', 'Total', 'Creada'], r.map((c) => [el('a', { href: `#/cotizaciones/${c.id}` }, c.codigo), c.nombre, c.referencia, insEstado(c.estado), cop(c.total), fecha(c.creada_en)]), [4]) : vacio('No hay cotizaciones con esos filtros.'));
+      vaciar(cuerpo).append(r.length ? tabla(['Código', 'Cliente', 'Referencia', 'Estado', 'Total', 'Creada'], r.map((c) => [el('a', { href: `#/cotizaciones/${c.id}` }, c.codigo), c.nombre, refTxt(c), insEstado(c.estado), cop(c.total), fecha(c.creada_en)]), [4]) : vacio('No hay cotizaciones con esos filtros.'));
     }
     pinta();
     function detalle(c0, c) {
-      vaciar(c0).append(encabezado(`${c.codigo} · ${c.referencia}`, `${c.nombre} · ${TIPOS[c.tipo_cliente]}`, c.estado !== 'cerrada' ? el('button', { type: 'button', class: 'btn', onclick: () => cerrarCotizacion(c, () => { location.hash = '#/cotizaciones'; P.recargar(); }) }, 'Cerrar cotización') : null),
+      vaciar(c0).append(encabezado(`${c.codigo} · ${refTxt(c)}`, `${c.nombre} · ${TIPOS[c.tipo_cliente]}`, c.estado !== 'cerrada' ? el('button', { type: 'button', class: 'btn', onclick: () => cerrarCotizacion(c, () => { location.hash = '#/cotizaciones'; P.recargar(); }) }, 'Cerrar cotización') : null),
         el('a', { href: '#/cotizaciones' }, '‹ Volver a la lista'),
         el('div', { class: 'tarjeta tarjeta-grande seccion' }, el('h2', {}, 'Línea de tiempo'), el('dl', { class: 'datos' }, dato('Creada', fecha(c.creada_en)), dato('Respondida', fecha(c.respondida_en)), dato('Cerrada', c.cerrada_en ? `${fecha(c.cerrada_en)} · ${c.cierre_resultado} (${MOTIVOS[c.cierre_motivo] || c.cierre_motivo})` : '—'), dato('Vigente hasta', dia(c.vigencia_hasta)), dato('Total', cop(c.total)), dato('Seguimientos enviados', `${c.seguimientos || 0} de 2`))));
     }

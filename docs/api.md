@@ -124,3 +124,22 @@ Anti-bot y 2FA. Se pueden apagar solo en pruebas con `ANTIBOT_ENABLED=false` / `
 | `POST /api/auth/otp {reto, codigo}` | público | Paso 2. Código correcto → cookie de sesión y `{usuario,nombre,rol}`. Incorrecto o vencido → 401; al 3.er fallo el código se invalida y el usuario queda bloqueado 5 min → 429. Un código sirve una sola vez |
 
 Reglas transversales: cambios (`POST/PUT/PATCH/DELETE`) con `Origin` o `Sec-Fetch-Site` de otro origen → 403 (CSRF); el rol se lee de la base en cada petición (un cambio de rol o una baja aplica de inmediato); `GET /api/reporte` solo acepta el token en la cabecera `X-Report-Token` (no en la URL); sin CORS.
+
+## carrito-chat
+Cotización con varias referencias, asistente de IA y chat con el asesor. Migración `600_carrito_chat.sql` (SQLite y Postgres): tablas `cotizacion_items`, `conversaciones`, `mensajes`. El cliente solo envía ids y cantidades; **precios, margen mínimo y disponibilidad los calcula siempre el servidor** (`precio.js`).
+
+| Método y ruta | Rol | Descripción |
+|---|---|---|
+| `POST /api/solicitudes` | público + anti-bot | Ahora admite `items: [{referencia_id, cantidad}]` (1–20 líneas, cantidad 1–1000; las repetidas se unen) **en lugar de** `referencia_id`/`cantidad` (el flujo de una referencia sigue igual). Crea UNA cotización con N líneas; `respondida_auto` solo si todas tienen existencias; si no, `pendiente_asesor`. Respuesta: igual que antes + `lineas` (N) cuando hay más de una. Las cotizaciones guardan además la 1.ª línea en `referencia_id/cantidad/precio_unitario` (compatibilidad) y el `total` suma todas |
+| `GET /api/solicitudes/:codigo` | público | Añade `lineas: [{referencia, marca, linea, anio, cantidad, disponible, precio_unitario, subtotal}]` (precios `null` mientras está pendiente) |
+| `POST /api/carrito/cotizar` | público (60/10 min) | `{items, tipo_cliente?}` → `{lineas:[{referencia_id,codigo,nombre,marca,linea,anio,cantidad,precio_unitario,subtotal,disponible}], total, todo_disponible, no_encontradas:[ids]}` |
+| `POST /api/asistente/mensaje` | público (20/10 min por IP) | `{mensaje (1–500), carrito?: [ids]}` → `{respuesta, sugerencias:[{id,nombre,marca,linea,anio,disponible}], fuente: mock\|gemini\|bloqueado}`. Sin precios: una respuesta con cifras de dinero o promesas se descarta; texto de inyección de prompts → respuesta fija |
+| `POST /api/conversaciones` | público (15/10 min) | `{codigo, email?}` (+ cabecera `X-Chat-Pase` para reanudar). Abre o reanuda la conversación de la cotización. Exige **pase vigente**, el **correo de la cotización** o **sesión de cliente con ese correo** (403 si no). Devuelve `{id, pase, estado, mensajes}`. `pase` = `id.HMAC(SESSION_SECRET)`, verificado con `timingSafeEqual` |
+| `GET /api/conversaciones/:id/mensajes?despues=N` | dueño (cabecera `X-Chat-Pase` o sesión) | Polling cada ~6 s solo con el chat abierto; 200/10 min. 404 si no es suya (no revela existencia) |
+| `POST /api/conversaciones/:id/mensajes` | dueño | `{mensaje (1–1000)}` (30/10 min; 409 si está cerrada; máx. 500 mensajes) |
+| `GET /api/chats?estado=abiertas\|cerradas` | asesor, gerencia | Lista con `sin_responder`, último mensaje y `primera_respuesta_en` |
+| `GET /api/chats/:id` · `GET /api/chats/:id/mensajes?despues=N` | asesor, gerencia | Detalle (líneas de la cotización + mensajes) y mensajes nuevos |
+| `POST /api/chats/:id/mensajes {mensaje}` | asesor, gerencia | Responde; fija `primera_respuesta_en` la primera vez. Auditoría `responder_chat` |
+| `POST /api/chats/:id/cerrar` | asesor, gerencia | Cierra la conversación. Auditoría `cerrar_chat` |
+
+`GET /api/cotizaciones` y `/api/mis-cotizaciones[/:codigo]` incluyen `lineas`. Al cerrar como ganada se descuentan las existencias **por línea** en una sola transacción (si una línea no alcanza: 409 y no se descuenta nada). `tiempo de primera respuesta` de los chats queda en `conversaciones.primera_respuesta_en` (no se integró al tablero para no tocar sus indicadores).

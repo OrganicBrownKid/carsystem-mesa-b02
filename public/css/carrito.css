@@ -1,6 +1,6 @@
 /* Carrito, widget flotante y chat (monocromo; solo tokens de tokens.css). */
 .cs .cab-n{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:99px;background:var(--primario);color:var(--sobre-primario);font-size:12px;line-height:20px;text-align:center}
-.cs .cw-mas{min-width:40px;padding:0 12px;font-size:20px;line-height:1;justify-content:center}
+.cs .cw-mas{min-width:44px;min-height:44px;padding:0 12px;font-size:20px;line-height:1;justify-content:center}
 .cs .cw-mas-txt{font-size:14px}
 .cs .cw-mas-txt .cw-mas-signo{font-size:20px}
 .cs .prod .acciones.fila{flex-wrap:nowrap}
@@ -31,10 +31,21 @@
 .cs .cw-form{display:flex;gap:8px}
 .cs .cw-form input{flex:1 1 auto;min-width:0;min-height:44px}
 .cs .cw-form .btn{min-height:44px}
-.cs .cw-aviso{z-index:60;max-width:calc(100vw - 32px)}
+.cs .cw-aviso{z-index:60;max-width:calc(100vw - 32px);bottom:84px}
+.cs #cab-carrito{white-space:nowrap}
 .cs .mc-total{font-size:22px;font-weight:600;text-align:right;margin:12px 0}
 .cs .cw-chat-pag{margin-top:16px;text-align:left;border-top:1px solid var(--borde);padding-top:16px}
 @media (max-width:640px){
+  .cs .cab-der{flex-wrap:wrap;margin-left:0;width:100%;gap:4px}
+  .cs .cab-der .enlace{padding:0 8px;white-space:nowrap}
+  .cs main{padding-bottom:96px}
+  .cs .mc-tabla thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .cs .mc-tabla,.cs .mc-tabla tbody,.cs .mc-tabla tr,.cs .mc-tabla td{display:block;width:100%}
+  .cs .mc-tabla tr{border:1px solid var(--borde);border-radius:var(--r-tarjeta);padding:8px 12px;margin-bottom:12px}
+  .cs .mc-tabla td{height:auto;border:0;padding:4px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right}
+  .cs .mc-tabla td::before{content:attr(data-et);color:var(--texto-suave);font-size:13px;text-align:left}
+  .cs .mc-tabla td:first-child{display:block;text-align:left}
+  .cs .mc-tabla td:first-child::before,.cs .mc-tabla td:last-child::before{content:none}
   .cs .cw{right:12px;bottom:12px}
   .cs .cw-panel{max-height:calc(100vh - 90px)}
   .cs .btn,.cs .chip,.cs .cw-mas{min-height:44px}
