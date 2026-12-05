@@ -1,0 +1,4 @@
+# Pendientes de `claude/cotizaciones-dispositivo`
+- `public/tienda/mis-cotizaciones.html` (rama `mis-cotizaciones-ui`) debe añadir, como las demás páginas de la tienda: `<link rel="stylesheet" href="/css/cookies.css">` y `<script src="/js/tienda/cookies.js"></script>` tras `carrito-previa.js`. No lo toqué por el límite de archivos.
+- Esa pantalla consume `GET /api/mis-cotizaciones-dispositivo[/:codigo]` (sin sesión) y puede ofrecer «Olvidar este dispositivo» con `DELETE /api/mis-cotizaciones-dispositivo`. Escuche el evento `cookies:cambio` (`detail.eleccion`) si debe refrescar al cambiar la preferencia.
+- Se añadieron `porCodigos` y `detallePorCodigo` (y `armarDetalle`, interno) a `server/services/cuentas.js` (solo funciones nuevas; `detalle` se reutiliza igual) y un arreglo de 1 línea en `server/auth.js` (cookie mal codificada → 500). Avisar a las ramas dueñas al integrar.
