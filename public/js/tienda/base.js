@@ -7,10 +7,19 @@
     pieza: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="8"/>',
     reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     visto: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    alerta: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>',
+    carrito: '<path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>',
+    frenos: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3.5a8.5 8.5 0 0 1 7.4 4.3l-3.2 1.8A4.8 4.8 0 0 0 12 7.2Z"/><circle cx="7.5" cy="12" r=".6"/><circle cx="12" cy="16.5" r=".6"/><circle cx="16.5" cy="12" r=".6"/>',
+    motor: '<path d="M4 10h2V8h4V6h4v2h3l2 3h2v5h-2l-2 3H8l-2-2H4Z"/><path d="M10 6V4h4v2"/>',
+    suspension: '<path d="M12 2.5v3M12 18.5v3"/><rect x="9.5" y="5.5" width="5" height="4" rx="1"/><path d="M8 11l8 1.5M8 13.5l8 1.5M8 16l8 1.5"/><rect x="10.5" y="9.5" width="3" height="9" rx="1"/>',
+    electrico: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M7 7V5h3v2M14 7V5h3v2M7.5 13.5h3M15 12v3M13.5 13.5h3"/>',
+    refrigeracion: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v16M12 4v16M16 4v16"/>',
+    filtros: '<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/><path d="M8.5 9v9M12 9.2v9.3M15.5 9v9"/>',
   };
   // Los iconos son constantes propias (no datos), se arman con DOMParser sin tocar innerHTML.
-  const icono = (nombre, tam = 18) => {
-    const doc = new DOMParser().parseFromString(`<svg xmlns="${NS}" viewBox="0 0 24 24" width="${tam}" height="${tam}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONOS[nombre]}</svg>`, 'image/svg+xml');
+  const icono = (nombre, tam = 18, trazo = 1.75) => {
+    const doc = new DOMParser().parseFromString(`<svg xmlns="${NS}" viewBox="0 0 24 24" width="${tam}" height="${tam}" fill="none" stroke="currentColor" stroke-width="${trazo}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONOS[nombre]}</svg>`, 'image/svg+xml');
     return document.importNode(doc.documentElement, true);
   };
   const $ = (id) => document.getElementById(id);
@@ -98,23 +107,35 @@
   async function montarCabecera() {
     const raiz = $('cabecera'); if (!raiz) return;
     const pagina = location.pathname;
-    const q = el('input', { type: 'search', id: 'buscar', placeholder: 'Busque por marca, línea o año', autocomplete: 'off', 'aria-label': 'Buscar repuestos' });
+    const q = el('input', { type: 'search', id: 'buscar', placeholder: 'Buscar repuesto o referencia', autocomplete: 'off', 'aria-label': 'Buscar repuestos' });
     q.value = new URLSearchParams(location.search).get('q') || '';
-    const buscador = el('form', { class: 'buscador', role: 'search', onsubmit: (ev) => { ev.preventDefault(); if (!esInicio()) location.href = `/?q=${encodeURIComponent(q.value.trim())}#catalogo`; } }, icono('busca'), q);
+    const buscador = el('form', { class: 'buscador', role: 'search', onsubmit: (ev) => {
+      ev.preventDefault();
+      if (esInicio()) { document.dispatchEvent(new CustomEvent('tienda:buscar', { detail: q.value })); $('catalogo')?.scrollIntoView(); } else location.href = `/?q=${encodeURIComponent(q.value.trim())}#catalogo`;
+    } }, icono('busca'), q, el('button', { class: 'btn buscador-btn', type: 'button', onclick: () => buscador.requestSubmit() }, 'Buscar'));
+    // type=button: el formulario de la página sigue siendo el único button[type=submit] (lo usan las pruebas e2e); Enter envía igual.
     if (esInicio()) q.addEventListener('input', () => document.dispatchEvent(new CustomEvent('tienda:buscar', { detail: q.value })));
+
+    // Navegación principal en píldoras (la activa con fondo verde agua).
+    const nav = el('nav', { class: 'cab-nav', 'aria-label': 'Principal' });
+    for (const [href, texto, activo] of [['/', 'Inicio', esInicio()], ['/tienda/cotizar.html', 'Cotizar', pagina.endsWith('cotizar.html')],
+      ['/tienda/mis-cotizaciones.html', 'Mis cotizaciones', pagina.endsWith('mis-cotizaciones.html')], ['/tienda/ayuda.html', 'Ayuda', pagina.endsWith('ayuda.html')]]) {
+      nav.append(el('a', { class: 'nav-item', href, 'aria-current': activo ? 'page' : null }, texto));
+    }
 
     const der = el('div', { class: 'cab-der' });
     raiz.className = 'cab';
-    raiz.append(el('div', { class: 'cab-fila' }, el('a', { class: 'marca', href: '/' }, 'Carsystem 360'), buscador, der));
+    raiz.append(el('div', { class: 'cab-fila' },
+      el('a', { class: 'marca', href: '/' }, el('img', { class: 'logo', src: '/img/logo-carsystem.png', alt: 'Carsystem, ir al inicio', width: '120', height: '78' })),
+      nav, buscador, der));
 
-    der.append(el('a', { class: 'enlace', href: '/tienda/ayuda.html', 'aria-current': pagina.endsWith('ayuda.html') ? 'page' : null }, 'Ayuda'),
-      el('a', { class: 'enlace', href: '/tienda/mis-cotizaciones.html', 'aria-current': pagina.endsWith('mis-cotizaciones.html') ? 'page' : null }, 'Mis cotizaciones'),
-      // Lista de la cotizacion en curso; carrito.js actualiza el contador.
-      el('a', { class: 'enlace', id: 'cab-carrito', href: '/tienda/mi-cotizacion.html', 'aria-current': pagina.endsWith('mi-cotizacion.html') ? 'page' : null }, 'Mi cotización ', el('span', { class: 'cab-n oculto' })));
+    // Lista de la cotizacion en curso; carrito.js actualiza el contador (.cab-n) y el aria-label.
+    der.append(el('a', { class: 'cab-carrito', id: 'cab-carrito', href: '/tienda/mi-cotizacion.html', 'aria-label': 'Mi cotización', 'aria-current': pagina.endsWith('mi-cotizacion.html') ? 'page' : null },
+      icono('carrito', 22), el('span', { class: 'visually-hidden' }, 'Mi cotización'), el('span', { class: 'cab-n contador-naranja oculto', 'aria-hidden': 'true' })));
     const s = await sesion();
     if (!s) {
       const dlg = dialogoIngreso();
-      der.append(el('button', { class: 'btn', type: 'button', onclick: () => { dlg.showModal(); document.getElementById('li-usuario').focus(); } }, 'Ingresar'));
+      der.append(el('button', { class: 'btn btn-sec cab-ingresar', type: 'button', onclick: () => { dlg.showModal(); document.getElementById('li-usuario').focus(); } }, 'Ingresar'));
       const reg = dialogoRegistro();
       window.abrirIngreso = () => dlg.showModal(); window.abrirRegistro = () => reg.showModal();
     } else {

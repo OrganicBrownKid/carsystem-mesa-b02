@@ -1,9 +1,56 @@
-/* Tokens de diseno (skill carsystem-360-mvp, parte 3). Blanco y negro; el color solo en estados. NO editar sin avisar: lo usan panel y tienda. */
+/* Tokens de marca Carsystem (fuente única de verdad). Ver docs/manual-de-marca.md.
+   Colores muestreados de docs/referencia/ui-referencia-tienda.png; los tonos marcados (AA) se oscurecieron lo mínimo para contraste 4.5:1. */
+@font-face{font-family:"Manrope";font-style:normal;font-weight:200 800;font-display:swap;src:url(/fonts/manrope-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Manrope";font-style:normal;font-weight:200 800;font-display:swap;src:url(/fonts/manrope-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{
-  --fondo:#FFFFFF;--superficie:#F7F7F7;--superficie-2:#F2F2F2;--borde:#E6E6E6;
-  --texto:#0A0A0A;--texto-suave:#6B6B6B;--texto-tenue:#9A9A9A;
-  --primario:#000000;--sobre-primario:#FFFFFF;
-  --exito:#1F7A3E;--alerta:#9A6100;--error:#B42318;
-  --r-campo:8px;--r-tarjeta:12px;--r-grande:16px;
-  --fuente:"Inter","Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  /* Paleta de marca */
+  --azul:#142C5A;            /* navy de "Car": títulos, precios, botón principal */
+  --azul-hover:#0E2147;
+  --turquesa:#17A29C;        /* turquesa de "system": íconos, trazos, foco (no para texto pequeño) */
+  --turquesa-boton:#11807A;  /* AA: fondo de botón con texto blanco (4.78:1) */
+  --turquesa-boton-hover:#0D6B66;
+  --turquesa-texto:#1F7068;  /* AA: texto turquesa sobre blanco (5.87:1) */
+  --turquesa-suave:#E7F5F5;  /* estado "en el carrito", confirmaciones */
+  --verde-agua:#E9F7F4;      /* navegación activa */
+  --naranja:#EE7B30;         /* un solo acento por vista: insignia del carrito (texto azul encima, 4.87:1) */
+  --naranja-texto:#A84A12;
+  --naranja-suave:#FFF4EC;
+  --circuito:#CFE3E4;        /* ilustración decorativa */
+
+  /* Neutros */
+  --fondo-pagina:#F3F5F9;
+  --blanco:#FFFFFF;
+  --tinta:#1F2432;           /* texto principal (15.6:1) */
+  --texto-2:#5F6470;         /* texto secundario (5.93:1) */
+  --texto-3:#6F747E;         /* placeholders y notas (4.69:1) */
+  --linea:#E0E2E8;           /* bordes suaves de tarjetas y cabecera */
+  --linea-campo:#8C93A0;     /* borde de campos: 3:1 sobre blanco */
+  --hundido:#EEF1F6;
+
+  /* Estados (siempre con texto o ícono, nunca solo color) */
+  --ok:#1F7068;--ok-suave:#E7F5F5;
+  --aviso:#9A6100;--aviso-suave:#FFF6E5;
+  --peligro:#B42318;--peligro-suave:#FDECEA;
+
+  /* Tipografía */
+  --fuente:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --fs-display:52px;--fs-h1:32px;--fs-h2:19px;--fs-h3:16px;--fs-cuerpo:14px;--fs-peq:13px;--fs-mini:12px;--fs-etiqueta:11px;--fs-precio:21px;
+
+  /* Espaciado (base 4) */
+  --e1:4px;--e2:8px;--e3:12px;--e4:16px;--e5:20px;--e6:24px;--e8:32px;--e10:40px;--e12:48px;
+
+  /* Radios */
+  --r-campo:8px;--r-boton:8px;--r-tarjeta:12px;--r-grande:16px;--r-pildora:999px;
+
+  /* Sombras */
+  --sombra-1:0 1px 2px rgba(20,44,90,.06),0 2px 8px rgba(20,44,90,.05);
+  --sombra-2:0 4px 16px rgba(20,44,90,.10);
+  --sombra-3:0 12px 32px rgba(20,44,90,.18);
+  --foco:0 0 0 3px rgba(23,162,156,.55);
+
+  /* Alias heredados (los usan panel.css, carrito.css y otros archivos): NO borrar */
+  --fondo:var(--fondo-pagina);--superficie:#F7F8FB;--superficie-2:var(--hundido);--borde:var(--linea);
+  --texto:var(--tinta);--texto-suave:var(--texto-2);--texto-tenue:var(--texto-3);
+  --primario:var(--azul);--sobre-primario:#FFFFFF;
+  --exito:var(--ok);--alerta:var(--aviso);--error:var(--peligro);
 }

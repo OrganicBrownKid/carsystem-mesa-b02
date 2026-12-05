@@ -1,51 +1,87 @@
-/* Componentes compartidos (parte 3 de la skill). Panel y tienda los reutilizan; cada uno agrega su propio CSS aparte. */
+/* Componentes compartidos de la marca Carsystem (tienda y panel). Solo usan variables de tokens.css. Catálogo: docs/manual-de-marca.md */
 *{box-sizing:border-box}
-body.cs{margin:0;font:14px/1.5 var(--fuente);color:var(--texto);background:var(--fondo);font-variant-numeric:tabular-nums}
-.cs h1{font-size:26px;font-weight:600;margin:0 0 .5rem}
-.cs h2{font-size:16px;font-weight:600;margin:0 0 .5rem}
-.cs a{color:var(--texto)}
-.cs :focus-visible{outline:2px solid var(--primario);outline-offset:2px}
-.cs .btn{display:inline-flex;align-items:center;gap:.4rem;min-height:40px;padding:0 16px;border-radius:var(--r-campo);border:1px solid var(--primario);background:var(--primario);color:var(--sobre-primario);font:500 14px var(--fuente);cursor:pointer;text-decoration:none}
-.cs .btn:disabled{opacity:.45;cursor:not-allowed}
-.cs .btn-sec{background:#fff;color:var(--texto);border-color:var(--borde)}
-.cs .btn-sec:hover{border-color:var(--texto)}
-.cs .btn-fantasma{background:transparent;color:var(--texto);border-color:transparent}
-.cs .btn-fantasma:hover{background:var(--superficie-2)}
-.cs .btn-flecha{width:32px;min-height:32px;padding:0;border-radius:50%;justify-content:center}
-.cs label.campo{display:block;font-size:13px;color:var(--texto-suave);margin:12px 0 4px}
-.cs input[type=text],.cs input[type=email],.cs input[type=password],.cs input[type=number],.cs input[type=search],.cs select,.cs textarea{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--borde);border-radius:var(--r-campo);background:#fff;font:14px var(--fuente);color:var(--texto)}
-.cs input:focus,.cs select:focus,.cs textarea:focus{border-color:var(--primario);outline:2px solid var(--borde);outline-offset:0}
-.cs input::placeholder,.cs textarea::placeholder{color:var(--texto-tenue)}
-.cs .casilla{display:flex;gap:8px;align-items:flex-start;margin:8px 0}
-.cs .casilla input{margin-top:3px}
-.cs .chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--borde);border-radius:var(--r-campo);background:#fff;font:14px var(--fuente);cursor:pointer}
-.cs .chip[aria-pressed=true]{background:var(--primario);color:var(--sobre-primario);border-color:var(--primario)}
-.cs .pestanas{display:flex;gap:16px;border-bottom:1px solid var(--borde);margin:16px 0}
-.cs .pestana{background:none;border:0;padding:8px 0;color:var(--texto-suave);font:500 14px var(--fuente);cursor:pointer;border-bottom:2px solid transparent}
-.cs .pestana[aria-selected=true]{color:var(--texto);border-bottom-color:var(--primario)}
-.cs .tarjeta{border:1px solid var(--borde);border-radius:var(--r-tarjeta);padding:16px;background:#fff}
-.cs .tarjeta:hover{border-color:#bdbdbd}
-.cs .tarjeta-grande{border-radius:var(--r-grande);padding:20px}
-.cs .foto{background:var(--superficie);border-radius:var(--r-campo);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:var(--texto-tenue)}
-.cs .insignia{display:inline-flex;align-items:center;gap:6px;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:500;background:color-mix(in srgb,var(--c,var(--texto-suave)) 10%,#fff);color:var(--c,var(--texto-suave))}
+body.cs{margin:0;font:var(--fs-cuerpo)/1.5 var(--fuente);color:var(--tinta);background:var(--fondo-pagina);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.cs h1{font-size:var(--fs-h1);line-height:1.15;font-weight:800;letter-spacing:-.02em;color:var(--azul);margin:0 0 var(--e2)}
+.cs h2{font-size:var(--fs-h2);line-height:1.3;font-weight:800;color:var(--azul);margin:0 0 var(--e2)}
+.cs h3{font-size:var(--fs-h3);line-height:1.35;font-weight:800;color:var(--azul)}
+.cs a{color:var(--azul);text-underline-offset:2px}
+.cs :focus-visible{outline:3px solid var(--turquesa);outline-offset:2px}
+.cs strong,.cs b{font-weight:700}
+
+/* Botones: principal azul, turquesa para acciones de compra, secundario y fantasma */
+.cs .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--e2);min-height:40px;padding:0 var(--e4);border-radius:var(--r-boton);border:1px solid var(--azul);background:var(--azul);color:#fff;font:700 14px/1 var(--fuente);cursor:pointer;text-decoration:none;transition:background-color .15s,border-color .15s,color .15s}
+.cs .btn:hover{background:var(--azul-hover);border-color:var(--azul-hover)}
+.cs .btn:disabled,.cs .btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.cs .btn svg{flex:none}
+.cs .btn-turquesa{background:var(--turquesa-boton);border-color:var(--turquesa-boton);color:#fff}
+.cs .btn-turquesa:hover{background:var(--turquesa-boton-hover);border-color:var(--turquesa-boton-hover)}
+.cs .btn-sec{background:#fff;color:var(--azul);border-color:var(--linea)}
+.cs .btn-sec:hover{background:#fff;border-color:var(--azul)}
+.cs .btn-fantasma{background:transparent;color:var(--azul);border-color:transparent}
+.cs .btn-fantasma:hover{background:var(--hundido);border-color:transparent}
+.cs .btn-flecha{width:32px;min-height:32px;padding:0;border-radius:50%}
+
+/* Campos */
+.cs label.campo{display:block;font-size:var(--fs-peq);font-weight:600;color:var(--tinta);margin:var(--e3) 0 var(--e1)}
+.cs input[type=text],.cs input[type=email],.cs input[type=password],.cs input[type=number],.cs input[type=search],.cs input[type=tel],.cs select,.cs textarea{width:100%;min-height:42px;padding:8px 12px;border:1px solid var(--linea-campo);border-radius:var(--r-campo);background:#fff;font:14px var(--fuente);color:var(--tinta)}
+.cs input:focus,.cs select:focus,.cs textarea:focus{border-color:var(--turquesa-boton);outline:none;box-shadow:var(--foco)}
+.cs input::placeholder,.cs textarea::placeholder{color:var(--texto-3)}
+.cs .casilla{display:flex;gap:var(--e2);align-items:flex-start;margin:var(--e2) 0}
+.cs .casilla input{margin-top:3px;accent-color:var(--turquesa-boton);width:16px;height:16px}
+
+/* Píldoras: navegación, categorías y filtros */
+.cs .chip,.cs .pildora{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 var(--e4);border:1px solid var(--linea);border-radius:var(--r-pildora);background:#fff;color:var(--texto-2);font:600 14px var(--fuente);cursor:pointer;text-decoration:none;white-space:nowrap}
+.cs .chip:hover,.cs .pildora:hover{border-color:var(--azul);color:var(--azul)}
+.cs .chip[aria-pressed=true],.cs .pildora[aria-pressed=true]{background:var(--azul);color:#fff;border-color:var(--azul)}
+
+/* Pestañas */
+.cs .pestanas{display:flex;gap:var(--e4);border-bottom:1px solid var(--linea);margin:var(--e4) 0}
+.cs .pestana{background:none;border:0;padding:var(--e2) 0;color:var(--texto-2);font:600 14px var(--fuente);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.cs .pestana[aria-selected=true]{color:var(--azul);border-bottom-color:var(--turquesa)}
+
+/* Tarjetas */
+.cs .tarjeta{border:1px solid var(--linea);border-radius:var(--r-tarjeta);padding:var(--e4);background:#fff;box-shadow:var(--sombra-1)}
+.cs .tarjeta-grande{border-radius:var(--r-grande);padding:var(--e6)}
+.cs .foto{background:var(--hundido);border-radius:var(--r-campo);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:var(--texto-3);overflow:hidden}
+
+/* Insignias de estado: punto + texto (nunca solo color) */
+.cs .insignia{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:var(--r-pildora);font-size:var(--fs-mini);font-weight:700;background:var(--hundido);color:var(--texto-2)}
 .cs .insignia::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.cs .i-exito{--c:var(--exito)}.cs .i-alerta{--c:var(--alerta)}.cs .i-error{--c:var(--error)}
-.cs table{width:100%;border-collapse:collapse}
-.cs th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--texto-suave);text-align:left;padding:8px 12px;background:var(--superficie)}
-.cs td{height:44px;padding:0 12px;border-bottom:1px solid var(--borde)}
+.cs .i-exito{background:var(--ok-suave);color:var(--ok)}.cs .i-alerta{background:var(--aviso-suave);color:var(--aviso)}.cs .i-error{background:var(--peligro-suave);color:var(--peligro)}
+/* Etiqueta de categoría sobre foto y contador naranja */
+.cs .etiqueta{display:inline-block;padding:3px 10px;border-radius:var(--r-pildora);background:#fff;color:var(--azul);font:800 var(--fs-etiqueta)/1.4 var(--fuente);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 1px 3px rgba(20,44,90,.15)}
+.cs .contador-naranja{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:var(--r-pildora);background:var(--naranja);color:var(--azul);font:800 11px/1 var(--fuente);border:2px solid #fff}
+/* Línea con check: confirmaciones */
+.cs .check{display:flex;align-items:center;gap:var(--e2);color:var(--turquesa-texto);font-weight:600}
+.cs .check svg{flex:none;color:var(--turquesa)}
+
+/* Tablas densas (panel) */
+.cs table{width:100%;border-collapse:collapse;background:#fff}
+.cs th{font-size:var(--fs-etiqueta);font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--texto-2);text-align:left;padding:10px 12px;background:var(--superficie);border-bottom:1px solid var(--linea)}
+.cs td{height:44px;padding:0 12px;border-bottom:1px solid var(--linea)}
+.cs tbody tr:hover td{background:#FAFBFD}
 .cs td.num,.cs th.num{text-align:right}
-.cs .tabla-scroll{overflow-x:auto}
-.cs .kpi{border:1px solid var(--borde);border-radius:var(--r-tarjeta);padding:16px}
-.cs .kpi .valor{font-size:30px;font-weight:600}
-.cs .kpi .ref{font-size:13px;color:var(--texto-suave)}
-.cs .modal{border:0;border-radius:var(--r-grande);padding:24px;box-shadow:0 8px 32px rgba(0,0,0,.18);max-width:520px;width:calc(100% - 32px)}
-.cs .modal::backdrop{background:rgba(0,0,0,.35)}
-.cs .toast{position:fixed;right:16px;bottom:16px;background:#000;color:#fff;padding:10px 16px;border-radius:var(--r-campo)}
-.cs .vacio{text-align:center;color:var(--texto-suave);padding:48px 16px}
-.cs .esqueleto{background:linear-gradient(90deg,var(--superficie),var(--superficie-2),var(--superficie));border-radius:var(--r-campo);min-height:16px}
-.cs .aviso-error{border:1px solid var(--error);color:var(--error);border-radius:var(--r-campo);padding:8px 12px;background:#fff}
-.cs .suave{color:var(--texto-suave)}
-.cs .fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.cs .solo-lectura{background:var(--superficie);border:1px solid var(--borde);border-radius:var(--r-campo);padding:8px 12px}
+.cs .tabla-scroll{overflow-x:auto;border:1px solid var(--linea);border-radius:var(--r-tarjeta);background:#fff}
+.cs .tabla-scroll table{border:0}
+
+/* Indicadores */
+.cs .kpi{border:1px solid var(--linea);border-radius:var(--r-tarjeta);padding:var(--e4);background:#fff;box-shadow:var(--sombra-1)}
+.cs .kpi .valor{font-size:30px;font-weight:800;color:var(--azul);letter-spacing:-.01em}
+.cs .kpi .ref{font-size:var(--fs-peq);color:var(--texto-2)}
+
+/* Modales, avisos, estados */
+.cs .modal{border:0;border-radius:var(--r-grande);padding:var(--e6);box-shadow:var(--sombra-3);max-width:520px;width:calc(100% - 32px);color:var(--tinta)}
+.cs .modal::backdrop{background:rgba(8,20,47,.45)}
+.cs .toast{position:fixed;right:16px;bottom:16px;background:var(--azul);color:#fff;padding:12px 16px;border-radius:var(--r-campo);box-shadow:var(--sombra-2);font-weight:600}
+.cs .vacio{text-align:center;color:var(--texto-2);padding:48px 16px}
+.cs .esqueleto{background:linear-gradient(90deg,var(--hundido),#F7F8FB,var(--hundido));background-size:200% 100%;animation:cs-brillo 1.4s ease-in-out infinite;border-radius:var(--r-campo);min-height:16px}
+@keyframes cs-brillo{from{background-position:100% 0}to{background-position:-100% 0}}
+.cs .aviso-error,.cs .error{border:1px solid var(--peligro);color:var(--peligro);background:var(--peligro-suave);border-radius:var(--r-campo);padding:8px 12px;font-weight:600}
+.cs .exito{border:1px solid var(--ok);color:var(--ok);background:var(--ok-suave);border-radius:var(--r-campo);padding:8px 12px;font-weight:600}
+.cs .suave{color:var(--texto-2)}
+.cs .fila{display:flex;gap:var(--e2);align-items:center;flex-wrap:wrap}
+.cs .solo-lectura{background:var(--superficie);border:1px solid var(--linea);border-radius:var(--r-campo);padding:8px 12px}
 .cs .oculto{display:none!important}
-.cs .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cs .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cs .logo{display:block;height:auto}
+@media (prefers-reduced-motion:reduce){.cs *,.cs *::before,.cs *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
