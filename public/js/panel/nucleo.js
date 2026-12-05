@@ -19,6 +19,13 @@ window.PANEL = (() => {
     salir: 'M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9', flecha: 'M9 6l6 6-6 6', atras: 'M15 6l-6 6 6 6',
     reloj: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2', check: 'M20 6L9 17l-5-5', cerrar: 'M18 6L6 18M6 6l12 12',
     alerta: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 8v5M12 16.5v.01',
+    enviar: 'M21 3L10 14M21 3l-7 18-4-7-7-4z', mas: 'M12 5v14M5 12h14', descargar: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+    columnas: 'M4 4h16v16H4zM10 4v16M15 4v16', copiar: 'M9 9h11v11H9zM5 15H4V4h11v1', filtro: 'M4 5h16l-6 7v6l-4 2v-8z',
+    puntos: 'M5 13a1 1 0 110-2 1 1 0 010 2zM12 13a1 1 0 110-2 1 1 0 010 2zM19 13a1 1 0 110-2 1 1 0 010 2z',
+    auto: 'M3 16v-4l2-5h14l2 5v4h-2M3 16h2M9 16h6M3 12h18M5 16a2 2 0 104 0 2 2 0 00-4 0M15 16a2 2 0 104 0 2 2 0 00-4 0',
+    canal: 'M3 10v4h3l5 4V6L6 10zM15 9.5a3.5 3.5 0 010 5M18 7a7 7 0 010 10', estado: 'M12 21a9 9 0 100-18 9 9 0 000 18zM8.5 12l2.5 2.5 4.5-5',
+    externo: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+    orden: 'M8 9l4-4 4 4M8 15l4 4 4-4', sube: 'M8 14l4-4 4 4', baja: 'M8 10l4 4 4-4',
   };
   const icono = (n) => {
     const s = document.createElementNS(NS, 'svg');

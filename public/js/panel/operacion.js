@@ -96,16 +96,130 @@
   } };
 
   // ---------- Cotizaciones ----------
+  // Menú desplegable accesible (columnas y acciones por fila): aria-expanded, flechas para moverse, Escape y clic fuera lo cierran.
+  function desplegable(boton, menu, clase = '') {
+    const caja = el('div', { class: `pop ${clase}`.trim() }, boton, menu); menu.hidden = true; boton.setAttribute('aria-expanded', 'false');
+    const items = () => [...menu.querySelectorAll('button:not(:disabled),input,a')];
+    const fijo = clase.includes('pop-fijo'); // dentro de una tabla con desplazamiento: el menú se ubica junto al botón con posición fija
+    const alMover = () => cerrar(false);
+    const cerrar = (foco) => { if (menu.hidden) return; menu.hidden = true; boton.setAttribute('aria-expanded', 'false'); if (fijo) { removeEventListener('scroll', alMover, true); removeEventListener('resize', alMover); } if (foco) boton.focus(); };
+    boton.addEventListener('click', () => {
+      if (!menu.hidden) return cerrar(false);
+      menu.hidden = false; boton.setAttribute('aria-expanded', 'true');
+      if (fijo) {
+        const r = boton.getBoundingClientRect(); const h = menu.offsetHeight;
+        menu.style.setProperty('right', `${Math.max(8, document.documentElement.clientWidth - r.right)}px`);
+        menu.style.setProperty('top', `${r.bottom + 4 + h > innerHeight - 8 ? Math.max(8, r.top - h - 4) : r.bottom + 4}px`);
+        addEventListener('scroll', alMover, true); addEventListener('resize', alMover);
+      }
+      const x = items()[0]; if (x) x.focus();
+    });
+    menu.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); cerrar(true); return; }
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      const xs = items(); const k = xs.indexOf(document.activeElement); e.preventDefault();
+      xs[(k + (e.key === 'ArrowDown' ? 1 : -1) + xs.length) % xs.length].focus();
+    });
+    menu.addEventListener('focusout', (e) => { if (!caja.contains(e.relatedTarget) && e.relatedTarget) cerrar(false); });
+    const fuera = (e) => { if (!caja.isConnected) return document.removeEventListener('click', fuera); if (!caja.contains(e.target)) cerrar(false); };
+    document.addEventListener('click', fuera);
+    return caja;
+  }
+  const avatarCli = (n) => el('span', { class: 'avatar-cli', 'aria-hidden': 'true' }, String(n || '?').trim().split(/\s+/).slice(0, 2).map((x) => x[0].toUpperCase()).join(''));
+  const vehiculo = (c) => { const ls = multi(c) ? c.lineas : [c]; const txt = (l) => [l.marca, l.linea, Number(l.anio) > 0 ? l.anio : null].filter(Boolean).join(' '); const v = ls[0] ? txt(ls[0]) : ''; const n = new Set(ls.map(txt)).size; return n > 1 ? `${v} y ${n - 1} más` : v; };
+  const corta = (iso) => { const d = new Date(iso); const hoy = new Date(); // hoy: la hora; este año: día y mes; antes: con el año
+    if (d.toDateString() === hoy.toDateString()) return d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
+    return d.toLocaleDateString('es-CO', d.getFullYear() === hoy.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', ''); };
+  // Estado en dos niveles: insignia corta y el detalle debajo (quién respondió, urgencia o resultado del cierre).
+  const CORTO = { pendiente_asesor: 'Pendiente', respondida_auto: 'Respondida', respondida_asesor: 'Respondida', cerrada: 'Cerrada' };
+  const estadoCelda = (c) => { const e = c.estado; const det = e === 'respondida_auto' ? 'Automática' : e === 'respondida_asesor' ? (c.atendida_por ? `Por ${c.atendida_por}` : 'Por asesor')
+      : e === 'pendiente_asesor' ? (c.urgencia ? `Urgencia ${c.urgencia}` : 'Sin clasificar') : c.cierre_resultado === 'ganada' ? 'Ganada' : c.cierre_resultado === 'perdida' ? 'Perdida' : null;
+    return el('span', { class: 'cot-estado', title: (ESTADOS[e] || [e])[0] }, el('span', { class: `insignia con-punto est-${e} ${(ESTADOS[e] || [])[1] || ''}`.trim() }, CORTO[e] || e), det ? el('span', { class: 'sub' }, det) : null); };
+  const copiar = (codigo) => { const b = el('button', { type: 'button', class: 'btn btn-fantasma icono icono-sm', 'aria-label': `Copiar el código ${codigo}`, title: 'Copiar código' }, icono('copiar'));
+    b.addEventListener('click', () => navigator.clipboard.writeText(codigo).then(() => toast('Código copiado'), () => toast('No se pudo copiar el código'))); return b; };
+  // Columnas de la lista: Código y Cliente siempre; las demás se pueden ocultar. La preferencia vive en memoria durante la sesión.
+  const COLS = [['codigo', 'Código', true], ['cliente', 'Cliente', true], ['referencia', 'Referencia'], ['canal', 'Canal'], ['estado', 'Estado'], ['total', 'Total'], ['creada', 'Creada'], ['vigencia', 'Vigente hasta']];
+  const prefCot = { ocultas: new Set(['canal', 'vigencia']), orden: ['creada', -1], porPagina: 10 };
+  const ORDEN = { codigo: (c) => c.codigo, cliente: (c) => (c.nombre || '').toLowerCase(), referencia: (c) => refTxt(c).toLowerCase(), canal: (c) => CANALES[c.canal] || '', estado: (c) => Object.keys(ESTADOS).indexOf(c.estado), total: (c) => Number(c.total) || 0, creada: (c) => c.creada_en || '', vigencia: (c) => c.vigencia_hasta || '' };
+
   vistas.cotizaciones = { titulo: 'Cotizaciones', fn: async (cont, ctx) => {
-    const lista = await todas(); const f = { estado: '', canal: '', tipo: '' };
+    const lista = await todas(); const f = { estado: '', canal: '', tipo: '', q: '' }; let pagina = 0;
     if (ctx.parametro) { const c = lista.find((x) => x.id === Number(ctx.parametro)); if (c) return detalle(cont, c); }
-    cont.append(encabezado('Cotizaciones', 'Todas las cotizaciones, con su estado y origen.'));
-    const mk = (id, et, ops) => { const s = el('select', { id, 'aria-label': et }, el('option', { value: '' }, et), ops.map(([v, t]) => el('option', { value: v }, t))); s.addEventListener('change', () => { f[id.slice(2)] = s.value; pinta(); }); return s; };
-    cont.append(el('div', { class: 'barra' }, mk('f-estado', 'Estado', Object.entries(ESTADOS).map(([k, v]) => [k, v[0]])), mk('f-canal', 'Canal', Object.entries(CANALES)), mk('f-tipo', 'Tipo de cliente', Object.entries(TIPOS))));
-    const cuerpo = el('div'); cont.append(cuerpo);
+    const filtradas = () => lista.filter((c) => (!f.estado || c.estado === f.estado) && (!f.canal || c.canal === f.canal) && (!f.tipo || c.tipo_cliente === f.tipo)
+      && (!f.q || [c.codigo, c.nombre, c.email, refTxt(c)].some((x) => String(x || '').toLowerCase().includes(f.q))));
+
+    // Encabezado: exportar lo filtrado (CSV para Excel) y elegir columnas.
+    const exportar = el('button', { type: 'button', class: 'btn btn-sec' }, icono('descargar'), 'Exportar');
+    exportar.addEventListener('click', () => {
+      const r = ordenar(filtradas());
+      const esc = (v) => { let t = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`; return `"${t.replace(/"/g, '""')}"`; }; // evita fórmulas al abrir en Excel
+      const filas = [['Código', 'Cliente', 'Tipo de cliente', 'Canal', 'Referencias', 'Estado', 'Total', 'Creada', 'Vigente hasta'],
+        ...r.map((c) => [c.codigo, c.nombre, TIPOS[c.tipo_cliente] || c.tipo_cliente, CANALES[c.canal] || c.canal, multi(c) ? c.lineas.map((l) => `${l.cantidad} x ${l.nombre}`).join('; ') : `${c.cantidad} x ${c.referencia}`,
+          (ESTADOS[c.estado] || [c.estado])[0], Math.round(c.total || 0), fecha(c.creada_en), dia(c.vigencia_hasta)])];
+      const url = URL.createObjectURL(new Blob([`\ufeff${filas.map((x) => x.map(esc).join(';')).join('\r\n')}`], { type: 'text/csv;charset=utf-8' }));
+      const a = el('a', { href: url, download: `cotizaciones-${new Date().toISOString().slice(0, 10)}.csv`, class: 'oculto' }); document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000); toast(`${r.length} cotizacion${r.length === 1 ? '' : 'es'} exportada${r.length === 1 ? '' : 's'}`);
+    });
+    const menuCols = el('div', { class: 'pop-menu', role: 'group', 'aria-label': 'Columnas visibles' }, el('p', { class: 'pop-titulo' }, 'Columnas visibles'),
+      COLS.filter((x) => !x[2]).map(([k, t]) => { const ch = el('input', { type: 'checkbox', id: `col-${k}`, checked: !prefCot.ocultas.has(k) });
+        ch.addEventListener('change', () => { if (ch.checked) prefCot.ocultas.delete(k); else prefCot.ocultas.add(k); pinta(); });
+        return el('label', { class: 'pop-casilla', for: `col-${k}` }, ch, t); }));
+    const bCols = el('button', { type: 'button', class: 'btn btn-sec', 'aria-haspopup': 'true' }, icono('columnas'), 'Columnas');
+    cont.append(encabezado('Cotizaciones', 'Todas las cotizaciones, con su estado y origen.', el('div', { class: 'acciones-cab' }, exportar, desplegable(bCols, menuCols, 'pop-der'))));
+
+    // Filtros en una tarjeta: búsqueda, estado, canal y tipo de cliente.
+    const selects = [];
+    const mk = (id, et, ops, ic) => { const s = el('select', { id, 'aria-label': et }, el('option', { value: '' }, et), ops.map(([v, t]) => el('option', { value: v }, t)));
+      s.addEventListener('change', () => { f[id.slice(2)] = s.value; pagina = 0; pinta(); }); selects.push(s); return el('div', { class: 'select-ic' }, icono(ic), s); };
+    const q = el('input', { type: 'search', placeholder: 'Buscar en la lista', 'aria-label': 'Buscar en la lista por código, cliente, correo o referencia', maxlength: '60' });
+    q.addEventListener('input', () => { f.q = q.value.trim().toLowerCase(); pagina = 0; pinta(); });
+    const limpiar = el('button', { type: 'button', class: 'btn btn-fantasma' }, icono('cerrar'), 'Limpiar filtros');
+    limpiar.addEventListener('click', () => { Object.assign(f, { estado: '', canal: '', tipo: '', q: '' }); q.value = ''; selects.forEach((s) => { s.value = ''; }); pagina = 0; pinta(); q.focus(); });
+    cont.append(el('div', { class: 'tarjeta filtros' }, el('div', { class: 'crece' }, q), mk('f-estado', 'Estado', Object.entries(ESTADOS).map(([k, v]) => [k, v[0]]), 'estado'),
+      mk('f-canal', 'Canal', Object.entries(CANALES), 'canal'), mk('f-tipo', 'Tipo de cliente', Object.entries(TIPOS), 'clientes'), limpiar));
+    const cuerpo = el('div', { class: 'seccion-tabla' }); cont.append(cuerpo);
+
+    function ordenar(r) { const [k, dir] = prefCot.orden; const v = ORDEN[k]; return [...r].sort((a, b) => { const x = v(a); const y = v(b); return (x < y ? -1 : x > y ? 1 : 0) * dir || b.id - a.id; }); }
+    const celda = {
+      codigo: (c) => el('span', { class: 'cot-codigo' }, el('a', { href: `#/cotizaciones/${c.id}` }, c.codigo), copiar(c.codigo)),
+      cliente: (c) => el('span', { class: 'cot-cliente' }, avatarCli(c.nombre), el('span', { class: 'cot-cliente-txt' }, el('span', { class: 'nombre' }, c.nombre),
+        el('span', { class: 'sub', title: c.email || null }, [TIPOS[c.tipo_cliente], c.email].filter(Boolean).join(' · ')))),
+      referencia: (c) => el('span', { class: 'cot-ref' }, el('span', { class: 'nombre' }, refTxt(c)), vehiculo(c) ? el('span', { class: 'sub' }, icono('auto'), vehiculo(c)) : null),
+      canal: (c) => CANALES[c.canal] || c.canal || '—',
+      estado: estadoCelda,
+      total: (c) => el('strong', {}, cop(c.total)),
+      creada: (c) => el('span', { class: 'cot-fecha', title: fecha(c.creada_en) }, icono('reloj'), corta(c.creada_en)),
+      vigencia: (c) => dia(c.vigencia_hasta),
+    };
+    const accionesFila = (c) => {
+      const it = (txt, ic, fn) => { const b = el('button', { type: 'button', role: 'menuitem' }, icono(ic), txt); b.addEventListener('click', fn); return b; };
+      const menu = el('div', { class: 'pop-menu', role: 'menu', 'aria-label': `Acciones de ${c.codigo}` },
+        it('Ver detalles', 'doc', () => { location.hash = `#/cotizaciones/${c.id}`; }),
+        c.estado === 'pendiente_asesor' ? it('Responder en la bandeja', 'bandeja', () => { location.hash = `#/bandeja/${c.id}`; }) : null,
+        it('Copiar código', 'copiar', () => navigator.clipboard.writeText(c.codigo).then(() => toast('Código copiado'), () => toast('No se pudo copiar el código'))),
+        c.estado !== 'cerrada' ? it('Cerrar cotización', 'check', () => cerrarCotizacion(c, () => P.recargar())) : null);
+      return desplegable(el('button', { type: 'button', class: 'btn btn-fantasma icono icono-sm', 'aria-haspopup': 'menu', 'aria-label': `Acciones de ${c.codigo}` }, icono('puntos')), menu, 'pop-der pop-fijo');
+    };
     function pinta() {
-      const r = lista.filter((c) => (!f.estado || c.estado === f.estado) && (!f.canal || c.canal === f.canal) && (!f.tipo || c.tipo_cliente === f.tipo));
-      vaciar(cuerpo).append(r.length ? tabla(['Código', 'Cliente', 'Referencia', 'Estado', 'Total', 'Creada'], r.map((c) => [el('a', { href: `#/cotizaciones/${c.id}` }, c.codigo), c.nombre, refTxt(c), insEstado(c.estado), cop(c.total), fecha(c.creada_en)]), [4]) : vacio('No hay cotizaciones con esos filtros.'));
+      limpiar.disabled = !(f.estado || f.canal || f.tipo || f.q);
+      const r = ordenar(filtradas()); const n = prefCot.porPagina; const paginas = Math.max(1, Math.ceil(r.length / n)); pagina = Math.min(pagina, paginas - 1);
+      const vis = r.slice(pagina * n, pagina * n + n); const cols = COLS.filter(([k]) => !prefCot.ocultas.has(k));
+      if (!r.length) return vaciar(cuerpo).append(vacio(lista.length ? 'No hay cotizaciones con esos filtros.' : 'Todavía no hay cotizaciones.', 'cotizaciones'));
+      const th = ([k, t]) => { const activo = prefCot.orden[0] === k; const b = el('button', { type: 'button', class: 'orden' }, t, icono(activo ? (prefCot.orden[1] > 0 ? 'sube' : 'baja') : 'orden'));
+        b.addEventListener('click', () => { prefCot.orden = [k, activo ? -prefCot.orden[1] : (k === 'creada' || k === 'total' ? -1 : 1)]; pinta(); cuerpo.querySelector(`th[data-col=${k}] button`).focus(); });
+        return el('th', { scope: 'col', 'data-col': k, class: k === 'total' ? 'num' : null, 'aria-sort': activo ? (prefCot.orden[1] > 0 ? 'ascending' : 'descending') : null }, b); };
+      const tbl = el('div', { class: 'tabla-scroll tabla-cot' }, el('table', {},
+        el('thead', {}, el('tr', {}, cols.map(th), el('th', { scope: 'col', class: 'col-acc' }, el('span', { class: 'visually-hidden' }, 'Acciones')))),
+        el('tbody', {}, vis.map((c) => el('tr', {}, cols.map(([k]) => el('td', { class: k === 'total' ? 'num' : null }, celda[k](c))), el('td', { class: 'col-acc' }, accionesFila(c)))))));
+      // Paginación: rango visible, anterior/siguiente y cuántas por página.
+      const ant = el('button', { type: 'button', class: 'btn btn-sec icono', 'aria-label': 'Página anterior', disabled: pagina === 0 }, icono('atras'));
+      const sig = el('button', { type: 'button', class: 'btn btn-sec icono', 'aria-label': 'Página siguiente', disabled: pagina >= paginas - 1 }, icono('flecha'));
+      ant.addEventListener('click', () => { pagina--; pinta(); }); sig.addEventListener('click', () => { pagina++; pinta(); });
+      const tam = el('div', { class: 'por-pagina', role: 'group', 'aria-label': 'Cotizaciones por página' }, el('span', { class: 'suave' }, 'Mostrar'),
+        [10, 20, 50].map((x) => { const b = el('button', { type: 'button', 'aria-pressed': String(x === n) }, String(x)); b.addEventListener('click', () => { prefCot.porPagina = x; pagina = 0; pinta(); }); return b; }));
+      vaciar(cuerpo).append(tbl, el('div', { class: 'paginacion' },
+        el('p', { class: 'suave', role: 'status' }, `Mostrando ${pagina * n + 1}–${pagina * n + vis.length} de ${r.length} cotizacion${r.length === 1 ? '' : 'es'}`),
+        el('div', { class: 'paginas' }, ant, el('span', { class: 'suave' }, `Página ${pagina + 1} de ${paginas}`), sig), tam));
     }
     pinta();
     function detalle(c0, c) {

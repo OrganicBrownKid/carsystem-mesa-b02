@@ -199,7 +199,7 @@ body.cs.panel{
 .cs.panel .kpi .kpi-cab .ref{color:var(--texto);font-weight:500}
 
 /* Tablas */
-.cs.panel .tabla-scroll{background:#fff;border:1px solid var(--borde);border-radius:var(--r-tarjeta);box-shadow:var(--p-sombra)}
+.cs.panel .tabla-scroll{position:relative;background:#fff;border:1px solid var(--borde);border-radius:var(--r-tarjeta);box-shadow:var(--p-sombra)}
 .cs.panel th{background:var(--superficie);border-bottom:1px solid var(--borde);font-size:11.5px;font-weight:600;letter-spacing:.05em;color:var(--texto-suave);padding:11px 16px;white-space:nowrap}
 .cs.panel td{height:52px;padding:8px 16px;border-bottom:1px solid var(--p-linea);vertical-align:middle}
 .cs.panel tbody tr:last-child td{border-bottom:0}
@@ -222,6 +222,65 @@ body.cs.panel{
 .cs .barra{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0}
 .cs .barra > select,.cs .barra > input{flex:0 1 220px;width:auto;min-width:160px}
 .cs .barra .crece{flex:1;min-width:200px}
+
+/* Cotizaciones: filtros en tarjeta, tabla con orden, menú por fila y paginación */
+.cs .acciones-cab{display:flex;gap:8px;flex-wrap:wrap}
+.cs .pop{position:relative;display:inline-flex}
+.cs .pop-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:20;min-width:220px;background:#fff;border:1px solid var(--borde);border-radius:var(--r-tarjeta);box-shadow:var(--p-sombra-menu);padding:6px;text-align:left}
+.cs .pop-menu[hidden]{display:none}
+.cs .pop-der .pop-menu{left:auto;right:0}
+.cs .pop-fijo .pop-menu{position:fixed;left:auto;top:0;z-index:40}
+.cs .pop-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:var(--r-campo);background:none;font:14px var(--fuente);color:var(--texto);text-align:left;cursor:pointer;white-space:nowrap}
+.cs .pop-menu button:hover,.cs .pop-menu button:focus-visible{background:var(--superficie);color:var(--p-marca)}
+.cs .pop-menu button svg{color:var(--texto-suave)}
+.cs .pop-titulo{margin:0;padding:8px 12px 4px;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--texto-suave)}
+.cs .pop-casilla{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--r-campo);font-size:14px;cursor:pointer}
+.cs .pop-casilla:hover{background:var(--superficie)}
+.cs.panel .filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 16px;margin-bottom:16px}
+.cs .filtros .crece{flex:1 1 200px}
+.cs .filtros .crece input{width:100%}
+.cs .select-ic{position:relative;flex:0 1 180px;min-width:150px}
+.cs .select-ic svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--texto-suave);pointer-events:none}
+.cs.panel .select-ic select{width:100%;padding-left:38px}
+.cs .filtros > .btn-fantasma{flex:none}
+.cs.panel .btn.icono-sm{width:32px;min-height:32px;height:32px;border-radius:8px}
+.cs.panel .tabla-cot th{padding-top:0;padding-bottom:0;height:44px}
+.cs .orden{display:inline-flex;align-items:center;gap:4px;padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer;white-space:nowrap}
+.cs .orden svg{width:14px;height:14px;opacity:.55}
+.cs .orden:hover,.cs th[aria-sort] .orden{color:var(--p-marca)}
+.cs th[aria-sort] .orden svg{opacity:1}
+.cs.panel .tabla-cot td{height:64px}
+.cs.panel .tabla-cot th,.cs.panel .tabla-cot td{padding-left:12px;padding-right:12px}
+.cs.panel .tabla-cot th:first-child,.cs.panel .tabla-cot td:first-child{padding-left:16px}
+.cs .cot-codigo{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.cs.panel .cot-codigo a{font-family:var(--p-mono);font-size:13.5px;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--p-marca) 35%,transparent);text-underline-offset:3px}
+.cs .cot-codigo .btn{opacity:.7}
+.cs .cot-codigo .btn:hover,.cs .cot-codigo .btn:focus-visible{opacity:1}
+.cs .cot-cliente{display:flex;align-items:center;gap:10px;min-width:180px}
+.cs .avatar-cli{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--p-acento-suave);color:var(--p-acento-texto);font-size:12.5px;font-weight:700}
+.cs .cot-cliente-txt,.cs .cot-ref{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.cs .cot-cliente .nombre,.cs .cot-ref .nombre{font-weight:600;color:var(--texto)}
+.cs .cot-cliente .sub,.cs .cot-ref .sub{font-size:12.5px;color:var(--texto-suave);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs .cot-ref .sub{display:flex;align-items:center;gap:5px}
+.cs .cot-ref .sub svg{flex:none;width:15px;height:15px}
+.cs .cot-estado{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px}
+.cs .cot-estado .sub{padding-left:2px;font-size:12px;color:var(--texto-suave);white-space:nowrap;text-transform:none}
+.cs .con-punto::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.cs .est-respondida_auto{--c:var(--p-acento-texto)}
+.cs .est-respondida_asesor{--c:var(--p-marca)}
+.cs .est-cerrada{--c:var(--texto-suave)}
+.cs .cot-fecha{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--texto-suave)}
+.cs .cot-fecha svg{width:16px;height:16px}
+.cs.panel .tabla-cot .col-acc{width:48px;text-align:right;padding-left:4px;padding-right:10px}
+.cs .paginacion{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-top:14px}
+.cs .paginacion p{margin:0;font-size:14px}
+.cs .paginas{display:flex;align-items:center;gap:8px;font-size:14px}
+.cs.panel .paginas .btn{width:36px;min-height:36px;height:36px}
+.cs .por-pagina{display:flex;align-items:center;gap:4px;font-size:14px}
+.cs .por-pagina .suave{margin-right:6px}
+.cs .por-pagina button{min-width:36px;height:32px;padding:0 8px;border:0;border-radius:8px;background:transparent;font:500 14px var(--fuente);color:var(--texto-suave);cursor:pointer}
+.cs .por-pagina button:hover{color:var(--p-marca)}
+.cs .por-pagina button[aria-pressed=true]{background:var(--superficie-2);color:var(--p-marca);font-weight:700}
 
 /* Bandeja y listas */
 .cs .fila-lista{display:block;position:relative;width:100%;text-align:left;border:1px solid var(--borde);border-radius:var(--r-tarjeta);background:#fff;padding:14px 16px;cursor:pointer;font:14px var(--fuente);color:var(--texto);text-decoration:none;min-height:40px;box-shadow:var(--p-sombra);transition:border-color .15s,background-color .15s}
@@ -311,12 +370,81 @@ body.cs.panel{
 .cs #toast-zona .toast svg{color:#7FD6CF}
 .cs .velo{position:fixed;inset:0;background:rgba(20,44,90,.38);z-index:9}
 
-/* Chats con clientes */
-.cs .chat-log{display:flex;flex-direction:column;gap:10px;max-height:380px;overflow-y:auto;padding:16px;margin:16px 0;background:var(--superficie);border:1px solid var(--borde);border-radius:var(--r-tarjeta)}
-.cs .chat-msg{display:flex;flex-direction:column;gap:4px;max-width:80%;align-self:flex-start;padding:10px 14px;border-radius:14px 14px 14px 4px;background:#fff;border:1px solid var(--borde);white-space:pre-wrap;word-break:break-word}
-.cs .chat-asesor{align-self:flex-end;background:var(--p-marca);border-color:var(--p-marca);color:#fff;border-radius:14px 14px 4px 14px}
-.cs .chat-sistema{align-self:center;max-width:100%;background:transparent;border:0;padding:2px 8px;color:var(--texto-suave);font-size:13px;text-align:center}
-.cs .chat-quien{font-size:12px;opacity:.8}
+/* Chats con clientes: lista a la izquierda, conversación a la derecha (formato de mensajería) */
+.cs .chats-app{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:20px;height:calc(100dvh - 152px);min-height:560px}
+.cs .chats-col{display:flex;flex-direction:column;min-height:0;min-width:0}
+.cs .chats-col .encabezado{margin-bottom:16px}
+.cs .chats-barra{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.cs .chats-barra input[type=search]{width:100%}
+.cs .segmentado{display:flex;gap:4px;padding:4px;background:var(--superficie-2);border-radius:10px}
+.cs .segmento{flex:1;min-height:34px;border:0;border-radius:7px;background:transparent;font:500 14px var(--fuente);color:var(--texto-suave);cursor:pointer;transition:background-color .15s,color .15s}
+.cs .segmento:hover{color:var(--p-marca)}
+.cs .segmento[aria-selected=true]{background:#fff;color:var(--p-marca);font-weight:600;box-shadow:0 1px 2px rgba(20,32,58,.12)}
+.cs .chats-lista{flex:1;min-height:0;overflow-y:auto;padding:2px 4px 8px 2px;margin:0 -4px 0 -2px}
+.cs .chats-nada{text-align:center;padding:24px 12px;margin:0}
+.cs .chat-fila{display:flex;gap:12px;align-items:flex-start;padding:12px 14px}
+.cs .chat-fila-cuerpo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cs .chat-fila-cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cs .chat-fila-cab strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs .chat-fila-cab .hace{font-size:12px;color:var(--texto-suave);white-space:nowrap}
+.cs .chat-fila-previa{display:flex;align-items:center;gap:8px;color:var(--texto-suave);font-size:13px}
+.cs .chat-fila-previa .previa{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs .chat-fila.pendiente .previa{color:var(--texto);font-weight:500}
+.cs .chat-fila.pendiente .chat-fila-cab .hace{color:var(--p-acento-texto);font-weight:600}
+.cs .no-leido{flex:none;width:10px;height:10px;border-radius:50%;background:var(--p-punto)}
+.cs .chat-fila-pie{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.cs .chat-fila-pie .codigo{font:600 11.5px var(--p-mono);color:var(--texto-suave);background:var(--superficie);border:1px solid var(--borde);border-radius:6px;padding:1px 6px}
+.cs .chat-av{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;font-size:14px;font-weight:700;letter-spacing:.02em;user-select:none}
+.cs .chat-av-sm{width:28px;height:28px;font-size:11px}
+.cs .chat-av-lg{width:48px;height:48px;font-size:16px}
+.cs .av-0{background:var(--p-acento-suave);color:var(--p-acento-texto)}
+.cs .av-1{background:#E6ECF7;color:var(--p-marca)}
+.cs .av-2{background:#FBEDE3;color:#9A4510}
+.cs .av-3{background:#EEEAF7;color:#4B3A8C}
+.cs .chat-panel{container-type:inline-size;display:flex;flex-direction:column;min-height:0;min-width:0;background:#fff;border:1px solid var(--borde);border-radius:var(--r-tarjeta);box-shadow:var(--p-sombra);overflow:hidden}
+.cs .chat-panel > .vacio,.cs .chat-panel > .aviso-error{margin:auto;border:0;box-shadow:none}
+.cs .chat-cab{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:16px 20px;border-bottom:1px solid var(--borde)}
+.cs .chat-volver{display:none;flex:none;margin:4px -6px 0 -8px}
+.cs .chat-quien-es{flex:1 1 200px;min-width:0}
+.cs .chat-quien-es h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:17px;margin:2px 0 0}
+.cs .chat-codigo{font:600 12px var(--p-mono);color:var(--texto-suave);background:var(--superficie);border:1px solid var(--borde);border-radius:6px;padding:1px 7px}
+.cs .chat-estado{display:flex;align-items:center;gap:6px;margin:2px 0 0;font-size:13px;color:var(--texto-suave)}
+.cs .chat-estado::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--texto-tenue)}
+.cs .chat-estado.abierta::before{background:var(--p-acento)}
+.cs .chat-estado.pendiente::before{background:var(--p-punto)}
+.cs .chat-detalles,.cs .chat-sin-cot{flex:1 1 100%;padding-left:62px}
+.cs .chat-detalles{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.cs .chip-dato{white-space:nowrap;display:inline-flex;align-items:center;min-height:26px;padding:2px 10px;border-radius:99px;background:var(--superficie);border:1px solid var(--borde);font-size:12.5px;font-weight:500;color:var(--texto)}
+.cs .chat-sin-cot{margin:0;font-size:13px}
+.cs .chat-acciones{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+@container (max-width:760px){.cs .chat-acciones{flex:1 1 100%;justify-content:flex-start;padding-left:62px;order:3}}
+@container (max-width:480px){.cs .chat-acciones,.cs .chat-detalles,.cs .chat-sin-cot{padding-left:0}}
+.cs.panel .chat-cerrar{color:#B42318;border-color:#F1C6C1}
+.cs.panel .chat-cerrar:hover:not(:disabled){color:#912018;border-color:#B42318;background:#FEF3F2}
+.cs .chat-log{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow-y:auto;padding:20px 24px;background:#F7F9FC;outline:0}
+.cs .chat-log:focus-visible{box-shadow:inset 0 0 0 2px var(--p-acento)}
+.cs .chat-dia{display:flex;align-items:center;gap:12px;margin:6px 0;font-size:12px;font-weight:600;color:var(--texto-suave)}
+.cs .chat-dia::before,.cs .chat-dia::after{content:"";flex:1;height:1px;background:var(--borde)}
+.cs .chat-linea{display:flex;align-items:flex-end;gap:8px;align-self:flex-start;max-width:78%}
+.cs .chat-msg{display:flex;flex-direction:column;gap:4px;max-width:78%;align-self:flex-start;padding:10px 14px;border-radius:16px 16px 16px 4px;background:#fff;border:1px solid var(--borde);box-shadow:0 1px 1px rgba(20,32,58,.04);font-size:14px;line-height:1.5}
+.cs .chat-linea .chat-msg{max-width:100%}
+.cs .chat-texto{white-space:pre-wrap;overflow-wrap:anywhere}
+.cs .chat-quien{align-self:flex-end;font-size:11.5px;color:var(--texto-suave)}
+.cs .chat-asesor{align-self:flex-end;background:var(--p-marca);border-color:var(--p-marca);color:#fff;border-radius:16px 16px 4px 16px}
+.cs .chat-asesor .chat-quien{color:rgba(255,255,255,.78)}
+.cs .chat-sistema{align-self:center;max-width:90%;background:var(--superficie-2);border:0;box-shadow:none;border-radius:99px;padding:5px 14px;color:var(--texto-suave);font-size:12.5px;text-align:center}
+.cs .chat-sistema.chat-resumen{align-self:stretch;max-width:none;border-radius:12px;border:1px dashed #C9D0DB;background:#fff;padding:12px 16px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--texto);font-size:13px}
+.cs .chat-resumen b{display:block;margin-bottom:4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--texto-suave)}
+.cs .chat-pie{padding:12px 16px 14px;border-top:1px solid var(--borde);background:#fff}
+.cs .chat-pie .aviso-error{margin:0 0 10px}
+.cs .chat-caja{display:flex;align-items:flex-end;gap:8px;padding:6px 6px 6px 14px;border:1px solid #D8DDE6;border-radius:14px;background:#fff;transition:border-color .15s,box-shadow .15s}
+.cs .chat-caja:focus-within{border-color:var(--p-marca);box-shadow:0 0 0 3px color-mix(in srgb,var(--p-acento) 22%,transparent)}
+.cs.panel .chat-caja textarea{flex:1;min-height:40px;max-height:160px;padding:9px 0;border:0;border-radius:0;background:transparent;resize:none;box-shadow:none}
+.cs.panel .chat-caja textarea:focus{box-shadow:none}
+.cs .chat-caja .btn{flex:none;border-radius:10px}
+.cs .chat-ayuda{margin:6px 4px 0;font-size:12px;color:var(--texto-suave)}
+.cs .chat-cerrada{text-align:center}
+.cs .chat-cerrada .suave{margin:4px 0}
 
 /* ---------- 8. Movimiento ---------- */
 @media (prefers-reduced-motion:no-preference){
@@ -331,6 +459,11 @@ body.cs.panel{
 @media (max-width:1100px){.cs .detalle-grid{grid-template-columns:1fr}}
 @media (max-width:1000px){
   .cs .cuadricula,.cs .cuadricula.c4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cs .chats-app{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}
+  .cs .chats-app.ver-chat .chats-col,.cs .chats-app:not(.ver-chat) .chat-panel{display:none}
+  .cs .chat-panel{height:calc(100dvh - 152px);min-height:480px}
+  .cs .chats-lista{overflow:visible}
+  .cs .chat-volver{display:inline-flex}
   .cs .dos{grid-template-columns:1fr}
   .cs .detalle{position:static}
 }
@@ -364,7 +497,16 @@ body.cs.panel{
   .cs .linea-tiempo li::after{top:24px;bottom:-14px;left:8px;right:auto;width:2px;height:auto}
   .cs .datos{grid-template-columns:1fr;gap:2px}
   .cs .datos dd{margin-bottom:8px}
-  .cs .chat-msg{max-width:92%}
+  .cs .chat-msg,.cs .chat-linea{max-width:92%}
+  .cs .select-ic,.cs .filtros .crece{flex:1 1 100%}
+  .cs .acciones-cab{width:100%}
+  .cs .paginacion{flex-direction:column;align-items:flex-start}
+  .cs .chat-panel{height:calc(100dvh - 100px);min-height:420px}
+  .cs .chat-cab{flex-wrap:wrap;padding:12px 14px;gap:10px}
+  .cs .chat-cab .chat-av-lg{width:40px;height:40px;font-size:14px}
+  .cs .chat-log{padding:16px 12px}
+  .cs .chat-pie{padding:10px 12px 12px}
+  .cs .chat-ayuda{display:none}
   .cs .embudo-fila{grid-template-columns:96px minmax(0,1fr);gap:10px}
   .cs .login-caja{padding:24px}
   .cs.panel .tarjeta-grande{padding:20px}
