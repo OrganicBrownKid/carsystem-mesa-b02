@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cotización inmediata de repuestos — Carsystem</title>
+<link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/componentes.css">
+<link rel="stylesheet" href="/css/tienda.css">
+<link rel="stylesheet" href="/css/carrito.css">
+</head>
+<body class="cs inicio">
+<header id="cabecera"></header>
+<main id="contenido" class="inicio">
+  <section class="portada" aria-labelledby="t-portada">
+    <h1 id="t-portada">Cotización inmediata</h1>
+    <p class="bajada">Precio, stock y entrega confirmados <strong>en menos de una hora.</strong></p>
+    <div class="categorias" role="group" aria-label="Categorías" id="categorias">
+      <button class="pildora" type="button" data-cat="" aria-pressed="true">Todos</button>
+      <button class="pildora" type="button" data-cat="Frenos" aria-pressed="false">Frenos</button>
+      <button class="pildora" type="button" data-cat="Motor" aria-pressed="false">Motor</button>
+      <button class="pildora" type="button" data-cat="Suspensión" aria-pressed="false">Suspensión</button>
+      <button class="pildora" type="button" data-cat="Eléctrico" aria-pressed="false">Eléctrico</button>
+      <button class="pildora" type="button" data-cat="Refrigeración" aria-pressed="false">Refrigeración</button>
+      <button class="pildora" type="button" data-cat="Filtros" aria-pressed="false">Filtros</button>
+    </div>
+    <ul class="garantias" aria-label="Qué confirmamos">
+      <li class="check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Stock confirmado</li>
+      <li class="check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Compatibilidad confirmada</li>
+      <li class="check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Precio validado</li>
+      <li class="check"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Entrega programada</li>
+    </ul>
+    <p id="ofertas" class="oferta"></p>
+  </section>
+  <section id="catalogo" aria-labelledby="t-cat">
+    <div class="resultados-cab">
+      <h2 id="t-cat">Resultados de cotización</h2>
+      <div class="filtros" role="group" aria-label="Filtrar por vehículo">
+      <div class="chip-sel"><label class="visually-hidden" for="f-marca">Marca</label><select id="f-marca"></select></div>
+      <div class="chip-sel"><label class="visually-hidden" for="f-linea">Línea</label><select id="f-linea"></select></div>
+      <div class="chip-sel"><label class="visually-hidden" for="f-anio">Año</label><select id="f-anio"></select></div>
+      <button class="chip" type="button" id="f-disp" aria-pressed="false">Solo disponibles</button>
+      <button class="btn btn-fantasma" type="button" id="f-limpiar">Limpiar filtros</button>
+      </div>
+      <p id="conteo" class="suave" role="status"></p>
+    </div>
+    <div id="rejilla" class="rejilla"></div>
+  </section>
+</main>
+<footer id="pie"></footer>
+<script src="/js/comun.js"></script>
+<script src="/js/antibot.js"></script>
+<script src="/js/tienda/base.js"></script>
+<script src="/js/tienda/carrito.js"></script>
+<script src="/js/tienda/chat-asesor.js"></script>
+<script src="/js/tienda/catalogo.js"></script>
+</body></html>

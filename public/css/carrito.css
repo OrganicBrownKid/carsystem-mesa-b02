@@ -1,0 +1,53 @@
+/* Carrito, widget flotante y chat (lógica en carrito.js). Colores y medidas de tokens.css; el aspecto de marca de tarjeta y cabecera está en tienda.css. */
+.cs .cab-n{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:99px;background:var(--primario);color:var(--sobre-primario);font-size:12px;line-height:20px;text-align:center}
+.cs .cw-mas{min-width:44px;min-height:44px;padding:0 12px;font-size:20px;line-height:1;justify-content:center}
+.cs .cw-mas-txt{font-size:14px}
+.cs .cw-mas-txt .cw-mas-signo{font-size:20px}
+.cs .prod .acciones.fila{flex-wrap:nowrap}
+.cs .lista-lineas{margin:8px 0;padding-left:20px}
+.cs .cw{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.cs .cw-burbuja{position:relative;width:56px;height:56px;border-radius:50%;border:1px solid var(--primario);background:var(--primario);color:var(--sobre-primario);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.cs .cw-burbuja svg{width:24px;height:24px}
+.cs .cw-cuenta{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:#fff;color:var(--texto);border:1px solid var(--primario);font:600 12px/20px var(--fuente);text-align:center}
+.cs .cw-panel{width:min(380px,calc(100vw - 32px));max-height:min(620px,calc(100vh - 110px));display:flex;flex-direction:column;background:#fff;border:1px solid var(--borde);border-radius:var(--r-grande);box-shadow:0 8px 32px rgba(0,0,0,.18);overflow:hidden}
+.cs .cw-cab{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 0 16px}
+.cs .cw-cerrar{min-width:44px;min-height:44px;font-size:22px;padding:0;justify-content:center}
+.cs .cw-tabs{display:flex;gap:16px;padding:0 16px;border-bottom:1px solid var(--borde)}
+.cs .cw-tabs .pestana{min-height:44px}
+.cs .cw-cuerpo{padding:12px 16px 16px;overflow-y:auto;flex:1 1 auto}
+.cs .cw-lista{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:12px}
+.cs .cw-lista li{display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--borde);padding-bottom:12px}
+.cs .cw-nom{display:flex;flex-direction:column}
+.cs .cw-cant,.cs .mc-cant{display:flex;align-items:center;gap:8px}
+.cs .cw-paso{min-width:44px;min-height:44px;padding:0;justify-content:center;font-size:18px}
+.cs .cw-acc{display:flex;flex-wrap:wrap;gap:8px}
+.cs .cw-log{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;padding:4px 0;margin-bottom:8px}
+.cs .cw-msg{display:flex;flex-direction:column;gap:6px;max-width:92%;padding:8px 12px;border-radius:var(--r-tarjeta);background:var(--superficie);white-space:pre-wrap;word-break:break-word}
+.cs .cw-cliente,.cs .cw-m-cliente{align-self:flex-end;background:var(--primario);color:var(--sobre-primario)}
+.cs .cw-cliente.cw-msg .cw-sug,.cs .cw-m-cliente .cw-quien{color:inherit}
+.cs .cw-m-sistema{align-self:center;background:transparent;color:var(--texto-suave);font-size:13px;text-align:center}
+.cs .cw-quien{font-size:12px;opacity:.8}
+.cs .cw-sug{min-height:44px;text-align:left;white-space:normal;height:auto;padding:8px 12px}
+.cs .cw-form{display:flex;gap:8px}
+.cs .cw-form input{flex:1 1 auto;min-width:0;min-height:44px}
+.cs .cw-form .btn{min-height:44px}
+.cs .cw-aviso{z-index:60;max-width:calc(100vw - 32px);bottom:84px}
+.cs #cab-carrito{white-space:nowrap}
+.cs .mc-total{font-size:22px;font-weight:600;text-align:right;margin:12px 0}
+.cs .cw-chat-pag{margin-top:16px;text-align:left;border-top:1px solid var(--borde);padding-top:16px}
+@media (max-width:640px){
+  .cs .cab-der{flex-wrap:wrap;margin-left:0;width:100%;gap:4px}
+  .cs .cab-der .enlace{padding:0 8px;white-space:nowrap}
+  .cs main{padding-bottom:96px}
+  .cs .mc-tabla thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .cs .mc-tabla,.cs .mc-tabla tbody,.cs .mc-tabla tr,.cs .mc-tabla td{display:block;width:100%}
+  .cs .mc-tabla tr{border:1px solid var(--borde);border-radius:var(--r-tarjeta);padding:8px 12px;margin-bottom:12px}
+  .cs .mc-tabla td{height:auto;border:0;padding:4px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right}
+  .cs .mc-tabla td::before{content:attr(data-et);color:var(--texto-suave);font-size:13px;text-align:left}
+  .cs .mc-tabla td:first-child{display:block;text-align:left}
+  .cs .mc-tabla td:first-child::before,.cs .mc-tabla td:last-child::before{content:none}
+  .cs .cw{right:12px;bottom:12px}
+  .cs .cw-panel{max-height:calc(100vh - 90px)}
+  .cs .btn,.cs .chip,.cs .cw-mas{min-height:44px}
+  .cs .mc-cant{flex-wrap:nowrap}
+}

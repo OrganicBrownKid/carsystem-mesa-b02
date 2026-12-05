@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Carsystem 360 · Panel</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/componentes.css">
+<link rel="stylesheet" href="/css/panel.css">
+</head>
+<body class="cs">
+<main id="login" class="login oculto" aria-labelledby="tl">
+  <form id="form-login" class="tarjeta tarjeta-grande login-caja" novalidate>
+    <p class="marca">Carsystem 360</p>
+    <h1 id="tl">Iniciar sesión</h1>
+    <p class="suave">Panel interno del equipo.</p>
+    <label class="campo" for="usuario">Usuario</label>
+    <input id="usuario" type="text" autocomplete="username" maxlength="40" required>
+    <label class="campo" for="clave">Clave</label>
+    <input id="clave" type="password" autocomplete="current-password" maxlength="100" required>
+    <div id="login-msg" class="espacio"></div>
+    <button class="btn ancho" type="submit">Entrar</button>
+  </form>
+</main>
+<div id="app" class="app oculto">
+  <aside id="lateral" class="lateral" aria-label="Menú principal"></aside>
+  <div id="velo" class="velo oculto"></div>
+  <div class="columna">
+    <header class="cabecera">
+      <button id="btn-menu" type="button" class="btn btn-fantasma icono" aria-label="Abrir o cerrar el menú"></button>
+      <nav id="migas" class="migas" aria-label="Migas de pan"></nav>
+      <div class="buscador" role="search">
+        <label for="buscar" class="visually-hidden">Buscar en todo</label>
+        <input id="buscar" type="search" placeholder="Buscar cotización, cliente o referencia" autocomplete="off" maxlength="60">
+        <kbd id="atajo">Ctrl K</kbd>
+        <div id="resultados" class="resultados oculto" role="listbox"></div>
+      </div>
+      <button type="button" class="btn btn-sec" id="btn-doc">Documentación</button>
+      <div class="menu-caja"><button id="btn-campana" type="button" class="btn btn-fantasma icono" aria-label="Avisos" aria-expanded="false"></button><div id="m-avisos" class="menu oculto"></div></div>
+      <div class="menu-caja"><button id="btn-usuario" type="button" class="avatar" aria-label="Menú del usuario" aria-expanded="false"></button><div id="m-usuario" class="menu oculto"></div></div>
+    </header>
+    <main id="contenido" class="contenido" tabindex="-1" aria-live="polite"></main>
+  </div>
+</div>
+<div id="toast-zona" aria-live="polite"></div>
+<script src="/js/comun.js"></script>
+<script src="/js/antibot.js"></script>
+<script src="/js/panel/nucleo.js"></script>
+<script src="/js/panel/operacion.js"></script>
+<script src="/js/panel/chats.js"></script>
+<script src="/js/panel/gerencia.js"></script>
+<script src="/js/panel/conectado.js"></script>
+<script src="/js/panel/arranque.js"></script>
+</body>
+</html>
