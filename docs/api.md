@@ -102,3 +102,15 @@ Correo en modo log por defecto (`MAIL_MODE=log`). Enlaces de baja: `/baja.html?t
 | `GET /api/admin/respaldos` · `GET /api/admin/respaldos/:archivo` | gerencia | Listar y descargar (crear: `POST /api/admin/respaldo`) |
 | `GET/PUT /api/admin/configuracion` | gerencia | `plazo_seguimiento_min` (def. 1440), `umbral_roas`, `costo_max_venta`, `correo_gerencia`, `meta_<indicador>`. Claves secretas: nunca |
 | `POST /api/admin/tareas/ejecutar` | gerencia | Envía recordatorios vencidos y evalúa alertas de ROAS (invocable también desde un cron externo) |
+
+## ciberseguridad
+Anti-bot y 2FA. Se pueden apagar solo en pruebas con `ANTIBOT_ENABLED=false` / `OTP_ENABLED=false`. Detalle y pruebas en `docs/seguridad.md`.
+
+| Ruta | Rol | Descripción |
+|---|---|---|
+| `GET /api/antibot` | público | `{session_id, pregunta}`. La respuesta correcta nunca sale del servidor; vence a los 120 s y sirve una sola vez (aunque se falle). Límite 40 por 10 min por IP |
+| `POST /api/solicitudes`, `/api/pqr`, `/api/auth/login`, `/api/cuenta/login`, `/api/cuenta/registro` | público | Además de su cuerpo exigen `session_id` y `respuesta` (anti-bot). Si faltan o son malos → 400 `La verificación anti-bot es incorrecta o venció` |
+| `POST /api/auth/login {usuario, clave, session_id, respuesta}` | público | Clientes: crea la sesión (cookie). **Equipo** (asesor/gerencia) con OTP activo: **no** crea sesión; responde `{requiere_otp: true, reto, expira_en_s: 60}` y envía un código de 6 dígitos por correo. Cuenta bloqueada por OTP → 429 |
+| `POST /api/auth/otp {reto, codigo}` | público | Paso 2. Código correcto → cookie de sesión y `{usuario,nombre,rol}`. Incorrecto o vencido → 401; al 3.er fallo el código se invalida y el usuario queda bloqueado 5 min → 429. Un código sirve una sola vez |
+
+Reglas transversales: cambios (`POST/PUT/PATCH/DELETE`) con `Origin` o `Sec-Fetch-Site` de otro origen → 403 (CSRF); el rol se lee de la base en cada petición (un cambio de rol o una baja aplica de inmediato); `GET /api/reporte` solo acepta el token en la cabecera `X-Report-Token` (no en la URL); sin CORS.

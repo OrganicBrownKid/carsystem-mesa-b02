@@ -9,7 +9,7 @@ const falla = []; const ok = (c, m) => { if (!c) { falla.push(m); console.error(
 
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tienda-'));
-  const srv = spawn('node', ['--disable-warning=ExperimentalWarning', 'server/index.js'], { cwd: path.join(__dirname, '..'), env: { ...process.env, PORT: String(PORT), DB_FILE: path.join(dir, 't.db'), SESSION_SECRET: 'x'.repeat(40), PUBLIC_URL: BASE, MAIL_MODE: 'log', AI_MODE: 'mock' }, stdio: 'ignore' });
+  const srv = spawn('node', ['--disable-warning=ExperimentalWarning', 'server/index.js'], { cwd: path.join(__dirname, '..'), env: { ...process.env, OTP_ENABLED: 'false', ANTIBOT_ENABLED: 'false', PORT: String(PORT), DB_FILE: path.join(dir, 't.db'), SESSION_SECRET: 'x'.repeat(40), PUBLIC_URL: BASE, MAIL_MODE: 'log', AI_MODE: 'mock' }, stdio: 'ignore' });
   for (let i = 0; i < 60; i++) { try { if ((await fetch(`${BASE}/api/catalogo`)).ok) break; } catch { /* aun no */ } await new Promise((r) => setTimeout(r, 250)); }
   const b = await chromium.launch();
   try {
