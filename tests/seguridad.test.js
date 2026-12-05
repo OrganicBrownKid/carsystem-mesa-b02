@@ -322,7 +322,7 @@ test('produccion: sin contrasenas semilla fuertes no se crean usuarios; cookie S
   assert.equal(arrancar({ ...BUENO, SEED_ASESOR_PASSWORD: 'corta', SEED_GERENCIA_PASSWORD: 'Gerencia-Prod-2026!x' }, sembrarProd).status, 3);
   const bien = arrancar({ ...BUENO, SEED_ASESOR_PASSWORD: 'Asesor-Prod-2026!xyz', SEED_GERENCIA_PASSWORD: 'Gerencia-Prod-2026!x' }, sembrarProd); assert.equal(bien.status, 0, bien.stderr);
   const sonda = `const a=require('./server/auth');const s=require('./server/seguridad');const h=[];a.poner({append:(k,v)=>h.push(v)},{usuario:'x',nombre:'x',rol:'x'});
-    const r={set:(o)=>{if(o['Strict-Transport-Security'])h.hsts=o['Strict-Transport-Security']},redirect:(c,u)=>console.log('REDIR',c,u)};
+    const r={set:(o,v)=>{if(o==='Strict-Transport-Security')h.hsts=v},redirect:(c,u)=>console.log('REDIR',c,u)};
     s.cabeceras({path:'/'},r,()=>{});s.https({headers:{'x-forwarded-proto':'http'},originalUrl:'/a?b=1'},r,()=>console.log('SIN-REDIR'));console.log(h[0]);console.log('HSTS',h.hsts)`;
   const o = arrancar(BUENO, sonda); assert.equal(o.status, 0, o.stderr);
   assert.match(o.stdout, /HttpOnly; SameSite=Strict.*; Secure/); assert.match(o.stdout, /REDIR 308 https:\/\/carsystem\.example\.com\/a\?b=1/); assert.match(o.stdout, /HSTS max-age=31536000/);
