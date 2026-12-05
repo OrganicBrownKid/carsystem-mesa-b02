@@ -38,6 +38,7 @@
     else location.href = `/?${u}#catalogo`;
   };
 
+  // Un solo cuadro: con correo (tiene @) entra el cliente; con usuario, el equipo. También permite crear la cuenta.
   function dialogoIngreso() {
     const msg = el('div', { 'aria-live': 'polite' });
     const usuario = el('input', { type: 'text', id: 'li-usuario', autocomplete: 'username', required: true });
@@ -45,17 +46,46 @@
     const dlg = el('dialog', { class: 'modal', 'aria-labelledby': 'li-titulo' },
       el('form', { method: 'dialog', onsubmit: async (ev) => {
         ev.preventDefault(); vaciar(msg);
+        const id = usuario.value.trim();
         try {
-          const u = await api('/api/auth/login', { metodo: 'POST', cuerpo: { usuario: usuario.value.trim(), clave: clave.value } });
+          const u = id.includes('@')
+            ? await api('/api/cuenta/login', { metodo: 'POST', cuerpo: { email: id, clave: clave.value } })
+            : await api('/api/auth/login', { metodo: 'POST', cuerpo: { usuario: id, clave: clave.value } });
           location.href = (u.rol === 'asesor' || u.rol === 'gerencia') ? '/equipo/' : location.href;
         } catch (e) { msg.append(CS.mensaje('error', e.message)); }
       } },
       el('h2', { id: 'li-titulo' }, 'Ingresar'),
-      el('label', { class: 'campo', for: 'li-usuario' }, 'Usuario'), usuario,
+      el('label', { class: 'campo', for: 'li-usuario' }, 'Correo electrónico o usuario'), usuario,
       el('label', { class: 'campo', for: 'li-clave' }, 'Clave'), clave,
       msg,
-      el('div', { class: "fila" }, el('button', { class: 'btn', type: 'submit' }, 'Ingresar'),
+      el('div', { class: 'fila' }, el('button', { class: 'btn', type: 'submit' }, 'Ingresar'),
+        el('button', { class: 'btn btn-sec', type: 'button', onclick: () => { dlg.close(); window.abrirRegistro(); } }, 'Crear cuenta'),
         el('button', { class: 'btn btn-sec', type: 'button', onclick: () => dlg.close() }, 'Cancelar'))));
+    document.body.append(dlg);
+    return dlg;
+  }
+
+  function dialogoRegistro() {
+    const msg = el('div', { 'aria-live': 'polite' });
+    const f = (id, tipo, ac) => el('input', { type: tipo, id, autocomplete: ac, required: true });
+    const nombre = f('rg-nombre', 'text', 'name'); const email = f('rg-email', 'email', 'email'); const clave = f('rg-clave', 'password', 'new-password');
+    const ley = el('input', { type: 'checkbox', id: 'rg-ley' });
+    const dlg = el('dialog', { class: 'modal', 'aria-labelledby': 'rg-titulo' },
+      el('form', { method: 'dialog', novalidate: true, onsubmit: async (ev) => {
+        ev.preventDefault(); vaciar(msg);
+        if (!ley.checked) return msg.append(CS.mensaje('error', 'Para crear su cuenta debe autorizar el tratamiento de sus datos.'));
+        try {
+          await api('/api/cuenta/registro', { metodo: 'POST', cuerpo: { nombre: nombre.value.trim(), email: email.value.trim(), clave: clave.value, acepta_ley1581: true } });
+          location.href = location.href;
+        } catch (e) { msg.append(CS.mensaje('error', e.message)); }
+      } },
+      el('h2', { id: 'rg-titulo' }, 'Crear cuenta'),
+      el('label', { class: 'campo', for: 'rg-nombre' }, 'Nombre'), nombre,
+      el('label', { class: 'campo', for: 'rg-email' }, 'Correo electrónico'), email,
+      el('label', { class: 'campo', for: 'rg-clave' }, 'Clave (mínimo 8, con letras y números)'), clave,
+      el('div', { class: 'casilla' }, ley, el('label', { for: 'rg-ley' }, 'Autorizo el tratamiento de mis datos (Ley 1581).')),
+      msg,
+      el('div', { class: 'fila' }, el('button', { class: 'btn', type: 'submit' }, 'Crear cuenta'), el('button', { class: 'btn btn-sec', type: 'button', onclick: () => dlg.close() }, 'Cancelar'))));
     document.body.append(dlg);
     return dlg;
   }
@@ -103,7 +133,8 @@
     if (!s) {
       const dlg = dialogoIngreso();
       der.append(el('button', { class: 'btn', type: 'button', onclick: () => { dlg.showModal(); document.getElementById('li-usuario').focus(); } }, 'Ingresar'));
-      window.abrirIngreso = () => dlg.showModal();
+      const reg = dialogoRegistro();
+      window.abrirIngreso = () => dlg.showModal(); window.abrirRegistro = () => reg.showModal();
     } else {
       const menu = el('div', { class: 'menu-usuario oculto' },
         el('span', { class: 'suave' }, s.nombre || s.usuario),
@@ -128,7 +159,7 @@
 
   const tarjetaVacia = (texto, accion) => el('div', { class: 'vacio' }, icono('pieza', 40), el('p', {}, texto), accion || null);
   const cargando = (n = 4) => Array.from({ length: n }, () => el('div', { class: 'esqueleto tarjeta', 'aria-hidden': 'true' }, el('div', { class: 'foto' })));
-  const ESTADOS = { pendiente_asesor: ['En revisión', 'i-alerta'], respondida_auto: ['Respondida', 'i-exito'], respondida_asesor: ['Respondida', 'i-exito'], cerrada: ['Cerrada', ''], ganada: ['Ganada', 'i-exito'], perdida: ['Perdida', 'i-error'], vencida: ['Vencida', 'i-error'] };
+  const ESTADOS = { en_revision: ['En revisión', 'i-alerta'], respondida: ['Respondida', 'i-exito'], pendiente_asesor: ['En revisión', 'i-alerta'], respondida_auto: ['Respondida', 'i-exito'], respondida_asesor: ['Respondida', 'i-exito'], cerrada: ['Cerrada', ''], ganada: ['Ganada', 'i-exito'], perdida: ['Perdida', 'i-error'], vencida: ['Vencida', 'i-error'] };
   const insigniaEstado = (e) => { const [t, c] = ESTADOS[e] || [e || '—', '']; return el('span', { class: `insignia ${c}` }, t); };
 
   window.T = { icono, sesion, opcional, filtros, campana, esInicio, tarjetaVacia, cargando, insigniaEstado, $ };

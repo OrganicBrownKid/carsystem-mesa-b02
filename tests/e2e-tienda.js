@@ -44,6 +44,27 @@ const falla = []; const ok = (c, m) => { if (!c) { falla.push(m); console.error(
       for (const ruta of ['tienda/cotizar.html', 'tienda/ayuda.html', 'tienda/mis-cotizaciones.html', 'tienda/estado.html', 'tienda/legal.html', 'baja.html?c=X']) { await p.goto(`${BASE}/${ruta}`); await p.waitForSelector('#cabecera .marca'); await sinDesborde(ruta); }
       await p.goto(`${BASE}/tienda/mis-cotizaciones.html`); ok(/Ingrese/.test(await p.locator('#zona').innerText()), `${nombre}: mis cotizaciones pide sesion`);
       await p.goto(BASE); await p.click('text=Marcas'); ok(await p.locator('#panel-menu a').count() > 0, `${nombre}: desplegable de marcas`);
+      // Ayuda real: preguntas frecuentes y PQR
+      await p.goto(`${BASE}/tienda/ayuda.html`); await p.waitForSelector('details.faq'); ok(await p.locator('details.faq').count() >= 10, `${nombre}: preguntas frecuentes de /api/ayuda/preguntas`);
+      await p.fill('#p-nombre', 'Ana Pérez'); await p.fill('#p-email', `pqr-${nombre}@example.com`); await p.selectOption('#p-tipo', 'queja'); await p.fill('#p-texto', 'La pieza llegó con una rayadura visible en la caja.');
+      await p.check('#p-ley'); await p.click('#pqr button[type=submit]'); await p.waitForSelector('#pqr .exito'); ok(true, `${nombre}: PQR enviada a /api/pqr`);
+      // Ficha con descripción
+      await p.goto(`${BASE}/tienda/ficha.html?id=2`); await p.waitForSelector('#ficha h1'); ok(!/aún no tiene una descripción/.test(await p.locator('#ficha').innerText()), `${nombre}: ficha con descripción`); await sinDesborde('ficha real');
+      // Baja con token inválido: la API responde con mensaje claro
+      await p.goto(`${BASE}/baja.html?t=token-invalido-123`); await p.click('#baja'); await p.waitForSelector('#msg .error'); errores.splice(errores.findIndex((e) => /400/.test(e)), 1); ok(true, `${nombre}: baja con token inválido muestra error`);
+      // Registro de cliente -> cotiza -> mis cotizaciones -> cuenta y autorizaciones
+      await p.goto(BASE); await p.waitForSelector('.prod'); await p.click('#cabecera button:has-text("Ingresar")'); await p.click('dialog button:has-text("Crear cuenta")');
+      const mail = `cliente-${nombre}@example.com`;
+      await p.fill('#rg-nombre', 'Cliente Prueba'); await p.fill('#rg-email', mail); await p.fill('#rg-clave', 'Clave1234'); await p.check('#rg-ley'); await p.click('dialog[open] button[type=submit]');
+      await p.waitForSelector('.avatar'); ok(true, `${nombre}: registro de cliente abre sesión`);
+      await p.goto(`${BASE}/tienda/cotizar.html?ref=2`); await p.waitForSelector('#c-nombre'); await p.fill('#c-nombre', 'Cliente Prueba'); await p.fill('#c-email', mail);
+      await p.selectOption('#c-tipo', 'particular'); await p.selectOption('#c-canal', 'instagram'); await p.check('#c-ley'); await p.check('#c-seg'); await p.waitForFunction(() => document.getElementById('c-ref').value === '2'); await p.click('button[type=submit]'); await p.waitForSelector('.resultado', { timeout: 5000 }).catch(async (e) => { console.error(await p.locator('[role=alert]').allInnerTexts()); throw e; }); ok(true, `${nombre}: cliente cotiza con canal instagram`);
+      await p.goto(`${BASE}/tienda/mis-cotizaciones.html`); await p.waitForSelector('#zona article'); await p.click('#zona article button'); await p.waitForSelector('.linea-tiempo');
+      ok(/Solicitada/.test(await p.locator('.linea-tiempo').first().innerText()), `${nombre}: mis cotizaciones con línea de tiempo`); await sinDesborde('mis cotizaciones');
+      await p.goto(`${BASE}/tienda/cuenta.html`); await p.waitForSelector('#zona .fila button:has-text("Retirar")'); await sinDesborde('cuenta');
+      await p.locator('#zona .fila button:has-text("Retirar")').last().click(); await p.waitForFunction(() => document.querySelectorAll('#zona .fila .insignia').length >= 1); ok(true, `${nombre}: retirar autorización desde Mi cuenta`);
+      // Un cliente que entra al panel vuelve a la tienda
+      await p.goto(`${BASE}/equipo/`); await p.waitForURL(`${BASE}/`); ok(true, `${nombre}: cliente en el panel va a /`);
       ok(errores.length === 0, `${nombre}: consola sin errores ${errores.join('|')}`);
       await ctx.close();
     }

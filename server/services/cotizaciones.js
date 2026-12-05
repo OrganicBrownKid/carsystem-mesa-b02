@@ -25,7 +25,8 @@ async function crear(db, i) {
   if (!ref) throw new ErrorHttp(404, 'Referencia no encontrada');
   const t = ahora();
   const auto = ref.existencias >= i.cantidad;
-  const vigencia = new Date(Date.now() + cfg.vigenciaDias * 864e5).toISOString();
+  const dias = Number((await precios.parametros(db)).dias_vigencia) || cfg.vigenciaDias;
+  const vigencia = new Date(Date.now() + dias * 864e5).toISOString();
   const codigo = codigoAleatorio('CS');
   const pr = await precios.calcularPrecio(db, { referencia: ref, tipo_cliente: i.tipo_cliente });
   const total = pr.precio * i.cantidad;
@@ -84,7 +85,7 @@ async function responder(db, id, usuario, mensaje) {
   return { ok: true, correo: envio.estado };
 }
 
-async function cerrar(db, id, usuario, resultado, motivo) {
+async function cerrar(db, id, usuario, resultado, motivo, ventaCruzada = false) {
   const c = await obtener(db, id);
   if (c.estado === 'cerrada') throw new ErrorHttp(409, 'La cotizacion ya esta cerrada');
   if (resultado === 'ganada' && c.estado === 'pendiente_asesor') throw new ErrorHttp(409, 'Responda la cotizacion antes de cerrarla como ganada');
@@ -94,10 +95,10 @@ async function cerrar(db, id, usuario, resultado, motivo) {
       if (!d.cambios) throw new ErrorHttp(409, 'No hay existencias suficientes para descontar');
       await precios.registrarMovimiento(tx, { referencia_id: c.referencia_id, tipo: 'venta', cantidad: -c.cantidad, motivo: `Cotización ${c.codigo} ganada`, usuario });
     }
-    const u = await tx.run("UPDATE cotizaciones SET estado='cerrada', cierre_resultado=?, cierre_motivo=?, cerrada_en=?, cerrada_por=? WHERE id=? AND estado != 'cerrada'",
-      [resultado, motivo, ahora(), usuario, id]);
+    const u = await tx.run("UPDATE cotizaciones SET estado='cerrada', cierre_resultado=?, cierre_motivo=?, cerrada_en=?, cerrada_por=?, venta_cruzada=? WHERE id=? AND estado != 'cerrada'",
+      [resultado, motivo, ahora(), usuario, resultado === 'ganada' && ventaCruzada ? 1 : 0, id]);
     if (!u.cambios) throw new ErrorHttp(409, 'La cotizacion ya esta cerrada');
-    await auditar(tx, usuario, 'cerrar_cotizacion', 'cotizacion', id, { resultado, motivo, descuenta: resultado === 'ganada' ? c.cantidad : 0 });
+    await auditar(tx, usuario, 'cerrar_cotizacion', 'cotizacion', id, { resultado, motivo, venta_cruzada: ventaCruzada ? 1 : 0, descuenta: resultado === 'ganada' ? c.cantidad : 0 });
   });
   return { ok: true };
 }

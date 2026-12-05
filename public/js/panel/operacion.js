@@ -70,7 +70,7 @@
         vaciar(colD);
         const area = el('textarea', { id: 'borrador', maxlength: '1500', 'aria-label': 'Borrador de IA' }); area.value = (c.borrador || '').replaceAll('{{nombre}}', c.nombre);
         const caja = el('div', { class: 'tarjeta tarjeta-grande' }, el('div', { class: 'fila' }, el('h2', {}, `${c.codigo} · ${c.referencia}`), urgenciaInsignia(c.urgencia)),
-          el('dl', { class: 'datos' }, dato('Cliente', `${c.nombre} (${c.email})`), dato('Tipo y canal', `${TIPOS[c.tipo_cliente]} · ${CANALES[c.canal]}${c.campana ? ' · ' + c.campana : ''}`), dato('Cantidad', `${c.cantidad} un.`), dato('Existencias', c.existencias), c.urgencia_razon ? dato('Razón de la urgencia', c.urgencia_razon) : [], c.notas ? dato('Nota del cliente', c.notas) : []),
+          el('dl', { class: 'datos' }, dato('Cliente', `${c.nombre} (${c.email})`), dato('Tipo y canal', `${TIPOS[c.tipo_cliente]} · ${CANALES[c.canal]}${c.campana ? ' · ' + c.campana : ''}`), dato('Cantidad', `${c.cantidad} un.`), dato('Existencias', c.existencias), c.razon_ia ? dato("Razón de la urgencia", c.razon_ia) : [], c.notas ? dato('Nota del cliente', c.notas) : []),
           el('div', { class: 'precio-caja' }, el('div', { class: 'suave' }, 'Precio unitario'), el('div', { class: 'valor', 'data-precio': '' }, cop(c.precio_unitario)), el('div', { class: 'suave' }, `Total ${cop(c.total)} · Calculado por la regla de precios`)));
         if (pestana === 'pendientes') {
           const msg = el('div'); const bt = el('button', { type: 'button', class: 'btn' }, 'Confirmar y enviar');

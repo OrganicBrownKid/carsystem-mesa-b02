@@ -16,7 +16,7 @@ module.exports = (db) => {
     res.json(await cot.responder(db, id(req), req.sesion.usuario, v.texto(req.body.mensaje, 'mensaje', 20, 1500)));
   });
   r.post('/cotizaciones/:id/cerrar', asesor, async (req, res) => {
-    res.json(await cot.cerrar(db, id(req), req.sesion.usuario, v.opcion(req.body.resultado, 'resultado', ['ganada', 'perdida']), v.motivoCierre(req.body.motivo)));
+    res.json(await cot.cerrar(db, id(req), req.sesion.usuario, v.opcion(req.body.resultado, 'resultado', ['ganada', 'perdida']), v.motivoCierre(req.body.motivo), req.body.venta_cruzada === true || req.body.venta_cruzada === 1));
   });
   r.post('/cotizaciones/:id/seguimiento', asesor, async (req, res) => {
     res.json(await cot.seguimiento(db, id(req), req.sesion.usuario));
